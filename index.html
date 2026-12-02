@@ -1,0 +1,428 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<title>KaamNama AI | Business OS</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:#090d18;
+ color:#f4f6ff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ padding:20px;
+}
+
+.container{max-width:600px;margin:auto}
+
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:30px;
+}
+
+.logo{font-size:25px;font-weight:800}
+.logo span{color:#8b78ff}
+
+.status{
+ background:#172b28;
+ color:#54e0a0;
+ padding:8px 12px;
+ border-radius:20px;
+ font-size:12px;
+}
+
+.welcome{margin-bottom:25px}
+.welcome h1{font-size:27px;margin-bottom:8px}
+.muted{color:#929bb2;font-size:14px}
+
+.balance{
+ background:linear-gradient(135deg,#5544c9,#262c70);
+ padding:24px;
+ border-radius:20px;
+ margin-bottom:20px;
+}
+
+.balance h2{font-size:13px;color:#ddd8ff}
+.balance h1{font-size:35px;margin:13px 0}
+.balance p{font-size:13px;color:#ddd8ff}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+ margin-bottom:25px;
+}
+
+.stat{
+ background:#141b2c;
+ padding:17px;
+ border:1px solid #222c42;
+ border-radius:16px;
+}
+
+.stat p{color:#9ba5bc;font-size:13px}
+.stat h2{margin-top:10px;font-size:21px}
+
+.section-title{
+ font-size:18px;
+ margin:25px 0 15px;
+}
+
+.assistant{
+ background:#141b2c;
+ border:1px solid #29344b;
+ border-radius:20px;
+ padding:20px;
+}
+
+textarea{
+ width:100%;
+ background:#0c1322;
+ border:1px solid #35405b;
+ border-radius:12px;
+ padding:15px;
+ color:white;
+ resize:vertical;
+ min-height:105px;
+ outline:none;
+ font-size:15px;
+}
+
+textarea:focus{border-color:#8877ff}
+
+button{
+ border:0;
+ cursor:pointer;
+ border-radius:12px;
+ padding:14px;
+ font-size:14px;
+ font-weight:bold;
+}
+
+.actions{
+ display:flex;
+ gap:10px;
+ margin-top:12px;
+}
+
+.primary{
+ background:#7967ff;
+ color:white;
+ flex:1;
+}
+
+.voice{
+ background:#26334d;
+ color:white;
+ flex:1;
+}
+
+button:active{opacity:.8}
+
+.preview{
+ display:none;
+ background:#202c42;
+ border:1px solid #53628b;
+ border-radius:14px;
+ padding:15px;
+ margin-top:15px;
+}
+
+.preview p{margin:9px 0;font-size:14px}
+.preview strong{color:#a99aff}
+
+.confirm{
+ width:100%;
+ background:#20b77b;
+ color:#061b13;
+ margin-top:12px;
+}
+
+.cancel{
+ width:100%;
+ background:#35415a;
+ color:white;
+ margin-top:8px;
+}
+
+.entry{
+ background:#141b2c;
+ border:1px solid #263149;
+ padding:15px;
+ border-radius:13px;
+ margin-bottom:10px;
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+}
+
+.entry small{color:#929bb2}
+.entry h3{font-size:14px;margin-bottom:6px}
+.amount{font-weight:bold;color:#60dba2}
+
+footer{
+ text-align:center;
+ color:#778198;
+ padding:30px 0;
+ font-size:12px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+ <div class="logo">KaamNama<span> AI</span></div>
+ <div class="status">● V1 DEMO</div>
+</header>
+
+<section class="welcome">
+ <h1>Business Dashboard</h1>
+ <p class="muted">Your business, one intelligent assistant.</p>
+</section>
+
+<section class="balance">
+ <h2>TODAY'S SALES</h2>
+ <h1 id="sales">Rs. 0</h1>
+ <p>Live demo transaction records</p>
+</section>
+
+<div class="stats">
+ <div class="stat">
+  <p>Today's Expenses</p>
+  <h2 id="expenses">Rs. 0</h2>
+ </div>
+ <div class="stat">
+  <p>Credit Given</p>
+  <h2 id="credit">Rs. 0</h2>
+ </div>
+ <div class="stat">
+  <p>Total Entries</p>
+  <h2 id="count">0</h2>
+ </div>
+ <div class="stat">
+  <p>Net Cash Flow</p>
+  <h2 id="profit">Rs. 0</h2>
+ </div>
+</div>
+
+<h2 class="section-title">AI Voice Munshi</h2>
+
+<section class="assistant">
+ <p style="margin-bottom:12px;font-weight:bold">
+  Tell me your business transaction
+ </p>
+
+ <textarea id="command"
+ placeholder="Example: Ali ko 5000 rupay udhaar diye..."></textarea>
+
+ <div class="actions">
+  <button class="voice" onclick="startVoice()">🎙 Speak</button>
+  <button class="primary" onclick="analyze()">Analyze →</button>
+ </div>
+
+ <div class="preview" id="preview">
+  <h3>Confirm Transaction</h3>
+  <p>Type: <strong id="pType"></strong></p>
+  <p>Customer: <strong id="pCustomer"></strong></p>
+  <p>Amount: <strong id="pAmount"></strong></p>
+  <p>Description: <strong id="pDescription"></strong></p>
+  <button class="confirm" onclick="saveEntry()">Confirm & Save</button>
+  <button class="cancel" onclick="cancelEntry()">Cancel</button>
+ </div>
+</section>
+
+<h2 class="section-title">Recent Transactions</h2>
+<div id="entries"></div>
+
+<footer>
+ KaamNama AI © 2026 | Business Operating System
+</footer>
+
+</div>
+
+<script>
+"use strict";
+
+let entries = JSON.parse(
+ localStorage.getItem("kaamnama_entries") || "[]"
+);
+
+let pending = null;
+
+function analyze(){
+
+ const text = document.getElementById("command").value.trim();
+
+ if(!text){
+  alert("Please enter a transaction first.");
+  return;
+ }
+
+ const match = text.match(/[\d,]+/);
+
+ if(!match){
+  alert("Please include an amount, e.g. 5000.");
+  return;
+ }
+
+ const amount = Number(match[0].replace(/,/g,""));
+
+ let type = "Sale";
+
+ if(/kharcha|expense|bill|bijli/i.test(text)){
+  type = "Expense";
+ }
+ else if(/udhaar|credit|qarz/i.test(text)){
+  type = "Credit";
+ }
+ else if(/khareeda|purchase|kharida/i.test(text)){
+  type = "Purchase";
+ }
+
+ const customerMatch = text.match(
+  /(?:ko|from|se)\s+([a-zA-Z]+)/i
+ );
+
+ const customer = customerMatch
+  ? customerMatch[1]
+  : "Not specified";
+
+ pending = {
+  type:type,
+  amount:amount,
+  customer:customer,
+  description:text,
+  date:new Date().toISOString()
+ };
+
+ document.getElementById("pType").textContent=type;
+ document.getElementById("pCustomer").textContent=customer;
+ document.getElementById("pAmount").textContent=
+  "Rs. "+amount.toLocaleString("en-PK");
+ document.getElementById("pDescription").textContent=text;
+
+ document.getElementById("preview").style.display="block";
+}
+
+function saveEntry(){
+
+ if(!pending)return;
+
+ entries.unshift(pending);
+
+ localStorage.setItem(
+  "kaamnama_entries",
+  JSON.stringify(entries)
+ );
+
+ pending=null;
+
+ document.getElementById("command").value="";
+ document.getElementById("preview").style.display="none";
+
+ render();
+}
+
+function cancelEntry(){
+ pending=null;
+ document.getElementById("preview").style.display="none";
+}
+
+function render(){
+
+ let sales=0,expenses=0,credit=0;
+
+ const today=new Date().toDateString();
+
+ const todays=entries.filter(
+  e=>new Date(e.date).toDateString()===today
+ );
+
+ todays.forEach(e=>{
+  if(e.type==="Sale")sales+=e.amount;
+  if(e.type==="Expense")expenses+=e.amount;
+  if(e.type==="Credit")credit+=e.amount;
+ });
+
+ const money=n=>"Rs. "+n.toLocaleString("en-PK");
+
+ document.getElementById("sales").textContent=money(sales);
+ document.getElementById("expenses").textContent=money(expenses);
+ document.getElementById("credit").textContent=money(credit);
+ document.getElementById("count").textContent=todays.length;
+ document.getElementById("profit").textContent=
+  money(sales-expenses);
+
+ const list=document.getElementById("entries");
+
+ list.innerHTML="";
+
+ if(entries.length===0){
+  list.innerHTML='<p class="muted">No transactions yet.</p>';
+ }
+
+ entries.slice(0,15).forEach(e=>{
+
+  const item=document.createElement("div");
+  item.className="entry";
+
+  const details=document.createElement("div");
+  const title=document.createElement("h3");
+  const description=document.createElement("small");
+
+  title.textContent=e.type+" — "+e.customer;
+  description.textContent=e.description;
+
+  details.append(title,description);
+
+  const amount=document.createElement("div");
+  amount.className="amount";
+  amount.textContent=money(e.amount);
+
+  item.append(details,amount);
+  list.appendChild(item);
+ });
+}
+
+function startVoice(){
+
+ const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+  alert("Voice recognition is not supported in this browser. Try Chrome.");
+  return;
+ }
+
+ const recognition=new SpeechRecognition();
+
+ recognition.lang="ur-PK";
+ recognition.interimResults=false;
+
+ recognition.onresult=function(event){
+  document.getElementById("command").value=
+   event.results[0][0].transcript;
+ };
+
+ recognition.onerror=function(){
+  alert("Voice recognition failed. Please try typing.");
+ };
+
+ recognition.start();
+}
+
+render();
+</script>
+
+</body>
+</html>
