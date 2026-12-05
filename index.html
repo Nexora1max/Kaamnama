@@ -3,202 +3,115 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090d18">
-<title>KaamNama AI | Business OS</title>
-
+<title>KaamNama AI | Business OS V2</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root{
- --bg:#090d18;--panel:#111a2b;--panel2:#172238;
- --line:#26334b;--text:#f4f6ff;--muted:#929db5;
- --purple:#8270ff;--green:#35d69b;--red:#ff737e;
-}
+:root{--bg:#090d18;--panel:#111a2b;--panel2:#172238;--line:#26334b;--text:#f4f6ff;--muted:#929db5;--purple:#8270ff;--green:#35d69b;--red:#ff737e}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:0}
 .hidden{display:none!important}
-.muted{color:var(--muted)}
-.small{font-size:12px;color:var(--muted)}
-#authScreen,#setupScreen{
- min-height:100vh;display:grid;place-items:center;padding:20px
-}
-.auth-card{
- width:100%;max-width:420px;background:var(--panel);
- border:1px solid var(--line);padding:28px;border-radius:22px
-}
-.logo{font-size:25px;font-weight:800;margin-bottom:10px}
-.logo span{color:var(--purple)}
-.auth-card h2{margin:22px 0 8px}
-.field{margin:14px 0}
+.muted,.small{color:var(--muted)}
+.small{font-size:12px}
+#authScreen,#setupScreen{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:100%;max-width:430px;background:var(--panel);border:1px solid var(--line);padding:25px;border-radius:20px}
+.logo,.brand{font-size:24px;font-weight:800}.logo span,.brand span{color:var(--purple)}
+.auth-card h2{margin:20px 0 8px}
+.field{margin:12px 0}
 .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
-.field input,.field select,.field textarea{
- width:100%;background:#0b1322;color:white;border:1px solid var(--line);
- border-radius:10px;padding:13px;outline:none
-}
-.field input:focus,.field textarea:focus{border-color:var(--purple)}
-.btn{
- background:var(--purple);color:white;padding:12px 16px;
- border-radius:10px;font-weight:700
-}
-.btn.secondary{background:#263550}
-.btn.danger{background:#542832;color:#ffb5bb}
-.btn.success{background:#14543f}
-.btn.full{width:100%;margin-top:10px}
-.auth-switch{margin-top:18px;text-align:center;font-size:13px}
-.auth-switch button{background:none;color:#a99cff;font-weight:bold}
+.field input,.field select,.field textarea{width:100%;background:#0b1322;color:white;border:1px solid var(--line);border-radius:9px;padding:12px;outline:none}
+.btn{background:var(--purple);color:white;padding:11px 15px;border-radius:9px;font-weight:bold}
+.btn.secondary{background:#263550}.btn.danger{background:#542832;color:#ffb5bb}.btn.green{background:#14543f}
+.full{width:100%;margin-top:10px}
+.auth-switch{text-align:center;margin-top:16px;font-size:13px}
+.auth-switch button{background:none;color:#a99cff}
 #app{display:none;min-height:100vh}
-.sidebar{
- position:fixed;left:0;top:0;bottom:0;width:245px;
- background:#0d1422;border-right:1px solid var(--line);
- padding:23px 15px;overflow-y:auto;z-index:10
-}
-.brand{font-size:23px;font-weight:800;padding:5px 10px 25px}
-.brand span{color:var(--purple)}
-.nav-label{font-size:10px;color:#66738c;padding:14px 12px 8px;letter-spacing:1.5px}
-.nav-btn{
- width:100%;display:flex;align-items:center;gap:12px;
- background:transparent;color:#aab5cb;text-align:left;
- padding:12px;border-radius:10px;margin:2px 0;font-size:14px
-}
-.nav-btn:hover,.nav-btn.active{background:#202b43;color:white}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:235px;background:#0d1422;border-right:1px solid var(--line);padding:20px 14px;overflow:auto;z-index:10}
+.brand{padding:5px 10px 22px}
+.nav-label{font-size:10px;color:#66738c;padding:14px 10px 7px;letter-spacing:1.3px}
+.nav-btn{width:100%;display:block;text-align:left;background:transparent;color:#aab5cb;padding:11px;border-radius:9px;margin:2px 0}
+.nav-btn.active,.nav-btn:hover{background:#202b43;color:white}
 .nav-btn.active{border-left:3px solid var(--purple)}
-.side-bottom{margin-top:30px;padding:12px}
-.main{margin-left:245px;padding:28px;max-width:1600px}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
-.topbar h1{font-size:25px}
-.top-actions{display:flex;gap:10px;align-items:center}
+.main{margin-left:235px;padding:25px;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}
+.topbar h1{font-size:23px}
+.menu-btn{display:none;background:#202b43;color:white;padding:10px;border-radius:8px}
+.badge{background:#263550;padding:6px 9px;border-radius:20px;font-size:11px}
 .avatar{background:#2a3151;padding:10px 13px;border-radius:50%;font-weight:bold}
-.menu-btn{display:none;background:#202b43;color:white;padding:10px;border-radius:9px}
-.welcome{margin-bottom:25px}
-.welcome h2{font-size:24px;margin-bottom:7px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.stat,.panel{
- background:var(--panel);border:1px solid var(--line);
- border-radius:16px;padding:19px
-}
-.stat p{color:var(--muted);font-size:13px}
-.stat h2{font-size:25px;margin-top:12px}
-.stat .symbol{font-size:20px;margin-bottom:12px}
-.content-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:18px}
-.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px}
-.section-head h2{font-size:17px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:480px}
-th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);font-size:13px}
-th{color:var(--muted);font-weight:500}
-td{color:#e5eaff}
-.empty{text-align:center;color:var(--muted);padding:25px}
-.page{display:none}
-.page.active{display:block}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px}
+.stat p{font-size:13px;color:var(--muted)}.stat h2{font-size:24px;margin-top:10px}
+.stat .symbol{font-size:20px;margin-bottom:10px}
+.content-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:15px;margin-top:16px}
+.section-head,.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.section-head h2,.panel h2{font-size:17px}
+.page{display:none}.page.active{display:block}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .form-grid .field{margin:5px 0}
-.form-actions{display:flex;gap:10px;margin-top:15px}
-.toolbar{display:flex;justify-content:space-between;gap:12px;margin-bottom:15px;flex-wrap:wrap}
-.toolbar input{background:#111a2b;border:1px solid var(--line);color:white;padding:11px;border-radius:10px;min-width:190px}
-.badge{background:#263550;padding:5px 8px;border-radius:20px;font-size:11px}
-.notice{padding:12px;border-radius:10px;margin:12px 0;font-size:13px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--muted);font-weight:500}
+.empty{text-align:center;color:var(--muted);padding:20px}
+.toolbar input{background:#111a2b;border:1px solid var(--line);color:white;padding:10px;border-radius:9px}
+.notice{padding:12px;border-radius:9px;margin:12px 0;font-size:13px}
 .notice.error{background:#42232c;color:#ffb6be}
 .notice.info{background:#1b2e48;color:#b9d5ff}
-#toast{
- position:fixed;bottom:20px;right:20px;background:#1a2940;
- border:1px solid var(--line);padding:13px 18px;border-radius:12px;
- display:none;z-index:99;max-width:90%
-}
-@media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:750px){
- .sidebar{transform:translateX(-100%);transition:.2s}
- .sidebar.open{transform:translateX(0)}
- .main{margin-left:0;padding:18px}
- .menu-btn{display:block}
- .topbar h1{font-size:20px}
- .content-grid{grid-template-columns:1fr}
- .grid{gap:10px}
- .stat{padding:14px}
- .stat h2{font-size:20px}
-}
-@media(max-width:450px){.form-grid{grid-template-columns:1fr}.topbar{align-items:flex-start}}
+#toast{position:fixed;bottom:18px;right:18px;background:#1a2940;border:1px solid var(--line);padding:13px 17px;border-radius:10px;display:none;z-index:99;max-width:90%}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions .btn{padding:7px 10px;font-size:12px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:750px){.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin:0;padding:16px}.menu-btn{display:block}.content-grid{grid-template-columns:1fr}.topbar h1{font-size:19px}}
+@media(max-width:450px){.form-grid{grid-template-columns:1fr}.grid{gap:8px}.stat{padding:12px}.stat h2{font-size:19px}}
 </style>
 </head>
-
 <body>
 
-<!-- AUTHENTICATION -->
 <section id="authScreen">
  <div class="auth-card">
   <div class="logo">KaamNama<span> AI</span></div>
   <p class="muted">Your wholesale business, intelligently managed.</p>
   <h2 id="authTitle">Welcome back</h2>
-  <p class="small" id="authSubtitle">Sign in to your business account.</p>
+  <p class="small" id="authSubtitle">Sign in to your account.</p>
   <div id="authMessage"></div>
-
-  <div id="nameField" class="field hidden">
-   <label>Your name</label>
-   <input id="authName" placeholder="Your name">
-  </div>
-  <div class="field">
-   <label>Email address</label>
-   <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email">
-  </div>
-  <div class="field">
-   <label>Password</label>
-   <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password">
-  </div>
+  <div id="nameField" class="field hidden"><label>Your name</label><input id="authName"></div>
+  <div class="field"><label>Email</label><input id="authEmail" type="email" autocomplete="email"></div>
+  <div class="field"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password"></div>
   <button class="btn full" id="authButton" onclick="handleAuth()">Sign In</button>
-  <div class="auth-switch">
-   <span id="switchText">Don't have an account?</span>
-   <button onclick="toggleAuth()" id="switchButton">Create account</button>
-  </div>
+  <div class="auth-switch"><span id="switchText">No account?</span> <button id="switchButton" onclick="toggleAuth()">Create account</button></div>
  </div>
 </section>
 
-<!-- BUSINESS SETUP -->
 <section id="setupScreen" class="hidden">
  <div class="auth-card">
   <div class="logo">KaamNama<span> AI</span></div>
   <h2>Set up your business</h2>
-  <p class="muted">Add your wholesale business details.</p>
-  <div class="field">
-   <label>Business name</label>
-   <input id="businessName" placeholder="e.g. Ayyan Traders">
-  </div>
-  <div class="field">
-   <label>Phone (optional)</label>
-   <input id="businessPhone" placeholder="Business phone">
-  </div>
-  <div class="field">
-   <label>Business address (optional)</label>
-   <input id="businessAddress" placeholder="City or address">
-  </div>
-  <button class="btn full" onclick="createBusiness()">Save Business Profile</button>
+  <div class="field"><label>Business name</label><input id="businessName"></div>
+  <div class="field"><label>Phone</label><input id="businessPhone"></div>
+  <div class="field"><label>Address</label><input id="businessAddress"></div>
+  <button class="btn full" onclick="createBusiness()">Save Business</button>
  </div>
 </section>
 
-<!-- MAIN APP -->
 <div id="app">
-
  <aside class="sidebar" id="sidebar">
   <div class="brand">KaamNama<span> AI</span></div>
-
   <div class="nav-label">WORKSPACE</div>
-  <button class="nav-btn active" data-page="dashboard" onclick="showPage('dashboard',this)">▦ Dashboard</button>
-  <button class="nav-btn" data-page="customers" onclick="showPage('customers',this)">♙ Customers</button>
-  <button class="nav-btn" data-page="products" onclick="showPage('products',this)">▣ Products & Stock</button>
-  <button class="nav-btn" data-page="expenses" onclick="showPage('expenses',this)">↗ Expenses</button>
-
-  <div class="nav-label">BUSINESS MANAGEMENT</div>
-  <button class="nav-btn" data-page="sales" onclick="showPage('sales',this)">▤ Sales</button>
-  <button class="nav-btn" data-page="purchases" onclick="showPage('purchases',this)">▧ Purchases</button>
-  <button class="nav-btn" data-page="suppliers" onclick="showPage('suppliers',this)">♧ Suppliers</button>
-  <button class="nav-btn" data-page="payments" onclick="showPage('payments',this)">৳ Payments</button>
-
+  <button class="nav-btn active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+  <button class="nav-btn" onclick="showPage('customers',this)">♙ Customers & Udhaar</button>
+  <button class="nav-btn" onclick="showPage('products',this)">▣ Products & Stock</button>
+  <button class="nav-btn" onclick="showPage('sales',this)">▤ Sales & Invoices</button>
+  <button class="nav-btn" onclick="showPage('purchases',this)">▧ Purchases</button>
+  <button class="nav-btn" onclick="showPage('suppliers',this)">♧ Suppliers</button>
+  <button class="nav-btn" onclick="showPage('payments',this)">৳ Payments</button>
+  <button class="nav-btn" onclick="showPage('expenses',this)">↗ Expenses</button>
   <div class="nav-label">INTELLIGENCE</div>
-  <button class="nav-btn" data-page="munshi" onclick="showPage('munshi',this)">✧ AI Voice Munshi</button>
-  <button class="nav-btn" data-page="reports" onclick="showPage('reports',this)">▥ Reports</button>
-
-  <div class="side-bottom">
+  <button class="nav-btn" onclick="showPage('munshi',this)">✧ Voice Munshi</button>
+  <button class="nav-btn" onclick="showPage('reports',this)">▥ Reports</button>
+  <div style="margin-top:25px">
    <p class="small" id="sideBusiness">Your business</p>
    <button class="nav-btn" onclick="logout()">↪ Sign Out</button>
   </div>
@@ -208,456 +121,320 @@ td{color:#e5eaff}
   <div class="topbar">
    <div style="display:flex;align-items:center;gap:12px">
     <button class="menu-btn" onclick="toggleSidebar()">☰</button>
-    <div>
-     <h1 id="pageTitle">Dashboard</h1>
-     <p class="small" id="dateText"></p>
-    </div>
+    <div><h1 id="pageTitle">Dashboard</h1><p class="small" id="dateText"></p></div>
    </div>
-   <div class="top-actions">
-    <span class="badge" id="connectionStatus">Connecting...</span>
-    <div class="avatar" id="avatar">K</div>
-   </div>
+   <div class="actions"><span class="badge" id="connectionStatus">Connecting</span><div class="avatar" id="avatar">K</div></div>
   </div>
 
-  <!-- DASHBOARD -->
   <section class="page active" id="page-dashboard">
-   <div class="welcome">
-    <h2 id="welcomeText">Business overview</h2>
-    <p class="muted">Your business activity at a glance.</p>
-   </div>
-
+   <h2 id="welcomeText" style="margin-bottom:7px">Business Overview</h2>
+   <p class="muted" style="margin-bottom:20px">Your business activity at a glance.</p>
    <div class="grid">
     <div class="stat"><div class="symbol">💰</div><p>Today's Sales</p><h2 id="dashSales">Rs. 0</h2></div>
     <div class="stat"><div class="symbol">↗</div><p>Today's Expenses</p><h2 id="dashExpenses">Rs. 0</h2></div>
     <div class="stat"><div class="symbol">♙</div><p>Customers</p><h2 id="dashCustomers">0</h2></div>
     <div class="stat"><div class="symbol">▣</div><p>Products</p><h2 id="dashProducts">0</h2></div>
    </div>
-
    <div class="content-grid">
-    <div class="panel">
-     <div class="section-head"><h2>Recent Expenses</h2><span class="badge">Live data</span></div>
-     <div id="recentExpenses" class="empty">Loading...</div>
-    </div>
-    <div class="panel">
-     <div class="section-head"><h2>Business Snapshot</h2></div>
-     <p class="muted small">Inventory items</p>
-     <h2 id="stockCount" style="margin:8px 0 18px">0</h2>
-     <p class="muted small">Low stock products</p>
-     <h2 id="lowStockCount" style="margin:8px 0">0</h2>
-    </div>
+    <div class="panel"><div class="section-head"><h2>Recent Sales</h2></div><div id="recentSales" class="empty">Loading...</div></div>
+    <div class="panel"><h2>Inventory Snapshot</h2><p class="small" style="margin-top:15px">Total stock units</p><h2 id="stockCount" style="margin:7px 0 17px">0</h2><p class="small">Low stock products</p><h2 id="lowStockCount" style="margin-top:7px">0</h2></div>
    </div>
   </section>
 
-  <!-- CUSTOMERS -->
   <section class="page" id="page-customers">
    <div class="panel">
-    <div class="section-head"><h2>Customer Management</h2><span class="badge">Supabase</span></div>
+    <h2>New Customer</h2>
     <form onsubmit="addCustomer(event)">
      <div class="form-grid">
-      <div class="field"><label>Customer name *</label><input id="customerName" required></div>
+      <div class="field"><label>Name *</label><input id="customerName" required></div>
       <div class="field"><label>Phone</label><input id="customerPhone"></div>
       <div class="field"><label>Address</label><input id="customerAddress"></div>
-      <div class="field"><label>Opening balance (Rs.)</label><input id="customerBalance" type="number" min="0" step="0.01" value="0"></div>
-     </div>
-     <button class="btn" type="submit">+ Add Customer</button>
+      <div class="field"><label>Opening balance (Rs.)</label><input id="customerBalance" type="number" min="0" step=".01" value="0"></div>
+     </div><button class="btn">Add Customer</button>
     </form>
    </div>
-   <div class="panel" style="margin-top:16px">
-    <div class="toolbar"><h2>Customers</h2><input id="customerSearch" placeholder="Search customers..." oninput="filterTable('customerTable',this.value)"></div>
-    <div class="table-wrap"><table id="customerTable">
-     <thead><tr><th>Name</th><th>Phone</th><th>Opening balance</th><th>Action</th></tr></thead>
-     <tbody id="customerRows"></tbody>
-    </table></div>
-   </div>
+   <div class="panel" style="margin-top:15px"><div class="toolbar"><h2>Customers</h2><input placeholder="Search..." oninput="filterRows('customerRows',this.value)"></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Opening balance</th><th>Action</th></tr></thead><tbody id="customerRows"></tbody></table></div></div>
   </section>
 
-  <!-- PRODUCTS -->
   <section class="page" id="page-products">
-   <div class="panel">
-    <div class="section-head"><h2>Product Management</h2></div>
-    <form onsubmit="addProduct(event)">
-     <div class="form-grid">
-      <div class="field"><label>Product name *</label><input id="productName" required></div>
-      <div class="field"><label>SKU / Code</label><input id="productSku"></div>
-      <div class="field"><label>Purchase price</label><input id="productPurchase" type="number" min="0" step="0.01" value="0"></div>
-      <div class="field"><label>Sale price</label><input id="productSale" type="number" min="0" step="0.01" value="0"></div>
-      <div class="field"><label>Opening stock</label><input id="productStock" type="number" min="0" step="0.01" value="0"></div>
-      <div class="field"><label>Low stock alert at</label><input id="productLimit" type="number" min="0" step="0.01" value="5"></div>
-     </div>
-     <button class="btn" type="submit">+ Add Product</button>
-    </form>
+   <div class="panel"><h2>New Product</h2>
+    <form onsubmit="addProduct(event)"><div class="form-grid">
+     <div class="field"><label>Product name *</label><input id="productName" required></div>
+     <div class="field"><label>SKU</label><input id="productSku"></div>
+     <div class="field"><label>Purchase price</label><input id="productPurchase" type="number" min="0" step=".01" value="0"></div>
+     <div class="field"><label>Sale price</label><input id="productSale" type="number" min="0" step=".01" value="0"></div>
+     <div class="field"><label>Opening stock</label><input id="productStock" type="number" min="0" step=".01" value="0"></div>
+     <div class="field"><label>Low stock limit</label><input id="productLimit" type="number" min="0" value="5"></div>
+    </div><button class="btn">Add Product</button></form>
    </div>
-   <div class="panel" style="margin-top:16px">
-    <div class="toolbar"><h2>Products & Stock</h2><input id="productSearch" placeholder="Search products..." oninput="filterTable('productTable',this.value)"></div>
-    <div class="table-wrap"><table id="productTable">
-     <thead><tr><th>Product</th><th>SKU</th><th>Sale price</th><th>Stock</th><th>Action</th></tr></thead>
-     <tbody id="productRows"></tbody>
-    </table></div>
-   </div>
+   <div class="panel" style="margin-top:15px"><div class="toolbar"><h2>Products & Stock</h2><input placeholder="Search..." oninput="filterRows('productRows',this.value)"></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Sale price</th><th>Stock</th><th>Action</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
   </section>
 
-  <!-- EXPENSES -->
+  <section class="page" id="page-sales">
+   <div class="panel"><h2>Create Sale</h2>
+    <form onsubmit="addSale(event)">
+     <div class="form-grid">
+      <div class="field"><label>Customer</label><select id="saleCustomer"><option value="">Walk-in customer</option></select></div>
+      <div class="field"><label>Product *</label><select id="saleProduct" required onchange="setSalePrice()"><option value="">Select product</option></select></div>
+      <div class="field"><label>Quantity *</label><input id="saleQuantity" type="number" min=".01" step=".01" value="1" required></div>
+      <div class="field"><label>Unit sale price (Rs.) *</label><input id="salePrice" type="number" min="0" step=".01" required></div>
+      <div class="field"><label>Discount (Rs.)</label><input id="saleDiscount" type="number" min="0" step=".01" value="0"></div>
+      <div class="field"><label>Paid now (Rs.)</label><input id="salePaid" type="number" min="0" step=".01" value="0"></div>
+     </div>
+     <button class="btn">Save Sale & Create Invoice</button>
+    </form>
+    <p class="small" style="margin-top:12px">Check product, quantity and price before saving.</p>
+   </div>
+   <div class="panel" style="margin-top:15px"><h2>Sales History</h2><div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Paid</th><th>Date</th><th>Action</th></tr></thead><tbody id="saleRows"></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="page-purchases">
+   <div class="panel"><h2>Record Purchase</h2>
+    <form onsubmit="addPurchase(event)"><div class="form-grid">
+     <div class="field"><label>Supplier</label><select id="purchaseSupplier"><option value="">Select supplier</option></select></div>
+     <div class="field"><label>Product *</label><select id="purchaseProduct" required onchange="setPurchasePrice()"><option value="">Select product</option></select></div>
+     <div class="field"><label>Quantity *</label><input id="purchaseQuantity" type="number" min=".01" step=".01" required></div>
+     <div class="field"><label>Unit cost *</label><input id="purchasePrice" type="number" min="0" step=".01" required></div>
+     <div class="field"><label>Paid now</label><input id="purchasePaid" type="number" min="0" step=".01" value="0"></div>
+    </div><button class="btn">Save Purchase</button></form>
+   </div>
+   <div class="panel" style="margin-top:15px"><h2>Purchase History</h2><div class="table-wrap"><table><thead><tr><th>Purchase</th><th>Supplier</th><th>Total</th><th>Date</th></tr></thead><tbody id="purchaseRows"></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="page-suppliers">
+   <div class="panel"><h2>Add Supplier</h2><form onsubmit="addSupplier(event)"><div class="form-grid">
+    <div class="field"><label>Supplier name *</label><input id="supplierName" required></div>
+    <div class="field"><label>Phone</label><input id="supplierPhone"></div>
+    <div class="field"><label>Address</label><input id="supplierAddress"></div>
+    <div class="field"><label>Opening balance</label><input id="supplierBalance" type="number" min="0" step=".01" value="0"></div>
+   </div><button class="btn">Add Supplier</button></form></div>
+   <div class="panel" style="margin-top:15px"><h2>Suppliers</h2><div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Opening balance</th><th>Action</th></tr></thead><tbody id="supplierRows"></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="page-payments">
+   <div class="panel"><h2>Record Payment</h2><form onsubmit="addPayment(event)"><div class="form-grid">
+    <div class="field"><label>Payment direction</label><select id="paymentDirection"><option value="received">Received from customer</option><option value="paid">Paid to supplier</option></select></div>
+    <div class="field"><label>Amount (Rs.) *</label><input id="paymentAmount" type="number" min=".01" step=".01" required></div>
+    <div class="field"><label>Method</label><select id="paymentMethod"><option>Cash</option><option>Bank</option><option>Mobile Wallet</option><option>Other</option></select></div>
+    <div class="field"><label>Notes</label><input id="paymentNotes"></div>
+   </div><button class="btn">Save Payment</button></form></div>
+   <div class="panel" style="margin-top:15px"><h2>Payment History</h2><div class="table-wrap"><table><thead><tr><th>Direction</th><th>Amount</th><th>Method</th><th>Date</th></tr></thead><tbody id="paymentRows"></tbody></table></div></div>
+  </section>
+
   <section class="page" id="page-expenses">
-   <div class="panel">
-    <div class="section-head"><h2>Expense Management</h2></div>
-    <form onsubmit="addExpense(event)">
-     <div class="form-grid">
-      <div class="field"><label>Expense title *</label><input id="expenseTitle" required></div>
-      <div class="field"><label>Category</label>
-       <select id="expenseCategory"><option>General</option><option>Transport</option><option>Rent</option><option>Electricity</option><option>Salary</option><option>Other</option></select>
-      </div>
-      <div class="field"><label>Amount (Rs.) *</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required></div>
-      <div class="field"><label>Notes</label><input id="expenseNotes"></div>
-     </div>
-     <button class="btn" type="submit">+ Save Expense</button>
-    </form>
-   </div>
-   <div class="panel" style="margin-top:16px">
-    <div class="section-head"><h2>Expense History</h2></div>
-    <div class="table-wrap"><table>
-     <thead><tr><th>Title</th><th>Category</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
-     <tbody id="expenseRows"></tbody>
-    </table></div>
+   <div class="panel"><h2>Add Expense</h2><form onsubmit="addExpense(event)"><div class="form-grid">
+    <div class="field"><label>Title *</label><input id="expenseTitle" required></div>
+    <div class="field"><label>Category</label><select id="expenseCategory"><option>General</option><option>Transport</option><option>Rent</option><option>Electricity</option><option>Salary</option><option>Other</option></select></div>
+    <div class="field"><label>Amount (Rs.) *</label><input id="expenseAmount" type="number" min=".01" step=".01" required></div>
+    <div class="field"><label>Notes</label><input id="expenseNotes"></div>
+   </div><button class="btn">Save Expense</button></form></div>
+   <div class="panel" style="margin-top:15px"><h2>Expense History</h2><div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead><tbody id="expenseRows"></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="page-munshi">
+   <div class="panel"><h2>Voice Munshi</h2><p class="muted" style="margin:10px 0">Browser voice-to-text capture. This is not yet an AI assistant and does not save transactions automatically.</p>
+    <div class="field"><label>Recognized words</label><textarea id="voiceText" rows="4" placeholder="Tap start and speak..."></textarea></div>
+    <div class="actions"><button class="btn" onclick="startVoice()">🎙 Start Listening</button><button class="btn secondary" onclick="stopVoice()">Stop</button></div>
+    <p class="small" style="margin-top:12px">Voice recognition availability depends on your browser and language support.</p>
    </div>
   </section>
 
-  <!-- MODULES NOT YET IMPLEMENTED -->
-  <section class="page" id="page-sales"><div class="panel"><h2>Sales Management</h2><p class="muted" style="margin-top:12px">Sales and invoice workflows are the next development module. No demo transactions are being shown as real data.</p></div></section>
-  <section class="page" id="page-purchases"><div class="panel"><h2>Purchase Management</h2><p class="muted" style="margin-top:12px">Purchase records and automatic stock updates will be added in the next module.</p></div></section>
-  <section class="page" id="page-suppliers"><div class="panel"><h2>Supplier Management</h2><p class="muted" style="margin-top:12px">Supplier CRUD and balances are not implemented yet.</p></div></section>
-  <section class="page" id="page-payments"><div class="panel"><h2>Payments</h2><p class="muted" style="margin-top:12px">Payment collection and settlement workflows are coming in a later update.</p></div></section>
-  <section class="page" id="page-munshi"><div class="panel"><h2>AI Voice Munshi</h2><p class="muted" style="margin-top:12px">Voice capture is planned. We will connect a secure AI backend after core records are working.</p></div></section>
-  <section class="page" id="page-reports"><div class="panel"><h2>Business Reports</h2><p class="muted" style="margin-top:12px">Reports will be generated from verified database records after sales and purchases are implemented.</p></div></section>
-
+  <section class="page" id="page-reports">
+   <div class="grid">
+    <div class="stat"><p>Total Sales Recorded</p><h2 id="reportSales">Rs. 0</h2></div>
+    <div class="stat"><p>Total Purchases</p><h2 id="reportPurchases">Rs. 0</h2></div>
+    <div class="stat"><p>Total Expenses</p><h2 id="reportExpenses">Rs. 0</h2></div>
+    <div class="stat"><p>Sales less expenses</p><h2 id="reportNet">Rs. 0</h2></div>
+   </div>
+   <div class="panel" style="margin-top:15px"><h2>Data Export</h2><p class="small" style="margin:10px 0">Download basic business records as CSV files.</p><div class="actions"><button class="btn" onclick="exportCSV('customers')">Customers CSV</button><button class="btn" onclick="exportCSV('products')">Products CSV</button><button class="btn" onclick="exportCSV('sales')">Sales CSV</button><button class="btn" onclick="exportCSV('expenses')">Expenses CSV</button></div></div>
+  </section>
  </main>
 </div>
-
 <div id="toast"></div>
 
 <script>
 "use strict";
-
-/* SUPABASE CONFIGURATION */
-const SUPABASE_URL = "https://duzmojhlraxwbxpmtbaz.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ZUAuJlGOZS8WWsidTaLzqA_jPldhp1H";
-
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let currentUser = null;
-let business = null;
-let authMode = "login";
-let customers = [];
-let products = [];
-let expenses = [];
-
-const $ = id => document.getElementById(id);
-const money = value => "Rs. " + Number(value || 0).toLocaleString("en-PK",{maximumFractionDigits:2});
-
-function toast(message){
- const el=$("toast");
- el.textContent=message;
- el.style.display="block";
- setTimeout(()=>el.style.display="none",3000);
-}
-
-function showMessage(id,message){
- $(id).innerHTML='<div class="notice error"></div>';
- $(id).firstChild.textContent=message;
-}
-
-function toggleAuth(){
- authMode=authMode==="login"?"signup":"login";
- $("authTitle").textContent=authMode==="login"?"Welcome back":"Create your account";
- $("authSubtitle").textContent=authMode==="login"?"Sign in to your business account.":"Create an account to start.";
- $("authButton").textContent=authMode==="login"?"Sign In":"Create Account";
- $("switchText").textContent=authMode==="login"?"Don't have an account?":"Already have an account?";
- $("switchButton").textContent=authMode==="login"?"Create account":"Sign in";
- $("nameField").classList.toggle("hidden",authMode==="login");
- $("authMessage").innerHTML="";
-}
-
+const SUPABASE_URL="https://duzmojhlraxwbxpmtbaz.supabase.co";
+const SUPABASE_KEY="sb_publishable_ZUAuJlGOZS8WWsidTaLzqA_jPldhp1H";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,business=null,authMode="login";
+let customers=[],products=[],expenses=[],sales=[],suppliers=[],purchases=[],payments=[];
+const $=id=>document.getElementById(id);
+const money=n=>"Rs. "+Number(n||0).toLocaleString("en-PK",{maximumFractionDigits:2});
+function toast(m){let e=$("toast");e.textContent=m;e.style.display="block";setTimeout(()=>e.style.display="none",3200)}
+function msg(id,m){$(id).innerHTML="";let d=document.createElement("div");d.className="notice error";d.textContent=m;$(id).appendChild(d)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toggleAuth(){authMode=authMode==="login"?"signup":"login";$("authTitle").textContent=authMode==="login"?"Welcome back":"Create account";$("authSubtitle").textContent=authMode==="login"?"Sign in to your account.":"Create an account."; $("authButton").textContent=authMode==="login"?"Sign In":"Create Account";$("switchText").textContent=authMode==="login"?"No account?":"Already registered?";$("switchButton").textContent=authMode==="login"?"Create account":"Sign in";$("nameField").classList.toggle("hidden",authMode==="login");$("authMessage").innerHTML=""}
 async function handleAuth(){
- const email=$("authEmail").value.trim();
- const password=$("authPassword").value;
- if(!email||!password){showMessage("authMessage","Enter your email and password.");return}
- if(password.length<8){showMessage("authMessage","Password must be at least 8 characters.");return}
-
+ let email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||password.length<8){msg("authMessage","Enter a valid email and password (minimum 8 characters).");return}
  $("authButton").disabled=true;
- $("authButton").textContent="Please wait...";
-
  try{
-  let result;
-  if(authMode==="signup"){
-   result=await db.auth.signUp({
-    email,password,
-    options:{data:{full_name:$("authName").value.trim()}}
-   });
-   if(result.error)throw result.error;
-   if(result.data.session){
-    currentUser=result.data.user;
-    await afterLogin();
-   }else{
-    $("authMessage").innerHTML='<div class="notice info">Account created. Check your email to confirm, then sign in.</div>';
-   }
-  }else{
-   result=await db.auth.signInWithPassword({email,password});
-   if(result.error)throw result.error;
-   currentUser=result.data.user;
-   await afterLogin();
-  }
- }catch(error){
-  showMessage("authMessage",error.message||"Authentication failed.");
- }finally{
-  $("authButton").disabled=false;
-  $("authButton").textContent=authMode==="login"?"Sign In":"Create Account";
- }
+  let r=authMode==="signup"?await db.auth.signUp({email,password,options:{data:{full_name:$("authName").value.trim()}}}):await db.auth.signInWithPassword({email,password});
+  if(r.error)throw r.error;
+  if(authMode==="signup"&&!r.data.session){$("authMessage").innerHTML='<div class="notice info">Account created. Check your email confirmation, then sign in.</div>';return}
+  currentUser=r.data.user;await afterLogin();
+ }catch(e){msg("authMessage",e.message)}finally{$("authButton").disabled=false}
 }
-
 async function afterLogin(){
- if(!currentUser)return;
  $("authScreen").classList.add("hidden");
- $("app").style.display="none";
- $("setupScreen").classList.add("hidden");
-
- const {data,error}=await db.from("business_profiles")
-  .select("*").eq("owner_id",currentUser.id).maybeSingle();
-
- if(error){toast("Business profile error: "+error.message);$("authScreen").classList.remove("hidden");return}
- if(!data){
-  $("setupScreen").classList.remove("hidden");
-  return;
- }
- business=data;
- openApp();
+ const {data,error}=await db.from("business_profiles").select("*").eq("owner_id",currentUser.id).maybeSingle();
+ if(error){toast("Profile: "+error.message);$("authScreen").classList.remove("hidden");return}
+ if(!data){$("setupScreen").classList.remove("hidden");return}
+ business=data;openApp();
 }
-
 async function createBusiness(){
- const name=$("businessName").value.trim();
- if(!name){toast("Enter your business name.");return}
- const {data,error}=await db.from("business_profiles").insert({
-  owner_id:currentUser.id,
-  business_name:name,
-  business_type:"Wholesale",
-  phone:$("businessPhone").value.trim()||null,
-  address:$("businessAddress").value.trim()||null,
-  currency:"PKR"
- }).select().single();
-
- if(error){toast("Could not save: "+error.message);return}
- business=data;
- openApp();
+ let name=$("businessName").value.trim();if(!name)return toast("Enter business name.");
+ let {data,error}=await db.from("business_profiles").insert({owner_id:currentUser.id,business_name:name,business_type:"Wholesale",phone:$("businessPhone").value.trim()||null,address:$("businessAddress").value.trim()||null,currency:"PKR"}).select().single();
+ if(error)return toast(error.message);business=data;openApp();
 }
-
 function openApp(){
- $("setupScreen").classList.add("hidden");
- $("authScreen").classList.add("hidden");
- $("app").style.display="block";
- $("sideBusiness").textContent=business.business_name;
- $("welcomeText").textContent="Welcome to "+business.business_name;
- $("avatar").textContent=(business.business_name[0]||"K").toUpperCase();
- $("dateText").textContent=new Date().toLocaleDateString("en-PK",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
- $("connectionStatus").textContent="● Connected";
- $("connectionStatus").style.color="#35d69b";
+ $("setupScreen").classList.add("hidden");$("authScreen").classList.add("hidden");$("app").style.display="block";
+ $("sideBusiness").textContent=business.business_name;$("welcomeText").textContent="Welcome to "+business.business_name;$("avatar").textContent=business.business_name[0].toUpperCase();
+ $("dateText").textContent=new Date().toLocaleDateString("en-PK",{dateStyle:"full"});$("connectionStatus").textContent="● Connected";$("connectionStatus").style.color="#35d69b";
  loadAll();
 }
-
+async function fetchTable(table,order="created_at"){
+ let r=await db.from(table).select("*").eq("business_id",business.id).order(order,{ascending:false});
+ if(r.error){toast(table+": "+r.error.message);return []}return r.data||[];
+}
 async function loadAll(){
- await Promise.all([loadCustomers(),loadProducts(),loadExpenses()]);
- updateDashboard();
+ [customers,products,expenses,sales,suppliers,purchases,payments]=await Promise.all([
+ fetchTable("customers"),fetchTable("products"),fetchTable("expenses"),fetchTable("sales"),fetchTable("suppliers"),fetchTable("purchases"),fetchTable("payments")
+ ]);
+ renderAll();
 }
-
-async function loadCustomers(){
- const {data,error}=await db.from("customers").select("*").eq("business_id",business.id).order("created_at",{ascending:false});
- if(error){toast("Customers: "+error.message);return}
- customers=data||[];
- renderCustomers();
+function renderAll(){
+ renderCustomers();renderProducts();renderExpenses();renderSales();renderSuppliers();renderPurchases();renderPayments();fillSelects();updateDashboard();
 }
-
-async function loadProducts(){
- const {data,error}=await db.from("products").select("*").eq("business_id",business.id).order("created_at",{ascending:false});
- if(error){toast("Products: "+error.message);return}
- products=data||[];
- renderProducts();
+function fillSelects(){
+ $("saleCustomer").innerHTML='<option value="">Walk-in customer</option>'+customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+ $("saleProduct").innerHTML='<option value="">Select product</option>'+products.map(p=>`<option value="${p.id}">${esc(p.name)} (Stock: ${p.stock_quantity})</option>`).join("");
+ $("purchaseProduct").innerHTML='<option value="">Select product</option>'+products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+ $("purchaseSupplier").innerHTML='<option value="">Select supplier</option>'+suppliers.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
 }
-
-async function loadExpenses(){
- const {data,error}=await db.from("expenses").select("*").eq("business_id",business.id).order("created_at",{ascending:false});
- if(error){toast("Expenses: "+error.message);return}
- expenses=data||[];
- renderExpenses();
+async function insert(table,payload){let r=await db.from(table).insert(payload);if(r.error)throw r.error;return r}
+async function addCustomer(e){
+ e.preventDefault();try{await insert("customers",{business_id:business.id,name:$("customerName").value.trim(),phone:$("customerPhone").value.trim()||null,address:$("customerAddress").value.trim()||null,opening_balance:Number($("customerBalance").value||0)});e.target.reset();$("customerBalance").value=0;toast("Customer saved.");await loadAll()}catch(x){toast(x.message)}
 }
-
-async function addCustomer(event){
- event.preventDefault();
- const payload={
-  business_id:business.id,
-  name:$("customerName").value.trim(),
-  phone:$("customerPhone").value.trim()||null,
-  address:$("customerAddress").value.trim()||null,
-  opening_balance:Number($("customerBalance").value||0)
- };
- const {error}=await db.from("customers").insert(payload);
- if(error){toast("Save failed: "+error.message);return}
- event.target.reset();
- $("customerBalance").value="0";
- toast("Customer saved.");
- await loadCustomers();updateDashboard();
+async function addProduct(e){
+ e.preventDefault();try{await insert("products",{business_id:business.id,name:$("productName").value.trim(),sku:$("productSku").value.trim()||null,purchase_price:Number($("productPurchase").value||0),sale_price:Number($("productSale").value||0),stock_quantity:Number($("productStock").value||0),low_stock_limit:Number($("productLimit").value||5)});e.target.reset();toast("Product saved.");await loadAll()}catch(x){toast(x.message)}
 }
-
-async function addProduct(event){
- event.preventDefault();
- const payload={
-  business_id:business.id,
-  name:$("productName").value.trim(),
-  sku:$("productSku").value.trim()||null,
-  purchase_price:Number($("productPurchase").value||0),
-  sale_price:Number($("productSale").value||0),
-  stock_quantity:Number($("productStock").value||0),
-  low_stock_limit:Number($("productLimit").value||5)
- };
- const {error}=await db.from("products").insert(payload);
- if(error){toast("Save failed: "+error.message);return}
- event.target.reset();
- $("productPurchase").value="0";$("productSale").value="0";
- $("productStock").value="0";$("productLimit").value="5";
- toast("Product saved.");
- await loadProducts();updateDashboard();
+async function addSupplier(e){
+ e.preventDefault();try{await insert("suppliers",{business_id:business.id,name:$("supplierName").value.trim(),phone:$("supplierPhone").value.trim()||null,address:$("supplierAddress").value.trim()||null,opening_balance:Number($("supplierBalance").value||0)});e.target.reset();toast("Supplier saved.");await loadAll()}catch(x){toast(x.message)}
 }
-
-async function addExpense(event){
- event.preventDefault();
- const amount=Number($("expenseAmount").value);
- if(amount<=0){toast("Enter a valid amount.");return}
- const payload={
-  business_id:business.id,
-  title:$("expenseTitle").value.trim(),
-  category:$("expenseCategory").value,
-  amount,
-  notes:$("expenseNotes").value.trim()||null
- };
- const {error}=await db.from("expenses").insert(payload);
- if(error){toast("Save failed: "+error.message);return}
- event.target.reset();
- toast("Expense saved.");
- await loadExpenses();updateDashboard();
+async function addExpense(e){
+ e.preventDefault();try{await insert("expenses",{business_id:business.id,title:$("expenseTitle").value.trim(),category:$("expenseCategory").value,amount:Number($("expenseAmount").value),notes:$("expenseNotes").value.trim()||null});e.target.reset();toast("Expense saved.");await loadAll()}catch(x){toast(x.message)}
 }
-
+function setSalePrice(){let p=products.find(x=>x.id===$("saleProduct").value);if(p)$("salePrice").value=p.sale_price}
+function setPurchasePrice(){let p=products.find(x=>x.id===$("purchaseProduct").value);if(p)$("purchasePrice").value=p.purchase_price}
+async function addSale(e){
+ e.preventDefault();
+ let p=products.find(x=>x.id===$("saleProduct").value),qty=Number($("saleQuantity").value),price=Number($("salePrice").value),discount=Number($("saleDiscount").value||0),paid=Number($("salePaid").value||0);
+ if(!p)return toast("Select a product.");
+ if(qty<=0||qty>Number(p.stock_quantity))return toast("Insufficient stock.");
+ let subtotal=qty*price,total=subtotal-discount;
+ if(total<0||paid>total)return toast("Check discount and payment amount.");
+ let invoice="KN-"+Date.now();
+ try{
+  let sale=await db.from("sales").insert({business_id:business.id,customer_id:$("saleCustomer").value||null,invoice_number:invoice,subtotal,discount,total,paid_amount:paid,payment_status:paid>=total?"paid":paid>0?"partial":"unpaid"}).select().single();
+  if(sale.error)throw sale.error;
+  let item=await db.from("sale_items").insert({business_id:business.id,sale_id:sale.data.id,product_id:p.id,quantity:qty,unit_price:price,total});
+  if(item.error)throw item.error;
+  let upd=await db.from("products").update({stock_quantity:Number(p.stock_quantity)-qty}).eq("id",p.id).eq("business_id",business.id);
+  if(upd.error)throw upd.error;
+  await db.from("inventory_movements").insert({business_id:business.id,product_id:p.id,movement_type:"sale",quantity:qty,reference_type:"sale",reference_id:sale.data.id,notes:invoice});
+  if(paid>0)await db.from("payments").insert({business_id:business.id,customer_id:$("saleCustomer").value||null,sale_id:sale.data.id,amount:paid,payment_type:"received",payment_method:"Cash",notes:invoice});
+  e.target.reset();$("saleQuantity").value=1;$("saleDiscount").value=0;$("salePaid").value=0;
+  toast("Sale saved. Invoice: "+invoice);await loadAll();printInvoice(sale.data,p,qty,price,discount,paid);
+ }catch(x){toast("Sale error: "+x.message+" Check database columns and tables.")}
+}
+async function addPurchase(e){
+ e.preventDefault();let p=products.find(x=>x.id===$("purchaseProduct").value),qty=Number($("purchaseQuantity").value),cost=Number($("purchasePrice").value),paid=Number($("purchasePaid").value||0);
+ if(!p||qty<=0)return toast("Check product and quantity.");
+ let total=qty*cost;if(paid>total)return toast("Paid amount cannot exceed total.");
+ let ref="PUR-"+Date.now();
+ try{
+  let r=await db.from("purchases").insert({business_id:business.id,supplier_id:$("purchaseSupplier").value||null,invoice_number:ref,subtotal:total,total,paid_amount:paid,payment_status:paid>=total?"paid":paid>0?"partial":"unpaid"}).select().single();
+  if(r.error)throw r.error;
+  let it=await db.from("purchase_items").insert({business_id:business.id,purchase_id:r.data.id,product_id:p.id,quantity:qty,unit_cost:cost,total});
+  if(it.error)throw it.error;
+  let up=await db.from("products").update({stock_quantity:Number(p.stock_quantity)+qty,purchase_price:cost}).eq("id",p.id).eq("business_id",business.id);
+  if(up.error)throw up.error;
+  await db.from("inventory_movements").insert({business_id:business.id,product_id:p.id,movement_type:"purchase",quantity:qty,reference_type:"purchase",reference_id:r.data.id,notes:ref});
+  if(paid>0)await db.from("payments").insert({business_id:business.id,supplier_id:$("purchaseSupplier").value||null,purchase_id:r.data.id,amount:paid,payment_type:"paid",payment_method:"Cash",notes:ref});
+  e.target.reset();$("purchasePaid").value=0;toast("Purchase saved.");await loadAll();
+ }catch(x){toast("Purchase error: "+x.message)}
+}
+async function addPayment(e){
+ e.preventDefault();let direction=$("paymentDirection").value;
+ try{await insert("payments",{business_id:business.id,amount:Number($("paymentAmount").value),payment_type:direction,payment_method:$("paymentMethod").value,notes:$("paymentNotes").value.trim()||null});e.target.reset();toast("Payment recorded.");await loadAll()}catch(x){toast(x.message)}
+}
 async function deleteRecord(table,id){
- if(!confirm("Are you sure you want to delete this record?"))return;
- const {error}=await db.from(table).delete().eq("id",id).eq("business_id",business.id);
- if(error){toast("Delete failed: "+error.message);return}
- toast("Record deleted.");
- if(table==="customers")await loadCustomers();
- if(table==="products")await loadProducts();
- if(table==="expenses")await loadExpenses();
- updateDashboard();
+ if(!confirm("Delete this record?"))return;
+ let r=await db.from(table).delete().eq("id",id).eq("business_id",business.id);
+ if(r.error)return toast(r.error.message);toast("Deleted.");await loadAll();
 }
-
-function renderCustomers(){
- const body=$("customerRows");
- body.innerHTML="";
- if(!customers.length){body.innerHTML='<tr><td colspan="4" class="empty">No customers yet.</td></tr>';return}
- customers.forEach(c=>{
-  const tr=document.createElement("tr");
-  [c.name,c.phone||"—",money(c.opening_balance)].forEach(value=>{
-   const td=document.createElement("td");td.textContent=value;tr.appendChild(td);
-  });
-  const action=document.createElement("td");
-  const btn=document.createElement("button");btn.className="btn danger";btn.textContent="Delete";
-  btn.onclick=()=>deleteRecord("customers",c.id);
-  action.appendChild(btn);tr.appendChild(action);body.appendChild(tr);
- });
+function cell(tr,value){let td=document.createElement("td");td.textContent=value??"—";tr.appendChild(td)}
+function actionCell(tr,table,id){let td=document.createElement("td"),b=document.createElement("button");b.className="btn danger";b.textContent="Delete";b.onclick=()=>deleteRecord(table,id);td.appendChild(b);tr.appendChild(td)}
+function tableRows(id,items,fields,table){
+ let body=$(id);body.innerHTML="";
+ if(!items.length){body.innerHTML='<tr><td class="empty" colspan="8">No records yet.</td></tr>';return}
+ items.forEach(x=>{let tr=document.createElement("tr");fields.forEach(f=>cell(tr,f(x)));if(table)actionCell(tr,table,x.id);body.appendChild(tr)})
 }
-
-function renderProducts(){
- const body=$("productRows");body.innerHTML="";
- if(!products.length){body.innerHTML='<tr><td colspan="5" class="empty">No products yet.</td></tr>';return}
- products.forEach(p=>{
-  const tr=document.createElement("tr");
-  [p.name,p.sku||"—",money(p.sale_price),String(p.stock_quantity)].forEach(value=>{
-   const td=document.createElement("td");td.textContent=value;tr.appendChild(td);
-  });
-  const action=document.createElement("td");
-  const btn=document.createElement("button");btn.className="btn danger";btn.textContent="Delete";
-  btn.onclick=()=>deleteRecord("products",p.id);
-  action.appendChild(btn);tr.appendChild(action);body.appendChild(tr);
- });
-}
-
-function renderExpenses(){
- const body=$("expenseRows");body.innerHTML="";
- if(!expenses.length){body.innerHTML='<tr><td colspan="5" class="empty">No expenses yet.</td></tr>';return}
- expenses.forEach(e=>{
-  const tr=document.createElement("tr");
-  [e.title,e.category||"General",money(e.amount),new Date(e.created_at).toLocaleDateString()].forEach(value=>{
-   const td=document.createElement("td");td.textContent=value;tr.appendChild(td);
-  });
-  const action=document.createElement("td");
-  const btn=document.createElement("button");btn.className="btn danger";btn.textContent="Delete";
-  btn.onclick=()=>deleteRecord("expenses",e.id);
-  action.appendChild(btn);tr.appendChild(action);body.appendChild(tr);
- });
-}
-
+function renderCustomers(){tableRows("customerRows",customers,[x=>x.name,x=>x.phone||"—",x=>money(x.opening_balance)],"customers")}
+function renderProducts(){tableRows("productRows",products,[x=>x.name,x=>x.sku||"—",x=>money(x.sale_price),x=>x.stock_quantity],"products")}
+function renderExpenses(){tableRows("expenseRows",expenses,[x=>x.title,x=>x.category||"General",x=>money(x.amount),x=>new Date(x.created_at).toLocaleDateString()],"expenses")}
+function renderSuppliers(){tableRows("supplierRows",suppliers,[x=>x.name,x=>x.phone||"—",x=>money(x.opening_balance)],"suppliers")}
+function renderSales(){let b=$("saleRows");b.innerHTML="";sales.forEach(s=>{let tr=document.createElement("tr");cell(tr,s.invoice_number);cell(tr,customers.find(c=>c.id===s.customer_id)?.name||"Walk-in");cell(tr,money(s.total));cell(tr,money(s.paid_amount));cell(tr,new Date(s.created_at).toLocaleDateString());let td=document.createElement("td"),btn=document.createElement("button");btn.className="btn";btn.textContent="Print";btn.onclick=()=>printSavedInvoice(s);td.appendChild(btn);tr.appendChild(td);b.appendChild(tr)});if(!sales.length)b.innerHTML='<tr><td colspan="6" class="empty">No sales yet.</td></tr>'}
+function renderPurchases(){tableRows("purchaseRows",purchases,[x=>x.invoice_number||"Purchase",x=>suppliers.find(s=>s.id===x.supplier_id)?.name||"—",x=>money(x.total),x=>new Date(x.created_at).toLocaleDateString()])}
+function renderPayments(){tableRows("paymentRows",payments,[x=>x.payment_type,x=>money(x.amount),x=>x.payment_method||"—",x=>new Date(x.created_at).toLocaleDateString()])}
 function updateDashboard(){
- const today=new Date().toDateString();
- const todayExpenses=expenses.filter(e=>new Date(e.created_at).toDateString()===today);
- const total=todayExpenses.reduce((sum,e)=>sum+Number(e.amount),0);
- $("dashExpenses").textContent=money(total);
- $("dashCustomers").textContent=customers.length;
- $("dashProducts").textContent=products.length;
- $("dashSales").textContent="Rs. 0";
- $("stockCount").textContent=products.reduce((sum,p)=>sum+Number(p.stock_quantity||0),0);
+ let today=new Date().toDateString(),todays=sales.filter(s=>new Date(s.created_at).toDateString()===today),exp=expenses.filter(x=>new Date(x.created_at).toDateString()===today);
+ $("dashSales").textContent=money(todays.reduce((a,x)=>a+Number(x.total||0),0));$("dashExpenses").textContent=money(exp.reduce((a,x)=>a+Number(x.amount||0),0));
+ $("dashCustomers").textContent=customers.length;$("dashProducts").textContent=products.length;$("stockCount").textContent=products.reduce((a,p)=>a+Number(p.stock_quantity||0),0);
  $("lowStockCount").textContent=products.filter(p=>Number(p.stock_quantity)<=Number(p.low_stock_limit)).length;
-
- const recent=$("recentExpenses");recent.innerHTML="";
- if(!expenses.length){recent.textContent="No expenses recorded yet.";recent.className="empty";return}
- recent.className="";
- expenses.slice(0,5).forEach(e=>{
-  const row=document.createElement("div");
-  row.style.cssText="display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #26334b";
-  const title=document.createElement("span");title.textContent=e.title;
-  const amount=document.createElement("strong");amount.textContent=money(e.amount);
-  row.append(title,amount);recent.appendChild(row);
- });
+ $("reportSales").textContent=money(sales.reduce((a,x)=>a+Number(x.total||0),0));$("reportPurchases").textContent=money(purchases.reduce((a,x)=>a+Number(x.total||0),0));
+ let ex=expenses.reduce((a,x)=>a+Number(x.amount||0),0),ss=sales.reduce((a,x)=>a+Number(x.total||0),0);
+ $("reportExpenses").textContent=money(ex);$("reportNet").textContent=money(ss-ex);
+ let r=$("recentSales");r.innerHTML="";
+ if(!sales.length){r.textContent="No sales recorded yet.";r.className="empty"}else{r.className="";sales.slice(0,5).forEach(s=>{let d=document.createElement("div");d.style.cssText="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #26334b";let a=document.createElement("span"),b=document.createElement("strong");a.textContent=s.invoice_number||"Sale";b.textContent=money(s.total);d.append(a,b);r.appendChild(d)})}
 }
-
-function showPage(page,button){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- $("page-"+page).classList.add("active");
- document.querySelectorAll(".nav-btn[data-page]").forEach(b=>b.classList.remove("active"));
- if(button)button.classList.add("active");
- $("pageTitle").textContent=button?button.textContent.trim():page;
- $("sidebar").classList.remove("open");
+function showPage(name,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$("page-"+name).classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("active"));if(btn)btn.classList.add("active");
+ $("pageTitle").textContent=btn?btn.textContent.trim():name;$("sidebar").classList.remove("open");
 }
-
 function toggleSidebar(){$("sidebar").classList.toggle("open")}
-
-function filterTable(tableId,query){
- const rows=$(tableId).querySelectorAll("tbody tr");
- rows.forEach(row=>{
-  row.style.display=row.textContent.toLowerCase().includes(query.toLowerCase())?"":"none";
- });
+function filterRows(id,q){$(id).querySelectorAll("tr").forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?"":"none")}
+function printInvoice(s,p,qty,price,discount,paid){
+ let html=`<h1>${esc(business.business_name)}</h1><h2>Sales Invoice</h2><p>Invoice: ${esc(s.invoice_number)}</p><hr><p>Product: ${esc(p.name)}</p><p>Quantity: ${qty}</p><p>Unit price: ${money(price)}</p><p>Subtotal: ${money(qty*price)}</p><p>Discount: ${money(discount)}</p><h2>Total: ${money(s.total)}</h2><p>Paid: ${money(paid)}</p><p>Balance: ${money(s.total-paid)}</p>`;
+ let w=window.open("","_blank");if(!w)return toast("Allow pop-ups to print invoice.");w.document.write(`<html><head><title>Invoice</title></head><body style="font-family:Arial;padding:30px">${html}<script>window.print()<\/script></body></html>`);w.document.close();
 }
-
-async function logout(){
- await db.auth.signOut();
- currentUser=null;business=null;
- $("app").style.display="none";
- $("setupScreen").classList.add("hidden");
- $("authScreen").classList.remove("hidden");
- toast("Signed out.");
+async function printSavedInvoice(s){
+ let r=await db.from("sale_items").select("*").eq("sale_id",s.id).eq("business_id",business.id);
+ if(r.error)return toast(r.error.message);
+ let lines=r.data||[];let w=window.open("","_blank");if(!w)return toast("Allow pop-ups to print.");
+ let rows=lines.map(x=>{let p=products.find(p=>p.id===x.product_id);return `<tr><td>${esc(p?.name||"Product")}</td><td>${x.quantity}</td><td>${money(x.unit_price)}</td><td>${money(x.total)}</td></tr>`}).join("");
+ w.document.write(`<html><body style="font-family:Arial;padding:25px"><h1>${esc(business.business_name)}</h1><h2>Invoice ${esc(s.invoice_number)}</h2><table border="1" cellpadding="8"><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr>${rows}</table><h2>Total: ${money(s.total)}</h2><p>Paid: ${money(s.paid_amount)}</p><p>Balance: ${money(Number(s.total)-Number(s.paid_amount))}</p><script>window.print()<\/script></body></html>`);w.document.close();
 }
-
-/* RESTORE EXISTING SESSION */
+function exportCSV(type){
+ let data={customers,products,sales,expenses}[type]||[];if(!data.length)return toast("No data to export.");
+ let keys=Object.keys(data[0]),csv=[keys.join(","),...data.map(o=>keys.map(k=>'"'+String(o[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");
+ let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=type+".csv";a.click();URL.revokeObjectURL(a.href);
+}
+let recognition=null;
+function startVoice(){
+ let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast("Voice recognition is not supported in this browser.");
+ recognition=new SR();recognition.lang="ur-PK";recognition.continuous=true;recognition.interimResults=true;
+ recognition.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+" ";$("voiceText").value=t};
+ recognition.onerror=e=>toast("Voice error: "+e.error);recognition.start();toast("Listening...");
+}
+function stopVoice(){if(recognition)recognition.stop()}
+async function logout(){await db.auth.signOut();currentUser=null;business=null;$("app").style.display="none";$("authScreen").classList.remove("hidden");$("setupScreen").classList.add("hidden")}
 async function init(){
- $("dateText").textContent=new Date().toLocaleDateString("en-PK");
- const {data,error}=await db.auth.getSession();
- if(error){toast(error.message);return}
- if(data.session){
-  currentUser=data.session.user;
-  await afterLogin();
- }
+ let r=await db.auth.getSession();if(r.error)return toast(r.error.message);
+ if(r.data.session){currentUser=r.data.session.user;await afterLogin()}
 }
 init();
 </script>
