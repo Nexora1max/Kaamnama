@@ -5,14 +5,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090d18">
-<title>KaamNama AI | Business OS V2</title>
+<title>KaamNama AI | Wholesale Business OS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root{
- --bg:#090d18;--panel:#111a2b;--panel2:#172238;
- --line:#26334b;--text:#f4f6ff;--muted:#929db5;
- --purple:#8270ff;--green:#35d69b;--red:#ff737e
+ --bg:#090d18;--panel:#111a2b;--panel2:#172238;--line:#26334b;
+ --text:#f4f6ff;--muted:#929db5;--purple:#8270ff;
+ --green:#35d69b;--red:#ff737e;--gold:#f0c674
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
@@ -20,47 +19,47 @@ button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:0}
 .hidden{display:none!important}
 .muted,.small{color:var(--muted)}
-.small{font-size:12px}
+.small{font-size:12px;line-height:1.5}
 #authScreen,#setupScreen{
  min-height:100vh;display:grid;place-items:center;padding:20px
 }
 .auth-card{
- width:100%;max-width:430px;background:var(--panel);
+ width:100%;max-width:440px;background:var(--panel);
  border:1px solid var(--line);padding:25px;border-radius:20px
 }
 .logo,.brand{font-size:24px;font-weight:800}
 .logo span,.brand span{color:var(--purple)}
 .auth-card h2{margin:20px 0 8px}
-.field{margin:12px 0}
+.field{margin:12px 0;min-width:0}
 .field label{
  display:block;font-size:13px;color:var(--muted);margin-bottom:7px
 }
 .field input,.field select,.field textarea{
- width:100%;background:#0b1322;color:white;
- border:1px solid var(--line);border-radius:9px;
- padding:12px;outline:none
+ width:100%;background:#0b1322;color:white;border:1px solid var(--line);
+ border-radius:9px;padding:12px;outline:none;min-width:0
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+ border-color:var(--purple)
 }
 .btn{
  background:var(--purple);color:white;padding:11px 15px;
  border-radius:9px;font-weight:bold
 }
+.btn:disabled{opacity:.55;cursor:not-allowed}
 .btn.secondary{background:#263550}
 .btn.danger{background:#542832;color:#ffb5bb}
 .btn.green{background:#14543f}
-.btn:disabled{opacity:.5;cursor:not-allowed}
 .full{width:100%;margin-top:10px}
 .auth-switch{text-align:center;margin-top:16px;font-size:13px}
 .auth-switch button{background:none;color:#a99cff}
 #app{display:none;min-height:100vh}
 .sidebar{
- position:fixed;left:0;top:0;bottom:0;width:235px;
- background:#0d1422;border-right:1px solid var(--line);
- padding:20px 14px;overflow:auto;z-index:10
+ position:fixed;left:0;top:0;bottom:0;width:235px;background:#0d1422;
+ border-right:1px solid var(--line);padding:20px 14px;overflow:auto;z-index:10
 }
 .brand{padding:5px 10px 22px}
 .nav-label{
- font-size:10px;color:#66738c;padding:14px 10px 7px;
- letter-spacing:1.3px
+ font-size:10px;color:#66738c;padding:14px 10px 7px;letter-spacing:1.3px
 }
 .nav-btn{
  width:100%;display:block;text-align:left;background:transparent;
@@ -82,10 +81,10 @@ button{cursor:pointer;border:0}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
 .stat,.panel{
  background:var(--panel);border:1px solid var(--line);
- border-radius:15px;padding:17px
+ border-radius:15px;padding:17px;min-width:0
 }
 .stat p{font-size:13px;color:var(--muted)}
-.stat h2{font-size:24px;margin-top:10px}
+.stat h2{font-size:24px;margin-top:10px;overflow-wrap:anywhere}
 .stat .symbol{font-size:20px;margin-bottom:10px}
 .content-grid{
  display:grid;grid-template-columns:1.4fr 1fr;gap:15px;margin-top:16px
@@ -104,14 +103,14 @@ button{cursor:pointer;border:0}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:550px}
 th,td{
- text-align:left;padding:11px 9px;
- border-bottom:1px solid var(--line);font-size:13px
+ text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);
+ font-size:13px
 }
 th{color:var(--muted);font-weight:500}
 .empty{text-align:center;color:var(--muted);padding:20px}
 .toolbar input{
- background:#111a2b;border:1px solid var(--line);
- color:white;padding:10px;border-radius:9px
+ background:#111a2b;border:1px solid var(--line);color:white;
+ padding:10px;border-radius:9px;max-width:100%
 }
 .notice{padding:12px;border-radius:9px;margin:12px 0;font-size:13px}
 .notice.error{background:#42232c;color:#ffb6be}
@@ -119,13 +118,12 @@ th{color:var(--muted);font-weight:500}
 #toast{
  position:fixed;bottom:18px;right:18px;background:#1a2940;
  border:1px solid var(--line);padding:13px 17px;border-radius:10px;
- display:none;z-index:99;max-width:90%
+ display:none;z-index:99;max-width:90%;font-size:13px
 }
 .actions{display:flex;gap:7px;flex-wrap:wrap}
 .actions .btn{padding:7px 10px;font-size:12px}
-@media(max-width:1000px){
- .grid{grid-template-columns:repeat(2,1fr)}
-}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:750px){
  .sidebar{transform:translateX(-100%);transition:.2s}
  .sidebar.open{transform:translateX(0)}
@@ -142,7 +140,6 @@ th{color:var(--muted);font-weight:500}
 }
 </style>
 </head>
-
 <body>
 
 <section id="authScreen">
@@ -152,24 +149,18 @@ th{color:var(--muted);font-weight:500}
   <h2 id="authTitle">Welcome back</h2>
   <p class="small" id="authSubtitle">Sign in to your account.</p>
   <div id="authMessage"></div>
-
   <div id="nameField" class="field hidden">
-   <label>Your name</label>
-   <input id="authName">
+   <label>Your name</label><input id="authName" autocomplete="name">
   </div>
-
   <div class="field">
    <label>Email</label>
    <input id="authEmail" type="email" autocomplete="email">
   </div>
-
   <div class="field">
    <label>Password</label>
    <input id="authPassword" type="password" autocomplete="current-password">
   </div>
-
   <button class="btn full" id="authButton" onclick="handleAuth()">Sign In</button>
-
   <div class="auth-switch">
    <span id="switchText">No account?</span>
    <button id="switchButton" onclick="toggleAuth()">Create account</button>
@@ -181,31 +172,23 @@ th{color:var(--muted);font-weight:500}
  <div class="auth-card">
   <div class="logo">KaamNama<span> AI</span></div>
   <h2>Set up your business</h2>
-
+  <p class="small">Enter your business details to start.</p>
   <div class="field">
-   <label>Business name</label>
-   <input id="businessName">
+   <label>Business name</label><input id="businessName">
   </div>
-
   <div class="field">
-   <label>Phone</label>
-   <input id="businessPhone">
+   <label>Phone</label><input id="businessPhone">
   </div>
-
   <div class="field">
-   <label>Address</label>
-   <input id="businessAddress">
+   <label>Address</label><input id="businessAddress">
   </div>
-
-  <button class="btn full" onclick="createBusiness()">Save Business</button>
+  <button class="btn full" id="businessButton" onclick="createBusiness()">Save Business</button>
  </div>
 </section>
 
 <div id="app">
-
  <aside class="sidebar" id="sidebar">
   <div class="brand">KaamNama<span> AI</span></div>
-
   <div class="nav-label">WORKSPACE</div>
   <button class="nav-btn active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
   <button class="nav-btn" onclick="showPage('customers',this)">♙ Customers & Udhaar</button>
@@ -215,11 +198,9 @@ th{color:var(--muted);font-weight:500}
   <button class="nav-btn" onclick="showPage('suppliers',this)">♧ Suppliers</button>
   <button class="nav-btn" onclick="showPage('payments',this)">৳ Payments</button>
   <button class="nav-btn" onclick="showPage('expenses',this)">↗ Expenses</button>
-
   <div class="nav-label">INTELLIGENCE</div>
   <button class="nav-btn" onclick="showPage('munshi',this)">✧ Voice Munshi</button>
   <button class="nav-btn" onclick="showPage('reports',this)">▥ Reports</button>
-
   <div style="margin-top:25px">
    <p class="small" id="sideBusiness">Your business</p>
    <button class="nav-btn" onclick="logout()">↪ Sign Out</button>
@@ -227,7 +208,6 @@ th{color:var(--muted);font-weight:500}
  </aside>
 
  <main class="main">
-
   <div class="topbar">
    <div style="display:flex;align-items:center;gap:12px">
     <button class="menu-btn" onclick="toggleSidebar()">☰</button>
@@ -236,7 +216,6 @@ th{color:var(--muted);font-weight:500}
      <p class="small" id="dateText"></p>
     </div>
    </div>
-
    <div class="actions">
     <span class="badge" id="connectionStatus">Connecting</span>
     <div class="avatar" id="avatar">K</div>
@@ -247,39 +226,29 @@ th{color:var(--muted);font-weight:500}
   <section class="page active" id="page-dashboard">
    <h2 id="welcomeText" style="margin-bottom:7px">Business Overview</h2>
    <p class="muted" style="margin-bottom:20px">Your business activity at a glance.</p>
-
    <div class="grid">
     <div class="stat">
-     <div class="symbol">💰</div>
-     <p>Today's Sales</p>
+     <div class="symbol">💰</div><p>Today's Sales</p>
      <h2 id="dashSales">Rs. 0</h2>
     </div>
-
     <div class="stat">
-     <div class="symbol">↗</div>
-     <p>Today's Expenses</p>
+     <div class="symbol">↗</div><p>Today's Expenses</p>
      <h2 id="dashExpenses">Rs. 0</h2>
     </div>
-
     <div class="stat">
-     <div class="symbol">♙</div>
-     <p>Customers</p>
+     <div class="symbol">♙</div><p>Customers</p>
      <h2 id="dashCustomers">0</h2>
     </div>
-
     <div class="stat">
-     <div class="symbol">▣</div>
-     <p>Products</p>
+     <div class="symbol">▣</div><p>Products</p>
      <h2 id="dashProducts">0</h2>
     </div>
    </div>
-
    <div class="content-grid">
     <div class="panel">
      <div class="section-head"><h2>Recent Sales</h2></div>
      <div id="recentSales" class="empty">Loading...</div>
     </div>
-
     <div class="panel">
      <h2>Inventory Snapshot</h2>
      <p class="small" style="margin-top:15px">Total stock units</p>
@@ -297,16 +266,13 @@ th{color:var(--muted);font-weight:500}
     <form onsubmit="addCustomer(event)">
      <div class="form-grid">
       <div class="field">
-       <label>Name *</label>
-       <input id="customerName" required>
+       <label>Name *</label><input id="customerName" required>
       </div>
       <div class="field">
-       <label>Phone</label>
-       <input id="customerPhone">
+       <label>Phone</label><input id="customerPhone">
       </div>
       <div class="field">
-       <label>Address</label>
-       <input id="customerAddress">
+       <label>Address</label><input id="customerAddress">
       </div>
       <div class="field">
        <label>Opening balance (Rs.)</label>
@@ -316,7 +282,6 @@ th{color:var(--muted);font-weight:500}
      <button class="btn">Add Customer</button>
     </form>
    </div>
-
    <div class="panel" style="margin-top:15px">
     <div class="toolbar">
      <h2>Customers</h2>
@@ -324,9 +289,7 @@ th{color:var(--muted);font-weight:500}
     </div>
     <div class="table-wrap">
      <table>
-      <thead>
-       <tr><th>Name</th><th>Phone</th><th>Opening balance</th><th>Action</th></tr>
-      </thead>
+      <thead><tr><th>Name</th><th>Phone</th><th>Opening balance</th><th>Action</th></tr></thead>
       <tbody id="customerRows"></tbody>
      </table>
     </div>
@@ -340,12 +303,10 @@ th{color:var(--muted);font-weight:500}
     <form onsubmit="addProduct(event)">
      <div class="form-grid">
       <div class="field">
-       <label>Product name *</label>
-       <input id="productName" required>
+       <label>Product name *</label><input id="productName" required>
       </div>
       <div class="field">
-       <label>SKU</label>
-       <input id="productSku">
+       <label>SKU</label><input id="productSku">
       </div>
       <div class="field">
        <label>Purchase price</label>
@@ -367,7 +328,6 @@ th{color:var(--muted);font-weight:500}
      <button class="btn">Add Product</button>
     </form>
    </div>
-
    <div class="panel" style="margin-top:15px">
     <div class="toolbar">
      <h2>Products & Stock</h2>
@@ -375,9 +335,7 @@ th{color:var(--muted);font-weight:500}
     </div>
     <div class="table-wrap">
      <table>
-      <thead>
-       <tr><th>Product</th><th>SKU</th><th>Sale price</th><th>Stock</th><th>Action</th></tr>
-      </thead>
+      <thead><tr><th>Product</th><th>SKU</th><th>Sale price</th><th>Stock</th><th>Action</th></tr></thead>
       <tbody id="productRows"></tbody>
      </table>
     </div>
@@ -388,59 +346,45 @@ th{color:var(--muted);font-weight:500}
   <section class="page" id="page-sales">
    <div class="panel">
     <h2>Create Sale</h2>
-
     <form onsubmit="addSale(event)">
      <div class="form-grid">
       <div class="field">
        <label>Customer</label>
-       <select id="saleCustomer">
-        <option value="">Walk-in customer</option>
-       </select>
+       <select id="saleCustomer"><option value="">Walk-in customer</option></select>
       </div>
-
       <div class="field">
        <label>Product *</label>
        <select id="saleProduct" required onchange="setSalePrice()">
         <option value="">Select product</option>
        </select>
       </div>
-
       <div class="field">
        <label>Quantity *</label>
        <input id="saleQuantity" type="number" min=".01" step=".01" value="1" required>
       </div>
-
       <div class="field">
        <label>Unit sale price (Rs.) *</label>
        <input id="salePrice" type="number" min="0" step=".01" required>
       </div>
-
       <div class="field">
        <label>Discount (Rs.)</label>
        <input id="saleDiscount" type="number" min="0" step=".01" value="0">
       </div>
-
       <div class="field">
        <label>Paid now (Rs.)</label>
        <input id="salePaid" type="number" min="0" step=".01" value="0">
       </div>
      </div>
-
-     <button class="btn">Save Sale & Create Invoice</button>
+     <button class="btn" id="saleButton">Save Sale & Create Invoice</button>
     </form>
-
     <p class="small" style="margin-top:12px">Check product, quantity and price before saving.</p>
    </div>
-
    <div class="panel" style="margin-top:15px">
     <h2>Sales History</h2>
     <div class="table-wrap">
      <table>
       <thead>
-       <tr>
-        <th>Invoice</th><th>Customer</th><th>Total</th>
-        <th>Paid</th><th>Date</th><th>Action</th>
-       </tr>
+       <tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Paid</th><th>Date</th><th>Action</th></tr>
       </thead>
       <tbody id="saleRows"></tbody>
      </table>
@@ -456,9 +400,7 @@ th{color:var(--muted);font-weight:500}
      <div class="form-grid">
       <div class="field">
        <label>Supplier</label>
-       <select id="purchaseSupplier">
-        <option value="">Select supplier</option>
-       </select>
+       <select id="purchaseSupplier"><option value="">Select supplier</option></select>
       </div>
       <div class="field">
        <label>Product *</label>
@@ -479,17 +421,14 @@ th{color:var(--muted);font-weight:500}
        <input id="purchasePaid" type="number" min="0" step=".01" value="0">
       </div>
      </div>
-     <button class="btn">Save Purchase</button>
+     <button class="btn" id="purchaseButton">Save Purchase</button>
     </form>
    </div>
-
    <div class="panel" style="margin-top:15px">
     <h2>Purchase History</h2>
     <div class="table-wrap">
      <table>
-      <thead>
-       <tr><th>Purchase</th><th>Supplier</th><th>Total</th><th>Date</th></tr>
-      </thead>
+      <thead><tr><th>Purchase</th><th>Supplier</th><th>Total</th><th>Paid</th><th>Date</th></tr></thead>
       <tbody id="purchaseRows"></tbody>
      </table>
     </div>
@@ -503,16 +442,13 @@ th{color:var(--muted);font-weight:500}
     <form onsubmit="addSupplier(event)">
      <div class="form-grid">
       <div class="field">
-       <label>Supplier name *</label>
-       <input id="supplierName" required>
+       <label>Supplier name *</label><input id="supplierName" required>
       </div>
       <div class="field">
-       <label>Phone</label>
-       <input id="supplierPhone">
+       <label>Phone</label><input id="supplierPhone">
       </div>
       <div class="field">
-       <label>Address</label>
-       <input id="supplierAddress">
+       <label>Address</label><input id="supplierAddress">
       </div>
       <div class="field">
        <label>Opening balance</label>
@@ -522,14 +458,11 @@ th{color:var(--muted);font-weight:500}
      <button class="btn">Add Supplier</button>
     </form>
    </div>
-
    <div class="panel" style="margin-top:15px">
     <h2>Suppliers</h2>
     <div class="table-wrap">
      <table>
-      <thead>
-       <tr><th>Name</th><th>Phone</th><th>Opening balance</th><th>Action</th></tr>
-      </thead>
+      <thead><tr><th>Name</th><th>Phone</th><th>Opening balance</th><th>Action</th></tr></thead>
       <tbody id="supplierRows"></tbody>
      </table>
     </div>
@@ -544,38 +477,31 @@ th{color:var(--muted);font-weight:500}
      <div class="form-grid">
       <div class="field">
        <label>Payment direction</label>
-       <select id="paymentDirection">
+       <select id="paymentDirection" onchange="updatePaymentParty()">
         <option value="received">Received from customer</option>
         <option value="paid">Paid to supplier</option>
        </select>
+      </div>
+      <div class="field">
+       <label id="paymentPartyLabel">Customer (optional)</label>
+       <select id="paymentParty"><option value="">Not linked</option></select>
       </div>
       <div class="field">
        <label>Amount (Rs.) *</label>
        <input id="paymentAmount" type="number" min=".01" step=".01" required>
       </div>
       <div class="field">
-       <label>Method</label>
-       <select id="paymentMethod">
-        <option>Cash</option><option>Bank</option>
-        <option>Mobile Wallet</option><option>Other</option>
-       </select>
-      </div>
-      <div class="field">
-       <label>Notes</label>
-       <input id="paymentNotes">
+       <label>Notes</label><input id="paymentNotes">
       </div>
      </div>
      <button class="btn">Save Payment</button>
     </form>
    </div>
-
    <div class="panel" style="margin-top:15px">
     <h2>Payment History</h2>
     <div class="table-wrap">
      <table>
-      <thead>
-       <tr><th>Direction</th><th>Amount</th><th>Method</th><th>Date</th></tr>
-      </thead>
+      <thead><tr><th>Direction</th><th>Party</th><th>Amount</th><th>Notes</th><th>Date</th></tr></thead>
       <tbody id="paymentRows"></tbody>
      </table>
     </div>
@@ -589,15 +515,13 @@ th{color:var(--muted);font-weight:500}
     <form onsubmit="addExpense(event)">
      <div class="form-grid">
       <div class="field">
-       <label>Title *</label>
-       <input id="expenseTitle" required>
+       <label>Title *</label><input id="expenseTitle" required>
       </div>
       <div class="field">
        <label>Category</label>
        <select id="expenseCategory">
-        <option>General</option><option>Transport</option>
-        <option>Rent</option><option>Electricity</option>
-        <option>Salary</option><option>Other</option>
+        <option>General</option><option>Transport</option><option>Rent</option>
+        <option>Electricity</option><option>Salary</option><option>Other</option>
        </select>
       </div>
       <div class="field">
@@ -605,21 +529,17 @@ th{color:var(--muted);font-weight:500}
        <input id="expenseAmount" type="number" min=".01" step=".01" required>
       </div>
       <div class="field">
-       <label>Notes</label>
-       <input id="expenseNotes">
+       <label>Notes</label><input id="expenseNotes">
       </div>
      </div>
      <button class="btn">Save Expense</button>
     </form>
    </div>
-
    <div class="panel" style="margin-top:15px">
     <h2>Expense History</h2>
     <div class="table-wrap">
      <table>
-      <thead>
-       <tr><th>Title</th><th>Category</th><th>Amount</th><th>Date</th><th>Action</th></tr>
-      </thead>
+      <thead><tr><th>Title</th><th>Category</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
       <tbody id="expenseRows"></tbody>
      </table>
     </div>
@@ -631,20 +551,16 @@ th{color:var(--muted);font-weight:500}
    <div class="panel">
     <h2>Voice Munshi</h2>
     <p class="muted" style="margin:10px 0">
-     Browser voice-to-text capture. This is not yet an AI assistant
-     and does not save transactions automatically.
+     Browser voice-to-text capture. This is not an AI assistant and does not save transactions automatically.
     </p>
-
     <div class="field">
      <label>Recognized words</label>
      <textarea id="voiceText" rows="4" placeholder="Tap start and speak..."></textarea>
     </div>
-
     <div class="actions">
      <button class="btn" onclick="startVoice()">🎙 Start Listening</button>
      <button class="btn secondary" onclick="stopVoice()">Stop</button>
     </div>
-
     <p class="small" style="margin-top:12px">
      Voice recognition availability depends on your browser and language support.
     </p>
@@ -659,7 +575,6 @@ th{color:var(--muted);font-weight:500}
     <div class="stat"><p>Total Expenses</p><h2 id="reportExpenses">Rs. 0</h2></div>
     <div class="stat"><p>Sales less expenses</p><h2 id="reportNet">Rs. 0</h2></div>
    </div>
-
    <div class="panel" style="margin-top:15px">
     <h2>Data Export</h2>
     <p class="small" style="margin:10px 0">Download basic business records as CSV files.</p>
@@ -668,10 +583,11 @@ th{color:var(--muted);font-weight:500}
      <button class="btn" onclick="exportCSV('products')">Products CSV</button>
      <button class="btn" onclick="exportCSV('sales')">Sales CSV</button>
      <button class="btn" onclick="exportCSV('expenses')">Expenses CSV</button>
+     <button class="btn" onclick="exportCSV('purchases')">Purchases CSV</button>
+     <button class="btn" onclick="exportCSV('payments')">Payments CSV</button>
     </div>
    </div>
   </section>
-
  </main>
 </div>
 
@@ -680,221 +596,274 @@ th{color:var(--muted);font-weight:500}
 <script>
 "use strict";
 
-/* SUPABASE CONNECTION */
-const SUPABASE_URL="https://duzmojhlraxwbxpmtbaz.supabase.co";
-const SUPABASE_KEY="sb_publishable_ZUAuJlGOZS8WWsidTaLzqA_jPldhp1H";
+/* ==========================================
+   KAAMNAMA AI — DATABASE-MATCHED VERSION
+   Uses the column names supplied from Supabase
+========================================== */
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL = "https://duzmojhlraxwbxpmtbaz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ZUAuJlGOZS8WWsidTaLzqA_jPldhp1H";
 
-let currentUser=null;
-let business=null;
-let authMode="login";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let customers=[];
-let products=[];
-let expenses=[];
-let sales=[];
-let suppliers=[];
-let purchases=[];
-let payments=[];
+let currentUser = null;
+let business = null;
+let authMode = "login";
 
-const $=id=>document.getElementById(id);
+let customers = [];
+let products = [];
+let expenses = [];
+let sales = [];
+let suppliers = [];
+let purchases = [];
+let payments = [];
 
-const money=n=>"Rs. "+Number(n||0).toLocaleString("en-PK",{
- maximumFractionDigits:2
-});
+const $ = id => document.getElementById(id);
 
-/* Sales records use total_amount in the database */
-const saleTotal=s=>Number(s?.total_amount||0);
+const money = n =>
+ "Rs. " + Number(n || 0).toLocaleString("en-PK", {
+  maximumFractionDigits: 2
+ });
 
-function toast(message){
- let e=$("toast");
- e.textContent=message;
- e.style.display="block";
- setTimeout(()=>e.style.display="none",3500);
+function toast(message) {
+ const element = $("toast");
+ element.textContent = message;
+ element.style.display = "block";
+ clearTimeout(toast.timer);
+ toast.timer = setTimeout(() => {
+  element.style.display = "none";
+ }, 3500);
 }
 
-function msg(id,message){
- $(id).innerHTML="";
- let d=document.createElement("div");
- d.className="notice error";
- d.textContent=message;
- $(id).appendChild(d);
+function showError(id, message) {
+ const container = $(id);
+ container.innerHTML = "";
+ const box = document.createElement("div");
+ box.className = "notice error";
+ box.textContent = message;
+ container.appendChild(box);
 }
 
-function esc(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[c]));
+function esc(value) {
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+ }[char]));
 }
 
-/* AUTHENTICATION */
-function toggleAuth(){
- authMode=authMode==="login"?"signup":"login";
-
- $("authTitle").textContent=authMode==="login"?"Welcome back":"Create account";
- $("authSubtitle").textContent=authMode==="login"
-  ?"Sign in to your account."
-  :"Create an account.";
-
- $("authButton").textContent=authMode==="login"?"Sign In":"Create Account";
- $("switchText").textContent=authMode==="login"?"No account?":"Already registered?";
- $("switchButton").textContent=authMode==="login"?"Create account":"Sign in";
-
- $("nameField").classList.toggle("hidden",authMode==="login");
- $("authMessage").innerHTML="";
+function numberValue(id) {
+ return Number($(id).value || 0);
 }
 
-async function handleAuth(){
- let email=$("authEmail").value.trim();
- let password=$("authPassword").value;
+/* AUTH */
 
- if(!email||password.length<8){
-  msg("authMessage","Enter a valid email and password (minimum 8 characters).");
+function toggleAuth() {
+ authMode = authMode === "login" ? "signup" : "login";
+
+ $("authTitle").textContent =
+  authMode === "login" ? "Welcome back" : "Create account";
+
+ $("authSubtitle").textContent =
+  authMode === "login"
+   ? "Sign in to your account."
+   : "Create an account.";
+
+ $("authButton").textContent =
+  authMode === "login" ? "Sign In" : "Create Account";
+
+ $("switchText").textContent =
+  authMode === "login" ? "No account?" : "Already registered?";
+
+ $("switchButton").textContent =
+  authMode === "login" ? "Create account" : "Sign in";
+
+ $("nameField").classList.toggle("hidden", authMode === "login");
+ $("authMessage").innerHTML = "";
+}
+
+async function handleAuth() {
+ const email = $("authEmail").value.trim();
+ const password = $("authPassword").value;
+
+ if (!email || password.length < 8) {
+  showError("authMessage", "Enter a valid email and password (minimum 8 characters).");
   return;
  }
 
- $("authButton").disabled=true;
+ $("authButton").disabled = true;
 
- try{
-  let r=authMode==="signup"
-   ?await db.auth.signUp({
-     email,
-     password,
-     options:{data:{full_name:$("authName").value.trim()}}
-    })
-   :await db.auth.signInWithPassword({email,password});
+ try {
+  let result;
 
-  if(r.error)throw r.error;
+  if (authMode === "signup") {
+   result = await db.auth.signUp({
+    email,
+    password,
+    options: {
+     data: {
+      full_name: $("authName").value.trim()
+     }
+    }
+   });
+  } else {
+   result = await db.auth.signInWithPassword({ email, password });
+  }
 
-  if(authMode==="signup"&&!r.data.session){
-   $("authMessage").innerHTML=
+  if (result.error) throw result.error;
+
+  if (authMode === "signup" && !result.data.session) {
+   $("authMessage").innerHTML =
     '<div class="notice info">Account created. Check your email confirmation, then sign in.</div>';
    return;
   }
 
-  currentUser=r.data.user;
+  currentUser = result.data.user;
   await afterLogin();
 
- }catch(e){
-  msg("authMessage",e.message);
- }finally{
-  $("authButton").disabled=false;
+ } catch (error) {
+  showError("authMessage", error.message);
+ } finally {
+  $("authButton").disabled = false;
  }
 }
 
-/* BUSINESS PROFILE */
-async function afterLogin(){
+async function afterLogin() {
  $("authScreen").classList.add("hidden");
 
- const {data,error}=await db
+ const result = await db
   .from("business_profiles")
   .select("*")
-  .eq("owner_id",currentUser.id)
+  .eq("owner_id", currentUser.id)
   .maybeSingle();
 
- if(error){
-  toast("Profile: "+error.message);
+ if (result.error) {
+  toast("Profile error: " + result.error.message);
   $("authScreen").classList.remove("hidden");
   return;
  }
 
- if(!data){
+ if (!result.data) {
   $("setupScreen").classList.remove("hidden");
   return;
  }
 
- business=data;
+ business = result.data;
  openApp();
 }
 
-async function createBusiness(){
- let name=$("businessName").value.trim();
+async function createBusiness() {
+ const name = $("businessName").value.trim();
 
- if(!name)return toast("Enter business name.");
+ if (!name) {
+  toast("Enter business name.");
+  return;
+ }
 
- let {data,error}=await db
-  .from("business_profiles")
-  .insert({
-   owner_id:currentUser.id,
-   business_name:name,
-   business_type:"Wholesale",
-   phone:$("businessPhone").value.trim()||null,
-   address:$("businessAddress").value.trim()||null,
-   currency:"PKR"
-  })
-  .select()
-  .single();
+ $("businessButton").disabled = true;
 
- if(error)return toast(error.message);
+ try {
+  const result = await db
+   .from("business_profiles")
+   .insert({
+    owner_id: currentUser.id,
+    business_name: name,
+    business_type: "Wholesale",
+    phone: $("businessPhone").value.trim() || null,
+    address: $("businessAddress").value.trim() || null,
+    currency: "PKR"
+   })
+   .select()
+   .single();
 
- business=data;
- openApp();
+  if (result.error) throw result.error;
+
+  business = result.data;
+  openApp();
+
+ } catch (error) {
+  toast("Business setup error: " + error.message);
+ } finally {
+  $("businessButton").disabled = false;
+ }
 }
 
-/* OPEN APPLICATION */
-function openApp(){
+function openApp() {
  $("setupScreen").classList.add("hidden");
  $("authScreen").classList.add("hidden");
- $("app").style.display="block";
+ $("app").style.display = "block";
 
- $("sideBusiness").textContent=business.business_name;
- $("welcomeText").textContent="Welcome to "+business.business_name;
- $("avatar").textContent=(business.business_name||"K")[0].toUpperCase();
+ $("sideBusiness").textContent = business.business_name;
+ $("welcomeText").textContent = "Welcome to " + business.business_name;
+ $("avatar").textContent = (business.business_name || "K")[0].toUpperCase();
 
- $("dateText").textContent=new Date().toLocaleDateString(
-  "en-PK",{dateStyle:"full"}
- );
+ $("dateText").textContent = new Date().toLocaleDateString("en-PK", {
+  dateStyle: "full"
+ });
 
- $("connectionStatus").textContent="● Connected";
- $("connectionStatus").style.color="#35d69b";
+ $("connectionStatus").textContent = "● Connected";
+ $("connectionStatus").style.color = "#35d69b";
 
  loadAll();
 }
 
-/* DATABASE FETCH */
-async function fetchTable(table,order="created_at"){
- let r=await db
+/* DATABASE */
+
+async function fetchTable(table, order = "created_at") {
+ const result = await db
   .from(table)
   .select("*")
-  .eq("business_id",business.id)
-  .order(order,{ascending:false});
+  .eq("business_id", business.id)
+  .order(order, { ascending: false });
 
- if(r.error){
-  toast(table+": "+r.error.message);
+ if (result.error) {
+  toast(table + ": " + result.error.message);
   return [];
  }
 
- return r.data||[];
+ return result.data || [];
 }
 
-async function loadAll(){
- [
-  customers,
-  products,
-  expenses,
-  sales,
-  suppliers,
-  purchases,
-  payments
- ]=await Promise.all([
-  fetchTable("customers"),
-  fetchTable("products"),
-  fetchTable("expenses"),
-  fetchTable("sales"),
-  fetchTable("suppliers"),
-  fetchTable("purchases"),
-  fetchTable("payments")
- ]);
+async function insertRecord(table, payload) {
+ const result = await db.from(table).insert(payload);
 
- renderAll();
+ if (result.error) throw result.error;
+
+ return result;
 }
 
-function renderAll(){
+async function loadAll() {
+ if (!business) return;
+
+ try {
+  [
+   customers,
+   products,
+   expenses,
+   sales,
+   suppliers,
+   purchases,
+   payments
+  ] = await Promise.all([
+   fetchTable("customers"),
+   fetchTable("products"),
+   fetchTable("expenses"),
+   fetchTable("sales"),
+   fetchTable("suppliers"),
+   fetchTable("purchases"),
+   fetchTable("payments")
+  ]);
+
+  renderAll();
+
+ } catch (error) {
+  toast("Loading error: " + error.message);
+ }
+}
+
+function renderAll() {
  renderCustomers();
  renderProducts();
  renderExpenses();
@@ -906,875 +875,1097 @@ function renderAll(){
  updateDashboard();
 }
 
-/* DROPDOWN LISTS */
-function fillSelects(){
- $("saleCustomer").innerHTML=
-  '<option value="">Walk-in customer</option>'+
-  customers.map(c=>
-   `<option value="${esc(c.id)}">${esc(c.name)}</option>`
+/* SELECT BOXES */
+
+function fillSelects() {
+ $("saleCustomer").innerHTML =
+  '<option value="">Walk-in customer</option>' +
+  customers.map(customer =>
+   `<option value="${esc(customer.id)}">${esc(customer.name)}</option>`
   ).join("");
 
- $("saleProduct").innerHTML=
-  '<option value="">Select product</option>'+
-  products.map(p=>
-   `<option value="${esc(p.id)}">${esc(p.name)} (Stock: ${esc(p.stock_quantity)})</option>`
+ $("saleProduct").innerHTML =
+  '<option value="">Select product</option>' +
+  products.map(product =>
+   `<option value="${esc(product.id)}">${esc(product.name)} (Stock: ${esc(product.stock_quantity)})</option>`
   ).join("");
 
- $("purchaseProduct").innerHTML=
-  '<option value="">Select product</option>'+
-  products.map(p=>
-   `<option value="${esc(p.id)}">${esc(p.name)}</option>`
+ $("purchaseProduct").innerHTML =
+  '<option value="">Select product</option>' +
+  products.map(product =>
+   `<option value="${esc(product.id)}">${esc(product.name)} (Stock: ${esc(product.stock_quantity)})</option>`
   ).join("");
 
- $("purchaseSupplier").innerHTML=
-  '<option value="">Select supplier</option>'+
-  suppliers.map(s=>
-   `<option value="${esc(s.id)}">${esc(s.name)}</option>`
+ $("purchaseSupplier").innerHTML =
+  '<option value="">Select supplier</option>' +
+  suppliers.map(supplier =>
+   `<option value="${esc(supplier.id)}">${esc(supplier.name)}</option>`
   ).join("");
+
+ updatePaymentParty();
 }
 
-async function insert(table,payload){
- let r=await db.from(table).insert(payload);
- if(r.error)throw r.error;
- return r;
+function updatePaymentParty() {
+ const direction = $("paymentDirection").value;
+ const isReceived = direction === "received";
+
+ $("paymentPartyLabel").textContent =
+  isReceived ? "Customer (optional)" : "Supplier (optional)";
+
+ const list = isReceived ? customers : suppliers;
+
+ $("paymentParty").innerHTML =
+  '<option value="">Not linked</option>' +
+  list.map(person =>
+   `<option value="${esc(person.id)}">${esc(person.name)}</option>`
+  ).join("");
 }
 
 /* CUSTOMERS */
-async function addCustomer(e){
- e.preventDefault();
 
- try{
-  await insert("customers",{
-   business_id:business.id,
-   name:$("customerName").value.trim(),
-   phone:$("customerPhone").value.trim()||null,
-   address:$("customerAddress").value.trim()||null,
-   opening_balance:Number($("customerBalance").value||0)
+async function addCustomer(event) {
+ event.preventDefault();
+
+ try {
+  await insertRecord("customers", {
+   business_id: business.id,
+   name: $("customerName").value.trim(),
+   phone: $("customerPhone").value.trim() || null,
+   address: $("customerAddress").value.trim() || null,
+   opening_balance: numberValue("customerBalance")
   });
 
-  e.target.reset();
-  $("customerBalance").value=0;
+  event.target.reset();
+  $("customerBalance").value = 0;
 
   toast("Customer saved.");
   await loadAll();
 
- }catch(x){
-  toast(x.message);
+ } catch (error) {
+  toast("Customer error: " + error.message);
  }
 }
 
 /* PRODUCTS */
-async function addProduct(e){
- e.preventDefault();
 
- try{
-  await insert("products",{
-   business_id:business.id,
-   name:$("productName").value.trim(),
-   sku:$("productSku").value.trim()||null,
-   purchase_price:Number($("productPurchase").value||0),
-   sale_price:Number($("productSale").value||0),
-   stock_quantity:Number($("productStock").value||0),
-   low_stock_limit:Number($("productLimit").value||5)
+async function addProduct(event) {
+ event.preventDefault();
+
+ try {
+  await insertRecord("products", {
+   business_id: business.id,
+   name: $("productName").value.trim(),
+   sku: $("productSku").value.trim() || null,
+   purchase_price: numberValue("productPurchase"),
+   sale_price: numberValue("productSale"),
+   stock_quantity: numberValue("productStock"),
+   low_stock_limit: numberValue("productLimit")
   });
 
-  e.target.reset();
+  event.target.reset();
+  $("productPurchase").value = 0;
+  $("productSale").value = 0;
+  $("productStock").value = 0;
+  $("productLimit").value = 5;
+
   toast("Product saved.");
   await loadAll();
 
- }catch(x){
-  toast(x.message);
+ } catch (error) {
+  toast("Product error: " + error.message);
  }
 }
 
 /* SUPPLIERS */
-async function addSupplier(e){
- e.preventDefault();
 
- try{
-  await insert("suppliers",{
-   business_id:business.id,
-   name:$("supplierName").value.trim(),
-   phone:$("supplierPhone").value.trim()||null,
-   address:$("supplierAddress").value.trim()||null,
-   opening_balance:Number($("supplierBalance").value||0)
+async function addSupplier(event) {
+ event.preventDefault();
+
+ try {
+  await insertRecord("suppliers", {
+   business_id: business.id,
+   name: $("supplierName").value.trim(),
+   phone: $("supplierPhone").value.trim() || null,
+   address: $("supplierAddress").value.trim() || null,
+   opening_balance: numberValue("supplierBalance")
   });
 
-  e.target.reset();
+  event.target.reset();
+  $("supplierBalance").value = 0;
+
   toast("Supplier saved.");
   await loadAll();
 
- }catch(x){
-  toast(x.message);
+ } catch (error) {
+  toast("Supplier error: " + error.message);
  }
 }
 
 /* EXPENSES */
-async function addExpense(e){
- e.preventDefault();
 
- try{
-  await insert("expenses",{
-   business_id:business.id,
-   title:$("expenseTitle").value.trim(),
-   category:$("expenseCategory").value,
-   amount:Number($("expenseAmount").value),
-   notes:$("expenseNotes").value.trim()||null
+async function addExpense(event) {
+ event.preventDefault();
+
+ try {
+  await insertRecord("expenses", {
+   business_id: business.id,
+   title: $("expenseTitle").value.trim(),
+   category: $("expenseCategory").value,
+   amount: numberValue("expenseAmount"),
+   notes: $("expenseNotes").value.trim() || null
   });
 
-  e.target.reset();
+  event.target.reset();
+
   toast("Expense saved.");
   await loadAll();
 
- }catch(x){
-  toast(x.message);
+ } catch (error) {
+  toast("Expense error: " + error.message);
  }
-}
-
-/* SALE PRICE */
-function setSalePrice(){
- let p=products.find(x=>x.id===$("saleProduct").value);
- if(p)$("salePrice").value=p.sale_price;
-}
-
-/* PURCHASE PRICE */
-function setPurchasePrice(){
- let p=products.find(x=>x.id===$("purchaseProduct").value);
- if(p)$("purchasePrice").value=p.purchase_price;
 }
 
 /* SALES */
-async function addSale(e){
- e.preventDefault();
 
- let p=products.find(x=>x.id===$("saleProduct").value);
- let customerId=$("saleCustomer").value||null;
+function setSalePrice() {
+ const product = products.find(
+  item => item.id === $("saleProduct").value
+ );
 
- let qty=Number($("saleQuantity").value);
- let price=Number($("salePrice").value);
- let discount=Number($("saleDiscount").value||0);
- let paid=Number($("salePaid").value||0);
+ if (product) {
+  $("salePrice").value = product.sale_price ?? 0;
+ }
+}
 
- if(!p)return toast("Select a product.");
+async function addSale(event) {
+ event.preventDefault();
 
- if(!Number.isFinite(qty)||qty<=0){
-  return toast("Enter a valid quantity.");
+ const product = products.find(
+  item => item.id === $("saleProduct").value
+ );
+
+ const customerId = $("saleCustomer").value || null;
+ const quantity = numberValue("saleQuantity");
+ const price = numberValue("salePrice");
+ const discount = numberValue("saleDiscount");
+ const paid = numberValue("salePaid");
+
+ if (!product) {
+  toast("Select a product.");
+  return;
  }
 
- if(qty>Number(p.stock_quantity)){
-  return toast("Insufficient stock.");
+ if (quantity <= 0 || quantity > Number(product.stock_quantity)) {
+  toast("Insufficient stock. Available: " + product.stock_quantity);
+  return;
  }
 
- if(!Number.isFinite(price)||price<0){
-  return toast("Enter a valid sale price.");
+ if (price < 0 || discount < 0 || paid < 0) {
+  toast("Amounts cannot be negative.");
+  return;
  }
 
- if(discount<0||paid<0){
-  return toast("Discount and payment cannot be negative.");
+ const subtotal = quantity * price;
+ const total = subtotal - discount;
+
+ if (total < 0 || paid > total) {
+  toast("Check discount and payment amount.");
+  return;
  }
 
- let subtotal=qty*price;
- let total=subtotal-discount;
+ const invoice = "KN-" + Date.now();
+ const paymentStatus =
+  paid >= total ? "paid" : paid > 0 ? "partial" : "unpaid";
 
- if(total<0||paid>total){
-  return toast("Check discount and payment amount.");
- }
+ $("saleButton").disabled = true;
 
- let invoice="KN-"+Date.now();
+ let savedSaleId = null;
+ let savedItemId = null;
+ let movementId = null;
+ let paymentId = null;
+ let stockWasUpdated = false;
 
- try{
-
-  /*
-   IMPORTANT DATABASE FIX:
-   Your sales table has:
-   total_amount, discount, paid_amount, payment_status
-   It does NOT have a subtotal or total column.
-  */
-
-  let sale=await db
+ try {
+  /* 1. Save sale using real sales columns */
+  const saleResult = await db
    .from("sales")
    .insert({
-    business_id:business.id,
-    customer_id:customerId,
-    invoice_number:invoice,
-    total_amount:total,
-    discount:discount,
-    paid_amount:paid,
-    payment_status:
-     paid>=total?"paid":
-     paid>0?"partial":"unpaid"
+    business_id: business.id,
+    customer_id: customerId,
+    invoice_number: invoice,
+    total_amount: total,
+    paid_amount: paid,
+    status: "completed",
+    discount: discount,
+    payment_status: paymentStatus,
+    notes: null
    })
    .select()
    .single();
 
-  if(sale.error)throw sale.error;
+  if (saleResult.error) throw saleResult.error;
 
-  let item=await db
+  savedSaleId = saleResult.data.id;
+
+  /* 2. Save sale item: no business_id column here */
+  const itemResult = await db
    .from("sale_items")
    .insert({
-    business_id:business.id,
-    sale_id:sale.data.id,
-    product_id:p.id,
-    quantity:qty,
-    unit_price:price,
-    total:total
-   });
-
-  if(item.error)throw item.error;
-
-  let upd=await db
-   .from("products")
-   .update({
-    stock_quantity:Number(p.stock_quantity)-qty
+    sale_id: savedSaleId,
+    product_id: product.id,
+    product_name: product.name,
+    quantity: quantity,
+    unit_price: price,
+    line_total: total
    })
-   .eq("id",p.id)
-   .eq("business_id",business.id);
+   .select()
+   .single();
 
-  if(upd.error)throw upd.error;
+  if (itemResult.error) throw itemResult.error;
 
-  let movement=await db
+  savedItemId = itemResult.data.id;
+
+  /* 3. Update product stock */
+  const newStock = Number(product.stock_quantity) - quantity;
+
+  const stockResult = await db
+   .from("products")
+   .update({ stock_quantity: newStock })
+   .eq("id", product.id)
+   .eq("business_id", business.id);
+
+  if (stockResult.error) throw stockResult.error;
+
+  stockWasUpdated = true;
+
+  /* 4. Inventory movement: only actual available columns */
+  const movementResult = await db
    .from("inventory_movements")
    .insert({
-    business_id:business.id,
-    product_id:p.id,
-    movement_type:"sale",
-    quantity:qty,
-    reference_type:"sale",
-    reference_id:sale.data.id,
-    notes:invoice
-   });
+    business_id: business.id,
+    product_id: product.id,
+    movement_type: "sale",
+    quantity: quantity,
+    notes: "Sale invoice " + invoice
+   })
+   .select()
+   .single();
 
-  if(movement.error)throw movement.error;
+  if (movementResult.error) throw movementResult.error;
 
-  if(paid>0){
-   let payment=await db
+  movementId = movementResult.data.id;
+
+  /* 5. Record payment if customer paid anything */
+  if (paid > 0) {
+   const paymentResult = await db
     .from("payments")
     .insert({
-     business_id:business.id,
-     customer_id:customerId,
-     sale_id:sale.data.id,
-     amount:paid,
-     payment_type:"received",
-     payment_method:"Cash",
-     notes:invoice
-    });
+     business_id: business.id,
+     customer_id: customerId,
+     sale_id: savedSaleId,
+     payment_type: "received",
+     amount: paid,
+     notes: "Payment for invoice " + invoice
+    })
+    .select()
+    .single();
 
-   if(payment.error)throw payment.error;
+   if (paymentResult.error) throw paymentResult.error;
+
+   paymentId = paymentResult.data.id;
   }
 
-  e.target.reset();
+  event.target.reset();
+  $("saleQuantity").value = 1;
+  $("saleDiscount").value = 0;
+  $("salePaid").value = 0;
 
-  $("saleQuantity").value=1;
-  $("saleDiscount").value=0;
-  $("salePaid").value=0;
-
-  toast("Sale saved. Invoice: "+invoice);
+  toast("Sale saved. Invoice: " + invoice);
 
   await loadAll();
 
   printInvoice(
-   sale.data,
-   p,
-   qty,
+   saleResult.data,
+   product,
+   quantity,
    price,
    discount,
    paid
   );
 
- }catch(x){
-  toast("Sale error: "+x.message);
+ } catch (error) {
+  /*
+   Best-effort cleanup if one of the later steps fails.
+   For strict atomic transactions, use a server-side database function.
+  */
+
+  if (paymentId) {
+   await db.from("payments").delete().eq("id", paymentId);
+  }
+
+  if (movementId) {
+   await db.from("inventory_movements").delete().eq("id", movementId);
+  }
+
+  if (stockWasUpdated) {
+   await db.from("products")
+    .update({ stock_quantity: Number(product.stock_quantity) })
+    .eq("id", product.id)
+    .eq("business_id", business.id);
+  }
+
+  if (savedItemId) {
+   await db.from("sale_items").delete().eq("id", savedItemId);
+  }
+
+  if (savedSaleId) {
+   await db.from("sales")
+    .delete()
+    .eq("id", savedSaleId)
+    .eq("business_id", business.id);
+  }
+
+  toast("Sale error: " + error.message);
+  await loadAll();
+
+ } finally {
+  $("saleButton").disabled = false;
  }
 }
 
 /* PURCHASES */
-async function addPurchase(e){
- e.preventDefault();
 
- let p=products.find(x=>x.id===$("purchaseProduct").value);
- let supplierId=$("purchaseSupplier").value||null;
+function setPurchasePrice() {
+ const product = products.find(
+  item => item.id === $("purchaseProduct").value
+ );
 
- let qty=Number($("purchaseQuantity").value);
- let cost=Number($("purchasePrice").value);
- let paid=Number($("purchasePaid").value||0);
+ if (product) {
+  $("purchasePrice").value = product.purchase_price ?? 0;
+ }
+}
 
- if(!p||qty<=0)return toast("Check product and quantity.");
+async function addPurchase(event) {
+ event.preventDefault();
 
- let total=qty*cost;
+ const product = products.find(
+  item => item.id === $("purchaseProduct").value
+ );
 
- if(paid>total)return toast("Paid amount cannot exceed total.");
+ const supplierId = $("purchaseSupplier").value || null;
+ const quantity = numberValue("purchaseQuantity");
+ const cost = numberValue("purchasePrice");
+ const paid = numberValue("purchasePaid");
 
- let ref="PUR-"+Date.now();
+ if (!product || quantity <= 0 || cost < 0 || paid < 0) {
+  toast("Check product, quantity and amount.");
+  return;
+ }
 
- try{
-  let r=await db
+ const total = quantity * cost;
+
+ if (paid > total) {
+  toast("Paid amount cannot exceed total.");
+  return;
+ }
+
+ const reference = "PUR-" + Date.now();
+
+ $("purchaseButton").disabled = true;
+
+ let savedPurchaseId = null;
+ let savedItemId = null;
+ let movementId = null;
+ let paymentId = null;
+ let stockWasUpdated = false;
+
+ try {
+  /* 1. Purchases table: actual columns only */
+  const purchaseResult = await db
    .from("purchases")
    .insert({
-    business_id:business.id,
-    supplier_id:supplierId,
-    invoice_number:ref,
-    subtotal:total,
-    total:total,
-    paid_amount:paid,
-    payment_status:
-     paid>=total?"paid":
-     paid>0?"partial":"unpaid"
+    business_id: business.id,
+    supplier_id: supplierId,
+    total_amount: total,
+    paid_amount: paid,
+    notes: reference
    })
    .select()
    .single();
 
-  if(r.error)throw r.error;
+  if (purchaseResult.error) throw purchaseResult.error;
 
-  let it=await db
+  savedPurchaseId = purchaseResult.data.id;
+
+  /* 2. Purchase item: no business_id or total column */
+  const itemResult = await db
    .from("purchase_items")
    .insert({
-    business_id:business.id,
-    purchase_id:r.data.id,
-    product_id:p.id,
-    quantity:qty,
-    unit_cost:cost,
-    total:total
-   });
+    purchase_id: savedPurchaseId,
+    product_id: product.id,
+    product_name: product.name,
+    quantity: quantity,
+    unit_cost: cost,
+    line_total: total
+   })
+   .select()
+   .single();
 
-  if(it.error)throw it.error;
+  if (itemResult.error) throw itemResult.error;
 
-  let up=await db
+  savedItemId = itemResult.data.id;
+
+  /* 3. Increase stock */
+  const newStock = Number(product.stock_quantity) + quantity;
+
+  const stockResult = await db
    .from("products")
    .update({
-    stock_quantity:Number(p.stock_quantity)+qty,
-    purchase_price:cost
+    stock_quantity: newStock,
+    purchase_price: cost
    })
-   .eq("id",p.id)
-   .eq("business_id",business.id);
+   .eq("id", product.id)
+   .eq("business_id", business.id);
 
-  if(up.error)throw up.error;
+  if (stockResult.error) throw stockResult.error;
 
-  let movement=await db
+  stockWasUpdated = true;
+
+  /* 4. Inventory movement */
+  const movementResult = await db
    .from("inventory_movements")
    .insert({
-    business_id:business.id,
-    product_id:p.id,
-    movement_type:"purchase",
-    quantity:qty,
-    reference_type:"purchase",
-    reference_id:r.data.id,
-    notes:ref
-   });
+    business_id: business.id,
+    product_id: product.id,
+    movement_type: "purchase",
+    quantity: quantity,
+    notes: "Purchase " + reference
+   })
+   .select()
+   .single();
 
-  if(movement.error)throw movement.error;
+  if (movementResult.error) throw movementResult.error;
 
-  if(paid>0){
-   let payment=await db
+  movementId = movementResult.data.id;
+
+  /* 5. Supplier payment */
+  if (paid > 0) {
+   const paymentResult = await db
     .from("payments")
     .insert({
-     business_id:business.id,
-     supplier_id:supplierId,
-     purchase_id:r.data.id,
-     amount:paid,
-     payment_type:"paid",
-     payment_method:"Cash",
-     notes:ref
-    });
+     business_id: business.id,
+     supplier_id: supplierId,
+     purchase_id: savedPurchaseId,
+     payment_type: "paid",
+     amount: paid,
+     notes: "Payment for " + reference
+    })
+    .select()
+    .single();
 
-   if(payment.error)throw payment.error;
+   if (paymentResult.error) throw paymentResult.error;
+
+   paymentId = paymentResult.data.id;
   }
 
-  e.target.reset();
-  $("purchasePaid").value=0;
+  event.target.reset();
+  $("purchasePaid").value = 0;
 
-  toast("Purchase saved.");
+  toast("Purchase saved: " + reference);
   await loadAll();
 
- }catch(x){
-  toast("Purchase error: "+x.message);
+ } catch (error) {
+  if (paymentId) {
+   await db.from("payments").delete().eq("id", paymentId);
+  }
+
+  if (movementId) {
+   await db.from("inventory_movements").delete().eq("id", movementId);
+  }
+
+  if (stockWasUpdated) {
+   await db.from("products")
+    .update({ stock_quantity: Number(product.stock_quantity) })
+    .eq("id", product.id)
+    .eq("business_id", business.id);
+  }
+
+  if (savedItemId) {
+   await db.from("purchase_items").delete().eq("id", savedItemId);
+  }
+
+  if (savedPurchaseId) {
+   await db.from("purchases")
+    .delete()
+    .eq("id", savedPurchaseId)
+    .eq("business_id", business.id);
+  }
+
+  toast("Purchase error: " + error.message);
+  await loadAll();
+
+ } finally {
+  $("purchaseButton").disabled = false;
  }
 }
 
 /* PAYMENTS */
-async function addPayment(e){
- e.preventDefault();
 
- let direction=$("paymentDirection").value;
+async function addPayment(event) {
+ event.preventDefault();
 
- try{
-  await insert("payments",{
-   business_id:business.id,
-   amount:Number($("paymentAmount").value),
-   payment_type:direction,
-   payment_method:$("paymentMethod").value,
-   notes:$("paymentNotes").value.trim()||null
-  });
+ const direction = $("paymentDirection").value;
+ const partyId = $("paymentParty").value || null;
+ const amount = numberValue("paymentAmount");
 
-  e.target.reset();
+ if (amount <= 0) {
+  toast("Enter a valid payment amount.");
+  return;
+ }
+
+ const payload = {
+  business_id: business.id,
+  customer_id: direction === "received" ? partyId : null,
+  supplier_id: direction === "paid" ? partyId : null,
+  payment_type: direction,
+  amount: amount,
+  notes: $("paymentNotes").value.trim() || null
+ };
+
+ try {
+  await insertRecord("payments", payload);
+
+  event.target.reset();
+  $("paymentDirection").value = "received";
+  updatePaymentParty();
+
   toast("Payment recorded.");
   await loadAll();
 
- }catch(x){
-  toast(x.message);
+ } catch (error) {
+  toast("Payment error: " + error.message);
  }
 }
 
 /* DELETE */
-async function deleteRecord(table,id){
- if(!confirm("Delete this record?"))return;
 
- let r=await db
+async function deleteRecord(table, id) {
+ if (!confirm("Delete this record?")) return;
+
+ const result = await db
   .from(table)
   .delete()
-  .eq("id",id)
-  .eq("business_id",business.id);
+  .eq("id", id)
+  .eq("business_id", business.id);
 
- if(r.error)return toast(r.error.message);
+ if (result.error) {
+  toast("Delete error: " + result.error.message);
+  return;
+ }
 
  toast("Deleted.");
  await loadAll();
 }
 
 /* TABLE HELPERS */
-function cell(tr,value){
- let td=document.createElement("td");
- td.textContent=value??"—";
- tr.appendChild(td);
+
+function addCell(row, value) {
+ const cell = document.createElement("td");
+ cell.textContent = value ?? "—";
+ row.appendChild(cell);
 }
 
-function actionCell(tr,table,id){
- let td=document.createElement("td");
- let b=document.createElement("button");
+function addActionCell(row, table, id) {
+ const cell = document.createElement("td");
+ const button = document.createElement("button");
 
- b.className="btn danger";
- b.textContent="Delete";
- b.onclick=()=>deleteRecord(table,id);
+ button.className = "btn danger";
+ button.textContent = "Delete";
+ button.onclick = () => deleteRecord(table, id);
 
- td.appendChild(b);
- tr.appendChild(td);
+ cell.appendChild(button);
+ row.appendChild(cell);
 }
 
-function tableRows(id,items,fields,table){
- let body=$(id);
- body.innerHTML="";
+function renderTable(bodyId, items, fields, deleteTable = null) {
+ const body = $(bodyId);
+ body.innerHTML = "";
 
- if(!items.length){
-  body.innerHTML='<tr><td class="empty" colspan="8">No records yet.</td></tr>';
+ if (!items.length) {
+  body.innerHTML =
+   '<tr><td class="empty" colspan="8">No records yet.</td></tr>';
   return;
  }
 
- items.forEach(x=>{
-  let tr=document.createElement("tr");
+ items.forEach(item => {
+  const row = document.createElement("tr");
 
-  fields.forEach(f=>cell(tr,f(x)));
+  fields.forEach(field => {
+   addCell(row, field(item));
+  });
 
-  if(table)actionCell(tr,table,x.id);
+  if (deleteTable) {
+   addActionCell(row, deleteTable, item.id);
+  }
 
-  body.appendChild(tr);
+  body.appendChild(row);
  });
 }
 
-/* RENDER TABLES */
-function renderCustomers(){
- tableRows(
+/* RENDER FUNCTIONS */
+
+function renderCustomers() {
+ renderTable(
   "customerRows",
   customers,
   [
-   x=>x.name,
-   x=>x.phone||"—",
-   x=>money(x.opening_balance)
+   item => item.name,
+   item => item.phone || "—",
+   item => money(item.opening_balance)
   ],
   "customers"
  );
 }
 
-function renderProducts(){
- tableRows(
+function renderProducts() {
+ renderTable(
   "productRows",
   products,
   [
-   x=>x.name,
-   x=>x.sku||"—",
-   x=>money(x.sale_price),
-   x=>x.stock_quantity
+   item => item.name,
+   item => item.sku || "—",
+   item => money(item.sale_price),
+   item => item.stock_quantity
   ],
   "products"
  );
 }
 
-function renderExpenses(){
- tableRows(
+function renderExpenses() {
+ renderTable(
   "expenseRows",
   expenses,
   [
-   x=>x.title,
-   x=>x.category||"General",
-   x=>money(x.amount),
-   x=>new Date(x.created_at).toLocaleDateString()
+   item => item.title,
+   item => item.category || "General",
+   item => money(item.amount),
+   item => new Date(item.created_at).toLocaleDateString()
   ],
   "expenses"
  );
 }
 
-function renderSuppliers(){
- tableRows(
+function renderSuppliers() {
+ renderTable(
   "supplierRows",
   suppliers,
   [
-   x=>x.name,
-   x=>x.phone||"—",
-   x=>money(x.opening_balance)
+   item => item.name,
+   item => item.phone || "—",
+   item => money(item.opening_balance)
   ],
   "suppliers"
  );
 }
 
-/* SALES HISTORY: total_amount */
-function renderSales(){
- let b=$("saleRows");
- b.innerHTML="";
+function renderSales() {
+ const body = $("saleRows");
+ body.innerHTML = "";
 
- sales.forEach(s=>{
-  let tr=document.createElement("tr");
-
-  cell(tr,s.invoice_number);
-  cell(tr,customers.find(c=>c.id===s.customer_id)?.name||"Walk-in");
-  cell(tr,money(saleTotal(s)));
-  cell(tr,money(s.paid_amount));
-  cell(tr,new Date(s.created_at).toLocaleDateString());
-
-  let td=document.createElement("td");
-  let btn=document.createElement("button");
-
-  btn.className="btn";
-  btn.textContent="Print";
-  btn.onclick=()=>printSavedInvoice(s);
-
-  td.appendChild(btn);
-  tr.appendChild(td);
-  b.appendChild(tr);
- });
-
- if(!sales.length){
-  b.innerHTML='<tr><td colspan="6" class="empty">No sales yet.</td></tr>';
+ if (!sales.length) {
+  body.innerHTML =
+   '<tr><td colspan="6" class="empty">No sales yet.</td></tr>';
+  return;
  }
+
+ sales.forEach(sale => {
+  const row = document.createElement("tr");
+
+  addCell(row, sale.invoice_number);
+  addCell(
+   row,
+   customers.find(c => c.id === sale.customer_id)?.name || "Walk-in"
+  );
+  addCell(row, money(sale.total_amount));
+  addCell(row, money(sale.paid_amount));
+  addCell(row, new Date(sale.created_at).toLocaleDateString());
+
+  const cell = document.createElement("td");
+  const button = document.createElement("button");
+
+  button.className = "btn";
+  button.textContent = "Print";
+  button.onclick = () => printSavedInvoice(sale);
+
+  cell.appendChild(button);
+  row.appendChild(cell);
+  body.appendChild(row);
+ });
 }
 
-function renderPurchases(){
- tableRows(
+function renderPurchases() {
+ renderTable(
   "purchaseRows",
   purchases,
   [
-   x=>x.invoice_number||"Purchase",
-   x=>suppliers.find(s=>s.id===x.supplier_id)?.name||"—",
-   x=>money(x.total),
-   x=>new Date(x.created_at).toLocaleDateString()
+   item => item.notes || "Purchase",
+   item => suppliers.find(s => s.id === item.supplier_id)?.name || "—",
+   item => money(item.total_amount),
+   item => money(item.paid_amount),
+   item => new Date(item.created_at).toLocaleDateString()
   ]
  );
 }
 
-function renderPayments(){
- tableRows(
+function renderPayments() {
+ renderTable(
   "paymentRows",
   payments,
   [
-   x=>x.payment_type,
-   x=>money(x.amount),
-   x=>x.payment_method||"—",
-   x=>new Date(x.created_at).toLocaleDateString()
+   item => item.payment_type,
+   item => {
+    if (item.customer_id) {
+     return customers.find(c => c.id === item.customer_id)?.name || "Customer";
+    }
+    if (item.supplier_id) {
+     return suppliers.find(s => s.id === item.supplier_id)?.name || "Supplier";
+    }
+    return "Not linked";
+   },
+   item => money(item.amount),
+   item => item.notes || "—",
+   item => new Date(item.created_at).toLocaleDateString()
   ]
  );
 }
 
-/* DASHBOARD AND REPORTS */
-function updateDashboard(){
- let today=new Date().toDateString();
+/* DASHBOARD + REPORTS */
 
- let todays=sales.filter(
-  s=>new Date(s.created_at).toDateString()===today
+function updateDashboard() {
+ const today = new Date().toDateString();
+
+ const todaysSales = sales.filter(
+  sale => new Date(sale.created_at).toDateString() === today
  );
 
- let exp=expenses.filter(
-  x=>new Date(x.created_at).toDateString()===today
+ const todaysExpenses = expenses.filter(
+  expense => new Date(expense.created_at).toDateString() === today
  );
 
- $("dashSales").textContent=money(
-  todays.reduce((a,x)=>a+saleTotal(x),0)
+ const salesToday = todaysSales.reduce(
+  (sum, item) => sum + Number(item.total_amount || 0), 0
  );
 
- $("dashExpenses").textContent=money(
-  exp.reduce((a,x)=>a+Number(x.amount||0),0)
+ const expensesToday = todaysExpenses.reduce(
+  (sum, item) => sum + Number(item.amount || 0), 0
  );
 
- $("dashCustomers").textContent=customers.length;
- $("dashProducts").textContent=products.length;
+ $("dashSales").textContent = money(salesToday);
+ $("dashExpenses").textContent = money(expensesToday);
+ $("dashCustomers").textContent = customers.length;
+ $("dashProducts").textContent = products.length;
 
- $("stockCount").textContent=products.reduce(
-  (a,p)=>a+Number(p.stock_quantity||0),0
+ $("stockCount").textContent = products.reduce(
+  (sum, item) => sum + Number(item.stock_quantity || 0), 0
  );
 
- $("lowStockCount").textContent=products.filter(
-  p=>Number(p.stock_quantity)<=Number(p.low_stock_limit)
+ $("lowStockCount").textContent = products.filter(
+  item => Number(item.stock_quantity) <= Number(item.low_stock_limit)
  ).length;
 
- $("reportSales").textContent=money(
-  sales.reduce((a,x)=>a+saleTotal(x),0)
+ const totalSales = sales.reduce(
+  (sum, item) => sum + Number(item.total_amount || 0), 0
  );
 
- $("reportPurchases").textContent=money(
-  purchases.reduce((a,x)=>a+Number(x.total||0),0)
+ const totalPurchases = purchases.reduce(
+  (sum, item) => sum + Number(item.total_amount || 0), 0
  );
 
- let ex=expenses.reduce(
-  (a,x)=>a+Number(x.amount||0),0
+ const totalExpenses = expenses.reduce(
+  (sum, item) => sum + Number(item.amount || 0), 0
  );
 
- let ss=sales.reduce(
-  (a,x)=>a+saleTotal(x),0
- );
+ $("reportSales").textContent = money(totalSales);
+ $("reportPurchases").textContent = money(totalPurchases);
+ $("reportExpenses").textContent = money(totalExpenses);
+ $("reportNet").textContent = money(totalSales - totalExpenses);
 
- $("reportExpenses").textContent=money(ex);
- $("reportNet").textContent=money(ss-ex);
+ const recent = $("recentSales");
+ recent.innerHTML = "";
 
- let r=$("recentSales");
- r.innerHTML="";
+ if (!sales.length) {
+  recent.textContent = "No sales recorded yet.";
+  recent.className = "empty";
+ } else {
+  recent.className = "";
 
- if(!sales.length){
-  r.textContent="No sales recorded yet.";
-  r.className="empty";
- }else{
-  r.className="";
+  sales.slice(0, 5).forEach(sale => {
+   const row = document.createElement("div");
 
-  sales.slice(0,5).forEach(s=>{
-   let d=document.createElement("div");
-   d.style.cssText=
-    "display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #26334b";
+   row.style.cssText =
+    "display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #26334b";
 
-   let a=document.createElement("span");
-   let b=document.createElement("strong");
+   const invoice = document.createElement("span");
+   const total = document.createElement("strong");
 
-   a.textContent=s.invoice_number||"Sale";
-   b.textContent=money(saleTotal(s));
+   invoice.textContent = sale.invoice_number || "Sale";
+   total.textContent = money(sale.total_amount);
 
-   d.append(a,b);
-   r.appendChild(d);
+   row.append(invoice, total);
+   recent.appendChild(row);
   });
  }
 }
 
 /* NAVIGATION */
-function showPage(name,btn){
- document.querySelectorAll(".page").forEach(
-  x=>x.classList.remove("active")
- );
 
- $("page-"+name).classList.add("active");
+function showPage(name, button) {
+ document.querySelectorAll(".page").forEach(page => {
+  page.classList.remove("active");
+ });
 
- document.querySelectorAll(".nav-btn").forEach(
-  x=>x.classList.remove("active")
- );
+ $("page-" + name).classList.add("active");
 
- if(btn)btn.classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(nav => {
+  nav.classList.remove("active");
+ });
 
- $("pageTitle").textContent=btn
-  ?btn.textContent.trim()
-  :name;
+ if (button) {
+  button.classList.add("active");
+  $("pageTitle").textContent = button.textContent.trim();
+ }
 
  $("sidebar").classList.remove("open");
 }
 
-function toggleSidebar(){
+function toggleSidebar() {
  $("sidebar").classList.toggle("open");
 }
 
-function filterRows(id,q){
- $(id).querySelectorAll("tr").forEach(r=>{
-  r.style.display=
-   r.textContent.toLowerCase().includes(q.toLowerCase())
-    ?""
-    :"none";
+function filterRows(id, query) {
+ const rows = $(id).querySelectorAll("tr");
+ const value = query.toLowerCase();
+
+ rows.forEach(row => {
+  row.style.display =
+   row.textContent.toLowerCase().includes(value) ? "" : "none";
  });
 }
 
-/* NEW INVOICE PRINT */
-function printInvoice(s,p,qty,price,discount,paid){
- let total=saleTotal(s);
+/* INVOICES */
 
- let html=`
+function printInvoice(sale, product, quantity, price, discount, paid) {
+ const html = `
   <h1>${esc(business.business_name)}</h1>
   <h2>Sales Invoice</h2>
-  <p>Invoice: ${esc(s.invoice_number)}</p>
+  <p>Invoice: ${esc(sale.invoice_number)}</p>
   <hr>
-  <p>Product: ${esc(p.name)}</p>
-  <p>Quantity: ${qty}</p>
+  <p>Product: ${esc(product.name)}</p>
+  <p>Quantity: ${quantity}</p>
   <p>Unit price: ${money(price)}</p>
-  <p>Subtotal: ${money(qty*price)}</p>
+  <p>Subtotal: ${money(quantity * price)}</p>
   <p>Discount: ${money(discount)}</p>
-  <h2>Total: ${money(total)}</h2>
+  <h2>Total: ${money(sale.total_amount)}</h2>
   <p>Paid: ${money(paid)}</p>
-  <p>Balance: ${money(total-paid)}</p>
+  <p>Balance: ${money(Number(sale.total_amount) - Number(paid))}</p>
  `;
 
- let w=window.open("","_blank");
+ const printWindow = window.open("", "_blank");
 
- if(!w)return toast("Allow pop-ups to print invoice.");
+ if (!printWindow) {
+  toast("Allow pop-ups to print invoice.");
+  return;
+ }
 
- w.document.write(`
+ printWindow.document.write(`
   <html>
    <head><title>Invoice</title></head>
    <body style="font-family:Arial;padding:30px">
     ${html}
-    <script>window.print()<\/script>
+    <script>window.print();<\/script>
    </body>
   </html>
  `);
 
- w.document.close();
+ printWindow.document.close();
 }
 
-/* SAVED INVOICE PRINT */
-async function printSavedInvoice(s){
- let r=await db
+async function printSavedInvoice(sale) {
+ const result = await db
   .from("sale_items")
   .select("*")
-  .eq("sale_id",s.id)
-  .eq("business_id",business.id);
+  .eq("sale_id", sale.id);
 
- if(r.error)return toast(r.error.message);
+ if (result.error) {
+  toast("Invoice error: " + result.error.message);
+  return;
+ }
 
- let lines=r.data||[];
+ const lines = result.data || [];
 
- let w=window.open("","_blank");
+ const rows = lines.map(item => `
+  <tr>
+   <td>${esc(item.product_name || "Product")}</td>
+   <td>${item.quantity}</td>
+   <td>${money(item.unit_price)}</td>
+   <td>${money(item.line_total)}</td>
+  </tr>
+ `).join("");
 
- if(!w)return toast("Allow pop-ups to print.");
+ const printWindow = window.open("", "_blank");
 
- let rows=lines.map(x=>{
-  let p=products.find(p=>p.id===x.product_id);
+ if (!printWindow) {
+  toast("Allow pop-ups to print.");
+  return;
+ }
 
-  return `
-   <tr>
-    <td>${esc(p?.name||"Product")}</td>
-    <td>${esc(x.quantity)}</td>
-    <td>${money(x.unit_price)}</td>
-    <td>${money(x.total)}</td>
-   </tr>
-  `;
- }).join("");
-
- let total=saleTotal(s);
- let paid=Number(s.paid_amount||0);
-
- w.document.write(`
+ printWindow.document.write(`
   <html>
+   <head><title>Invoice ${esc(sale.invoice_number)}</title></head>
    <body style="font-family:Arial;padding:25px">
     <h1>${esc(business.business_name)}</h1>
-    <h2>Invoice ${esc(s.invoice_number)}</h2>
-
-    <table border="1" cellpadding="8">
-     <tr>
-      <th>Product</th><th>Qty</th><th>Price</th><th>Total</th>
-     </tr>
+    <h2>Invoice ${esc(sale.invoice_number)}</h2>
+    <p>Date: ${new Date(sale.created_at).toLocaleDateString()}</p>
+    <table border="1" cellpadding="8" cellspacing="0">
+     <tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr>
      ${rows}
     </table>
-
-    <h2>Total: ${money(total)}</h2>
-    <p>Paid: ${money(paid)}</p>
-    <p>Balance: ${money(total-paid)}</p>
-
-    <script>window.print()<\/script>
+    <h2>Total: ${money(sale.total_amount)}</h2>
+    <p>Paid: ${money(sale.paid_amount)}</p>
+    <p>Balance: ${money(Number(sale.total_amount) - Number(sale.paid_amount))}</p>
+    <script>window.print();<\/script>
    </body>
   </html>
  `);
 
- w.document.close();
+ printWindow.document.close();
 }
 
 /* CSV EXPORT */
-function exportCSV(type){
- let data={customers,products,sales,expenses}[type]||[];
 
- if(!data.length)return toast("No data to export.");
+function exportCSV(type) {
+ const data = {
+  customers,
+  products,
+  sales,
+  expenses,
+  purchases,
+  payments
+ }[type] || [];
 
- let keys=Object.keys(data[0]);
+ if (!data.length) {
+  toast("No data to export.");
+  return;
+ }
 
- let csv=[
+ const keys = Object.keys(data[0]);
+
+ const csv = [
   keys.join(","),
-  ...data.map(o=>
-   keys.map(k=>
-    '"'+String(o[k]??"").replace(/"/g,'""')+'"'
+  ...data.map(row =>
+   keys.map(key =>
+    '"' + String(row[key] ?? "").replace(/"/g, '""') + '"'
    ).join(",")
   )
  ].join("\n");
 
- let a=document.createElement("a");
+ const blob = new Blob(["\uFEFF" + csv], {
+  type: "text/csv;charset=utf-8"
+ });
 
- a.href=URL.createObjectURL(
-  new Blob([csv],{type:"text/csv"})
- );
+ const url = URL.createObjectURL(blob);
+ const link = document.createElement("a");
 
- a.download=type+".csv";
- a.click();
+ link.href = url;
+ link.download = type + ".csv";
+ link.click();
 
- URL.revokeObjectURL(a.href);
+ URL.revokeObjectURL(url);
 }
 
 /* VOICE CAPTURE */
-let recognition=null;
 
-function startVoice(){
- let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition = null;
 
- if(!SR){
-  return toast("Voice recognition is not supported in this browser.");
+function startVoice() {
+ const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+ if (!SpeechRecognition) {
+  toast("Voice recognition is not supported in this browser.");
+  return;
  }
 
- recognition=new SR();
- recognition.lang="ur-PK";
- recognition.continuous=true;
- recognition.interimResults=true;
+ recognition = new SpeechRecognition();
+ recognition.lang = "ur-PK";
+ recognition.continuous = true;
+ recognition.interimResults = true;
 
- recognition.onresult=e=>{
-  let t="";
+ recognition.onresult = event => {
+  let text = "";
 
-  for(let i=0;i<e.results.length;i++){
-   t+=e.results[i][0].transcript+" ";
+  for (let i = 0; i < event.results.length; i++) {
+   text += event.results[i][0].transcript + " ";
   }
 
-  $("voiceText").value=t;
+  $("voiceText").value = text;
  };
 
- recognition.onerror=e=>{
-  toast("Voice error: "+e.error);
+ recognition.onerror = event => {
+  toast("Voice error: " + event.error);
  };
 
  recognition.start();
  toast("Listening...");
 }
 
-function stopVoice(){
- if(recognition)recognition.stop();
+function stopVoice() {
+ if (recognition) {
+  recognition.stop();
+  toast("Voice capture stopped.");
+ }
 }
 
-/* LOGOUT */
-async function logout(){
+/* LOGOUT + STARTUP */
+
+async function logout() {
+ stopVoice();
+
  await db.auth.signOut();
 
- currentUser=null;
- business=null;
+ currentUser = null;
+ business = null;
 
- $("app").style.display="none";
- $("authScreen").classList.remove("hidden");
+ customers = [];
+ products = [];
+ expenses = [];
+ sales = [];
+ suppliers = [];
+ purchases = [];
+ payments = [];
+
+ $("app").style.display = "none";
  $("setupScreen").classList.add("hidden");
+ $("authScreen").classList.remove("hidden");
+ $("authMessage").innerHTML = "";
 }
 
-/* START */
-async function init(){
- let r=await db.auth.getSession();
+async function init() {
+ try {
+  const result = await db.auth.getSession();
 
- if(r.error)return toast(r.error.message);
+  if (result.error) throw result.error;
 
- if(r.data.session){
-  currentUser=r.data.session.user;
-  await afterLogin();
+  if (result.data.session) {
+   currentUser = result.data.session.user;
+   await afterLogin();
+  }
+ } catch (error) {
+  toast("Startup error: " + error.message);
  }
 }
 
 init();
-
 </script>
 </body>
 </html>
