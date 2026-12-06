@@ -5,10 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d1b">
-<title>KaamNama AI V3 — Business OS</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>KaamNama AI V4 — Business OS</title>
 <style>
-:root{--bg:#080d1b;--panel:#10182b;--panel2:#17233b;--line:#293753;--text:#eef3ff;--muted:#91a0bd;--purple:#8b5cf6;--blue:#4f8cff;--green:#38d996;--red:#ff6b81;--gold:#ffc96b}
+:root{--bg:#080d1b;--panel:#10182b;--panel2:#17233b;--line:#293753;--text:#eef3ff;--muted:#91a0bd;--purple:#8b5cf6;--blue:#4f8cff;--green:#38d996;--red:#ff6b81}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input,select,textarea{font:inherit}
@@ -24,7 +23,8 @@ h1{font-size:24px}h2{font-size:18px}p{color:var(--muted)}
 .group{margin:13px 0}.group label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}
 .btn{padding:10px 14px;border:1px solid var(--line);background:#202c46;color:white;border-radius:10px;font-size:12px;font-weight:bold}
 .btn.primary{background:linear-gradient(120deg,#7952df,#477fff);border:0}
-.btn.red{background:#542535}.btn.green{background:#174637}
+.btn.red{background:#542535}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .app{display:flex;min-height:100vh}
 .sidebar{width:245px;position:fixed;inset:0 auto 0 0;background:#0c1324;border-right:1px solid var(--line);padding:20px 14px;overflow:auto;z-index:5}
 .navlabel{font-size:10px;color:#6f7e9d;letter-spacing:1.5px;margin:23px 9px 8px}
@@ -43,12 +43,9 @@ h1{font-size:24px}h2{font-size:18px}p{color:var(--muted)}
 .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
 table{width:100%;border-collapse:collapse;min-width:620px}
 th,td{padding:13px;text-align:left;border-bottom:1px solid var(--line);font-size:12px}
-th{background:#141f34;color:var(--muted)}
-td{color:#e1e8f7}
+th{background:#141f34;color:var(--muted)}td{color:#e1e8f7}
 .empty{text-align:center;padding:25px;color:var(--muted)}
 .tag{font-size:10px;padding:5px 8px;border-radius:7px;background:#193d35;color:var(--green)}
-.toolbar{display:flex;gap:9px;margin-bottom:13px}
-.toolbar input{max-width:350px}
 .modalbg{display:none;position:fixed;inset:0;background:#000b;z-index:20;place-items:center;padding:15px}
 .modalbg.show{display:grid}
 .modal{width:min(520px,100%);max-height:90vh;overflow:auto;background:#111b30;border:1px solid var(--line);border-radius:18px;padding:22px}
@@ -56,26 +53,46 @@ td{color:#e1e8f7}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .formgrid .group{margin:0 0 7px}.wide{grid-column:1/-1}
 .modalactions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
-.toast{position:fixed;bottom:18px;right:18px;background:#202b46;padding:13px 17px;border:1px solid var(--line);border-radius:11px;z-index:40;font-size:13px;max-width:90%}
+.toast{position:fixed;bottom:18px;right:18px;background:#202b46;padding:13px 17px;border:1px solid var(--line);border-radius:11px;z-index:40;font-size:13px;max-width:90%;overflow-wrap:anywhere}
 .chart{display:flex;align-items:end;gap:10px;height:160px;padding:15px}
 .chartbar{flex:1;background:linear-gradient(var(--purple),var(--blue));border-radius:7px 7px 0 0;min-height:3px}
 .menu{display:none}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin:0;width:100%;padding:16px}.menu{display:block}.grid{gap:8px}.card{padding:13px}.stat{font-size:19px}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.top h1{font-size:20px}}
 </style>
+<script>
+window.supabaseReady=new Promise((resolve,reject)=>{
+ const urls=[
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+  "https://unpkg.com/@supabase/supabase-js@2"
+ ];
+ let index=0;
+ function load(){
+  if(window.supabase?.createClient)return resolve(window.supabase);
+  if(index>=urls.length)return reject(Error("Supabase library could not load. Check internet connection and reload."));
+  const s=document.createElement("script");
+  s.src=urls[index++];
+  s.onload=()=>window.supabase?.createClient?resolve(window.supabase):load();
+  s.onerror=load;
+  document.head.appendChild(s);
+ }
+ load();
+});
+</script>
 </head>
 <body>
 
 <div id="auth" class="auth">
  <div class="authbox">
   <div class="brand">Kaam<span>Nama</span> AI</div>
-  <div class="sub">V3 SMART WHOLESALE BUSINESS OS</div>
+  <div class="sub">V4 SMART WHOLESALE BUSINESS OS</div>
   <h1 id="authHeading">Welcome Back</h1>
   <p style="font-size:12px;margin:8px 0 20px">Manage your business in one place.</p>
-  <div class="group"><label>Email</label><input id="email" class="field" type="email"></div>
-  <div class="group"><label>Password</label><input id="password" class="field" type="password"></div>
-  <button class="btn primary" style="width:100%" onclick="authenticate()" id="authBtn">Sign In</button>
-  <button class="btn" style="width:100%;margin-top:10px" onclick="toggleAuth()" id="authToggle">Create Account</button>
+  <div class="group"><label>Email</label><input id="email" class="field" type="email" autocomplete="email"></div>
+  <div class="group"><label>Password</label><input id="password" class="field" type="password" autocomplete="current-password"></div>
+  <button class="btn primary" style="width:100%" id="authBtn" type="button">Sign In</button>
+  <button class="btn" style="width:100%;margin-top:10px" id="authToggle" type="button">Create Account</button>
+  <p id="authStatus" style="font-size:12px;margin-top:14px"></p>
  </div>
 </div>
 
@@ -87,14 +104,14 @@ td{color:#e1e8f7}
   <div class="group"><label>Phone</label><input id="bphone" class="field"></div>
   <div class="group"><label>Address</label><input id="baddress" class="field"></div>
   <div class="group"><label>Currency</label><select id="bcurrency" class="field"><option>PKR</option><option>SAR</option><option>AED</option><option>USD</option><option>EUR</option><option>GBP</option></select></div>
-  <button class="btn primary" style="width:100%" onclick="createBusiness()">Create Business</button>
+  <button class="btn primary" style="width:100%" id="createBusinessBtn">Create Business</button>
  </div>
 </div>
 
 <div id="app" class="app hidden">
 <aside class="sidebar" id="sidebar">
  <div class="brand">Kaam<span>Nama</span> AI</div>
- <div class="sub">V3 INTELLIGENCE EDITION</div>
+ <div class="sub">V4 INTELLIGENCE EDITION</div>
  <div class="navlabel">WORKSPACE</div>
  <button class="nav active" data-page="overview">⌂ Overview</button>
  <button class="nav" data-page="analytics">▥ Analytics & Reports</button>
@@ -110,16 +127,15 @@ td{color:#e1e8f7}
  <button class="nav" data-page="insights">✦ Smart Insights</button>
  <button class="nav" data-page="voice">🎙 Voice Munshi</button>
  <div class="navlabel">SYSTEM</div>
- <button class="nav" onclick="signOut()">⇥ Sign Out</button>
+ <button class="nav" id="signOutBtn">⇥ Sign Out</button>
 </aside>
-
 <main class="main">
 <header class="top">
  <div style="display:flex;align-items:center;gap:12px">
-  <button class="btn menu" onclick="sidebar.classList.toggle('open')">☰</button>
+  <button class="btn menu" id="menuBtn">☰</button>
   <div><h1 id="pageTitle">Overview</h1><p id="businessLabel">Business workspace</p></div>
  </div>
- <span class="tag">V3 INTELLIGENCE</span>
+ <span class="tag">V4 INTELLIGENCE</span>
 </header>
 
 <section id="page-overview" class="page active">
@@ -135,9 +151,9 @@ td{color:#e1e8f7}
   <div class="card"><div class="statlabel">Expenses</div><div class="stat" id="sExpenses">0</div></div>
   <div class="card"><div class="statlabel">Low Stock Items</div><div class="stat" id="sLow">0</div></div>
  </div>
- <div class="section"><h2>Recent Sales</h2><button class="btn" onclick="go('sales')">View all</button></div>
+ <div class="section"><h2>Recent Sales</h2><button class="btn" data-go="sales">View all</button></div>
  <div class="tablewrap"><table><thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Paid</th><th>Date</th></tr></thead><tbody id="recentSales"></tbody></table></div>
- <div class="section"><h2>Low Stock Alerts</h2><button class="btn" onclick="go('products')">Products</button></div>
+ <div class="section"><h2>Low Stock Alerts</h2><button class="btn" data-go="products">Products</button></div>
  <div class="tablewrap"><table><thead><tr><th>Product</th><th>Stock</th><th>Minimum</th></tr></thead><tbody id="lowRows"></tbody></table></div>
 </section>
 
@@ -150,107 +166,144 @@ td{color:#e1e8f7}
  </div>
  <div class="card"><h2>Recent Sales Chart</h2><div class="chart" id="chart"></div></div>
  <div class="section"><h2>Export Data</h2></div>
- <button class="btn primary" onclick="csv('sales')">Sales CSV</button>
- <button class="btn" onclick="csv('products')">Products CSV</button>
- <button class="btn" onclick="csv('customers')">Customers CSV</button>
+ <button class="btn primary" data-csv="sales">Sales CSV</button>
+ <button class="btn" data-csv="products">Products CSV</button>
+ <button class="btn" data-csv="customers">Customers CSV</button>
 </section>
 
 <section id="page-customers" class="page">
- <div class="section"><h2>Customers & Udhaar</h2><button class="btn primary" onclick="formOpen('customer')">+ Add Customer</button></div>
- <input id="searchCustomers" class="field" placeholder="Search customers" oninput="render()">
+ <div class="section"><h2>Customers & Udhaar</h2><button class="btn primary" data-form="customer">+ Add Customer</button></div>
+ <input id="searchCustomers" class="field" placeholder="Search customers">
  <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Customer</th><th>Phone</th><th>Opening Balance</th><th>Sales</th><th>Paid</th><th>Udhaar</th><th>Actions</th></tr></thead><tbody id="customersRows"></tbody></table></div>
 </section>
 
 <section id="page-products" class="page">
- <div class="section"><h2>Products & Stock</h2><button class="btn primary" onclick="formOpen('product')">+ Add Product</button></div>
- <input id="searchProducts" class="field" placeholder="Search products" oninput="render()">
+ <div class="section"><h2>Products & Stock</h2><button class="btn primary" data-form="product">+ Add Product</button></div>
+ <input id="searchProducts" class="field" placeholder="Search products">
  <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Product</th><th>SKU</th><th>Purchase</th><th>Sale</th><th>Stock</th><th>Stock Value</th><th>Actions</th></tr></thead><tbody id="productsRows"></tbody></table></div>
 </section>
 
 <section id="page-sales" class="page">
- <div class="section"><h2>Sales & Invoices</h2><button class="btn primary" onclick="formOpen('sale')">+ New Sale</button></div>
+ <div class="section"><h2>Sales & Invoices</h2><button class="btn primary" data-form="sale">+ New Sale</button></div>
  <div class="tablewrap"><table><thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Paid</th><th>Due</th><th>Date</th></tr></thead><tbody id="salesRows"></tbody></table></div>
 </section>
 
 <section id="page-purchases" class="page">
- <div class="section"><h2>Purchases</h2><button class="btn primary" onclick="formOpen('purchase')">+ Record Purchase</button></div>
+ <div class="section"><h2>Purchases</h2><button class="btn primary" data-form="purchase">+ Record Purchase</button></div>
  <div class="tablewrap"><table><thead><tr><th>Supplier</th><th>Total</th><th>Paid</th><th>Due</th><th>Date</th></tr></thead><tbody id="purchasesRows"></tbody></table></div>
 </section>
 
 <section id="page-suppliers" class="page">
- <div class="section"><h2>Suppliers & Payables</h2><button class="btn primary" onclick="formOpen('supplier')">+ Add Supplier</button></div>
+ <div class="section"><h2>Suppliers & Payables</h2><button class="btn primary" data-form="supplier">+ Add Supplier</button></div>
  <div class="tablewrap"><table><thead><tr><th>Supplier</th><th>Phone</th><th>Opening Balance</th><th>Purchases</th><th>Paid</th><th>Payable</th><th>Actions</th></tr></thead><tbody id="suppliersRows"></tbody></table></div>
 </section>
 
 <section id="page-payments" class="page">
- <div class="section"><h2>Payment Ledger</h2><button class="btn primary" onclick="formOpen('payment')">+ Add Payment</button></div>
+ <div class="section"><h2>Payment Ledger</h2><button class="btn primary" data-form="payment">+ Add Payment</button></div>
  <div class="card" style="margin-bottom:12px"><p>Internal records only. This feature does not process bank or card payments.</p></div>
  <div class="tablewrap"><table><thead><tr><th>Type</th><th>Amount</th><th>Customer</th><th>Supplier</th><th>Date</th></tr></thead><tbody id="paymentsRows"></tbody></table></div>
 </section>
 
 <section id="page-expenses" class="page">
- <div class="section"><h2>Expenses</h2><button class="btn primary" onclick="formOpen('expense')">+ Add Expense</button></div>
+ <div class="section"><h2>Expenses</h2><button class="btn primary" data-form="expense">+ Add Expense</button></div>
  <div class="tablewrap"><table><thead><tr><th>Title</th><th>Category</th><th>Amount</th><th>Date</th><th>Actions</th></tr></thead><tbody id="expensesRows"></tbody></table></div>
 </section>
 
 <section id="page-insights" class="page">
- <div class="section"><h2>Smart Business Insights</h2><button class="btn" onclick="renderInsights()">Refresh</button></div>
+ <div class="section"><h2>Smart Business Insights</h2><button class="btn" id="refreshInsights">Refresh</button></div>
  <div id="insightCards" class="grid"></div>
  <div class="card"><h2>Customer Outstanding</h2><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Customer</th><th>Outstanding</th></tr></thead><tbody id="debtRows"></tbody></table></div></div>
  <div class="card" style="margin-top:14px"><h2>Supplier Outstanding</h2><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Supplier</th><th>Outstanding</th></tr></thead><tbody id="payableRows"></tbody></table></div></div>
 </section>
 
 <section id="page-voice" class="page">
- <div class="card"><h2>🎙 Voice Munshi</h2><p style="margin:10px 0 18px">Speak a note. Review it before using it in your business records.</p><button class="btn primary" onclick="voiceStart()">Start Voice</button><textarea id="voiceText" class="field" rows="5" style="margin-top:15px" placeholder="Recognized speech appears here"></textarea></div>
+ <div class="card"><h2>🎙 Voice Munshi</h2><p style="margin:10px 0 18px">Speak a note. Review it before using it in your business records.</p><button class="btn primary" id="voiceBtn">Start Voice</button><textarea id="voiceText" class="field" rows="5" style="margin-top:15px" placeholder="Recognized speech appears here"></textarea></div>
 </section>
 </main>
 </div>
 
-<div class="modalbg" id="modalbg" onclick="if(event.target===this)modalClose()">
- <div class="modal"><h2 id="modalTitle">Add Record</h2><form id="recordForm" onsubmit="saveRecord(event)"><div class="formgrid" id="formFields"></div><div class="modalactions"><button type="button" class="btn" onclick="modalClose()">Cancel</button><button class="btn primary" id="saveBtn">Save</button></div></form></div>
+<div class="modalbg" id="modalbg">
+ <div class="modal"><h2 id="modalTitle">Add Record</h2><form id="recordForm"><div class="formgrid" id="formFields"></div><div class="modalactions"><button type="button" class="btn" id="cancelModal">Cancel</button><button class="btn primary" id="saveBtn">Save</button></div></form></div>
 </div>
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const URL="https://duzmojhlraxwbxpmtbaz.supabase.co";
-const KEY="sb_publishable_ZUAuJlGOZS8WWsidTaLzqA_jPldhp1H";
-const db=window.supabase.createClient(URL,KEY);
-let user=null,business=null,businessId=null,currency="PKR",authMode="login",typeNow="",editId=null;
+"use strict";
+const SUPABASE_URL="https://duzmojhlraxwbxpmtbaz.supabase.co";
+const SUPABASE_KEY="sb_publishable_ZUAuJlGOZS8WWsidTaLzqA_jPldhp1H";
+let db=null,user=null,business=null,businessId=null,currency="PKR",authMode="login",typeNow="",editId=null;
 let D={customers:[],products:[],sales:[],purchases:[],suppliers:[],payments:[],expenses:[]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const n=v=>Number(v)||0;
-const money=v=>new Intl.NumberFormat("en-US",{style:"currency",currency:currency,maximumFractionDigits:2}).format(n(v));
+const money=v=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency,maximumFractionDigits:2}).format(n(v))}catch{return currency+" "+n(v).toFixed(2)}};
 const date=v=>v?new Date(v).toLocaleDateString():"—";
-function msg(t){$("toast").textContent=t;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3000)}
-function toggleAuth(){authMode=authMode==="login"?"signup":"login";$("authHeading").textContent=authMode==="login"?"Welcome Back":"Create Account";$("authBtn").textContent=authMode==="login"?"Sign In":"Sign Up";$("authToggle").textContent=authMode==="login"?"Create Account":"Back to Sign In"}
-async function authenticate(){
- const email=$("email").value.trim(),password=$("password").value;
- if(!email||!password)return msg("Enter email and password.");
- try{
-  const r=authMode==="login"?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});
-  if(r.error)throw r.error;
-  if(authMode==="signup"&&!r.data.session)return msg("Check your email for confirmation.");
-  user=r.data.user;await init();
- }catch(e){msg(e.message)}
+function msg(t){$("toast").textContent=t;$("toast").classList.remove("hidden");}
+function clearMsg(){$("toast").classList.add("hidden")}
+function setAuthStatus(t){$("authStatus").textContent=t}
+function toggleAuth(){
+ authMode=authMode==="login"?"signup":"login";
+ $("authHeading").textContent=authMode==="login"?"Welcome Back":"Create Account";
+ $("authBtn").textContent=authMode==="login"?"Sign In":"Sign Up";
+ $("authToggle").textContent=authMode==="login"?"Create Account":"Back to Sign In";
+ $("password").value="";
+ $("password").autocomplete=authMode==="login"?"current-password":"new-password";
+ setAuthStatus("");
 }
-async function signOut(){await db.auth.signOut();location.reload()}
+async function authenticate(){
+ if(!db){setAuthStatus("Connecting to secure login service...");return}
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password)return setAuthStatus("Enter email and password.");
+ if(password.length<6)return setAuthStatus("Password must be at least 6 characters.");
+ $("authBtn").disabled=true;
+ $("authBtn").textContent=authMode==="login"?"Signing In...":"Creating Account...";
+ setAuthStatus("Please wait...");
+ try{
+  const r=authMode==="login"
+   ?await db.auth.signInWithPassword({email,password})
+   :await db.auth.signUp({email,password});
+  if(r.error)throw r.error;
+  if(authMode==="signup"&&!r.data.session){
+   setAuthStatus("Account request successful. Check your email for confirmation, then sign in.");
+   return;
+  }
+  user=r.data.user;
+  await init();
+ }catch(e){setAuthStatus(e.message||"Authentication failed.");}
+ finally{
+  $("authBtn").disabled=false;
+  $("authBtn").textContent=authMode==="login"?"Sign In":"Sign Up";
+ }
+}
+async function signOut(){
+ if(db)await db.auth.signOut();
+ location.reload();
+}
 async function init(){
  if(!user)return;
  $("auth").classList.add("hidden");
+ $("setup").classList.add("hidden");
  const {data,error}=await db.from("business_profiles").select("*").eq("owner_id",user.id).limit(1);
- if(error)return msg(error.message);
+ if(error){$("auth").classList.remove("hidden");return msg(error.message)}
  if(!data.length){$("setup").classList.remove("hidden");return}
  business=data[0];businessId=business.id;currency=business.currency||"PKR";launch();
 }
 async function createBusiness(){
  const name=$("bname").value.trim();if(!name)return msg("Business name required.");
- const payload={owner_id:user.id,business_name:name,business_type:$("btype").value,phone:$("bphone").value,address:$("baddress").value,currency:$("bcurrency").value};
- const {data,error}=await db.from("business_profiles").insert(payload).select().single();
- if(error)return msg(error.message);
- business=data;businessId=data.id;currency=data.currency||"PKR";$("setup").classList.add("hidden");launch();
+ $("createBusinessBtn").disabled=true;
+ try{
+  const payload={owner_id:user.id,business_name:name,business_type:$("btype").value,phone:$("bphone").value,address:$("baddress").value,currency:$("bcurrency").value};
+  const {data,error}=await db.from("business_profiles").insert(payload).select().single();
+  if(error)throw error;
+  business=data;businessId=data.id;currency=data.currency||"PKR";$("setup").classList.add("hidden");launch();
+ }catch(e){msg(e.message)}
+ finally{$("createBusinessBtn").disabled=false}
 }
-function launch(){$("app").classList.remove("hidden");$("businessLabel").textContent=business.business_name;loadAll()}
+function launch(){
+ $("app").classList.remove("hidden");
+ $("businessLabel").textContent=business.business_name;
+ loadAll();
+}
 async function loadAll(){
  for(const t of Object.keys(D)){
   const {data,error}=await db.from(t).select("*").eq("business_id",businessId).order("created_at",{ascending:false});
@@ -265,17 +318,10 @@ function go(p){
  const names={overview:"Overview",analytics:"Analytics & Reports",customers:"Customers & Udhaar",products:"Products & Stock",sales:"Sales & Invoices",purchases:"Purchases",suppliers:"Suppliers",payments:"Payments",expenses:"Expenses",insights:"Smart Insights",voice:"Voice Munshi"};
  $("pageTitle").textContent=names[p];$("sidebar").classList.remove("open");
 }
-document.querySelectorAll(".nav[data-page]").forEach(x=>x.addEventListener("click",()=>go(x.dataset.page)));
 function tableRows(id,rows,cols){$(id).innerHTML=rows.length?rows.join(""):`<tr><td class="empty" colspan="${cols}">No records yet</td></tr>`}
 function action(t,id){return `<button class="btn" onclick="editRecord('${t}','${id}')">Edit</button> <button class="btn red" onclick="deleteRecord('${t}','${id}')">Delete</button>`}
-function customerDue(c){
- const sales=D.sales.filter(s=>s.customer_id===c.id).reduce((a,s)=>a+n(s.total_amount)-n(s.paid_amount),0);
- return n(c.opening_balance)+sales;
-}
-function supplierDue(s){
- const purchases=D.purchases.filter(p=>p.supplier_id===s.id).reduce((a,p)=>a+n(p.total_amount)-n(p.paid_amount),0);
- return n(s.opening_balance)+purchases;
-}
+function customerDue(c){return n(c.opening_balance)+D.sales.filter(s=>s.customer_id===c.id).reduce((a,s)=>a+n(s.total_amount)-n(s.paid_amount),0)}
+function supplierDue(s){return n(s.opening_balance)+D.purchases.filter(p=>p.supplier_id===s.id).reduce((a,p)=>a+n(p.total_amount)-n(p.paid_amount),0)}
 function stockValue(){return D.products.reduce((a,p)=>a+n(p.stock_quantity)*n(p.purchase_price),0)}
 function render(){
  const sales=D.sales.reduce((a,x)=>a+n(x.total_amount),0);
@@ -288,9 +334,9 @@ function render(){
  $("aSales").textContent=money(sales);$("aExpenses").textContent=money(expenses);$("aNet").textContent=money(sales-expenses);$("aPayments").textContent=money(D.payments.reduce((a,x)=>a+n(x.amount),0));
  tableRows("recentSales",D.sales.slice(0,6).map(s=>`<tr><td>${esc(s.invoice_number)}</td><td>${esc(D.customers.find(c=>c.id===s.customer_id)?.name||"Walk-in")}</td><td>${money(s.total_amount)}</td><td>${money(s.paid_amount)}</td><td>${date(s.created_at)}</td></tr>`),5);
  tableRows("lowRows",low.map(p=>`<tr><td>${esc(p.name)}</td><td>${n(p.stock_quantity)}</td><td>${n(p.low_stock_limit)}</td></tr>`),3);
- const q=($("searchCustomers")?.value||"").toLowerCase();
+ const q=($("searchCustomers").value||"").toLowerCase();
  tableRows("customersRows",D.customers.filter(c=>(c.name||"").toLowerCase().includes(q)).map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${money(c.opening_balance)}</td><td>${money(D.sales.filter(s=>s.customer_id===c.id).reduce((a,s)=>a+n(s.total_amount),0))}</td><td>${money(D.sales.filter(s=>s.customer_id===c.id).reduce((a,s)=>a+n(s.paid_amount),0))}</td><td>${money(customerDue(c))}</td><td>${action("customer",c.id)}</td></tr>`),7);
- const qp=($("searchProducts")?.value||"").toLowerCase();
+ const qp=($("searchProducts").value||"").toLowerCase();
  tableRows("productsRows",D.products.filter(p=>(p.name||"").toLowerCase().includes(qp)).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td>${money(p.purchase_price)}</td><td>${money(p.sale_price)}</td><td>${n(p.stock_quantity)}</td><td>${money(n(p.purchase_price)*n(p.stock_quantity))}</td><td>${action("product",p.id)}</td></tr>`),7);
  tableRows("salesRows",D.sales.map(s=>`<tr><td>${esc(s.invoice_number)}</td><td>${esc(D.customers.find(c=>c.id===s.customer_id)?.name||"Walk-in")}</td><td>${money(s.total_amount)}</td><td>${money(s.paid_amount)}</td><td>${money(n(s.total_amount)-n(s.paid_amount))}</td><td>${date(s.created_at)}</td></tr>`),6);
  tableRows("purchasesRows",D.purchases.map(p=>`<tr><td>${esc(D.suppliers.find(s=>s.id===p.supplier_id)?.name||"—")}</td><td>${money(p.total_amount)}</td><td>${money(p.paid_amount)}</td><td>${money(n(p.total_amount)-n(p.paid_amount))}</td><td>${date(p.created_at)}</td></tr>`),5);
@@ -305,12 +351,7 @@ function renderInsights(){
  const low=D.products.filter(p=>n(p.stock_quantity)<=n(p.low_stock_limit));
  const debts=D.customers.reduce((a,c)=>a+customerDue(c),0);
  const payables=D.suppliers.reduce((a,s)=>a+supplierDue(s),0);
- const cards=[
- ["Customer Udhaar",money(debts),"Total estimated customer outstanding"],
- ["Supplier Payables",money(payables),"Total estimated supplier outstanding"],
- ["Stock Value",money(stockValue()),"Based on purchase cost"],
- ["Low Stock",low.length,"Products at or below minimum level"]
- ];
+ const cards=[["Customer Udhaar",money(debts),"Total estimated customer outstanding"],["Supplier Payables",money(payables),"Total estimated supplier outstanding"],["Stock Value",money(stockValue()),"Based on purchase cost"],["Low Stock",low.length,"Products at or below minimum level"]];
  $("insightCards").innerHTML=cards.map(x=>`<div class="card"><div class="statlabel">${x[0]}</div><div class="stat">${x[1]}</div><div class="note">${x[2]}</div></div>`).join("");
  tableRows("debtRows",D.customers.map(c=>`<tr><td>${esc(c.name)}</td><td>${money(customerDue(c))}</td></tr>`),2);
  tableRows("payableRows",D.suppliers.map(s=>`<tr><td>${esc(s.name)}</td><td>${money(supplierDue(s))}</td></tr>`),2);
@@ -322,22 +363,12 @@ function formOpen(t,r=null){
  const titles={customer:"Customer",product:"Product",supplier:"Supplier",expense:"Expense",sale:"Sale",purchase:"Purchase",payment:"Payment"};
  $("modalTitle").textContent=(r?"Edit ":"Add ")+titles[t];
  let h="";
- if(t==="customer"||t==="supplier"){
-  h=fld("name","Name",r?.name||"")+fld("phone","Phone",r?.phone||"")+fld("address","Address",r?.address||"")+fld("opening_balance","Opening balance",r?.opening_balance||0,"number",'step="0.01"');
- }
- if(t==="product"){
-  h=fld("name","Product name",r?.name||"")+fld("sku","SKU",r?.sku||"")+fld("category","Category",r?.category||"")+fld("purchase_price","Purchase price",r?.purchase_price||0,"number",'min="0" step="0.01"')+fld("sale_price","Sale price",r?.sale_price||0,"number",'min="0" step="0.01"')+fld("stock_quantity","Stock quantity",r?.stock_quantity||0,"number",'min="0" step="0.01"')+fld("low_stock_limit","Low stock limit",r?.low_stock_limit||0,"number",'min="0" step="0.01"');
- }
+ if(t==="customer"||t==="supplier")h=fld("name","Name",r?.name||"")+fld("phone","Phone",r?.phone||"")+fld("address","Address",r?.address||"")+fld("opening_balance","Opening balance",r?.opening_balance||0,"number",'step="0.01"');
+ if(t==="product")h=fld("name","Product name",r?.name||"")+fld("sku","SKU",r?.sku||"")+fld("category","Category",r?.category||"")+fld("purchase_price","Purchase price",r?.purchase_price||0,"number",'min="0" step="0.01"')+fld("sale_price","Sale price",r?.sale_price||0,"number",'min="0" step="0.01"')+fld("stock_quantity","Stock quantity",r?.stock_quantity||0,"number",'min="0" step="0.01"')+fld("low_stock_limit","Low stock limit",r?.low_stock_limit||0,"number",'min="0" step="0.01"');
  if(t==="expense")h=fld("title","Title",r?.title||"")+fld("category","Category",r?.category||"")+fld("amount","Amount",r?.amount||0,"number",'min="0" step="0.01"')+fld("notes","Notes",r?.notes||"");
- if(t==="sale"){
-  h=sel("customer_id","Customer",[{value:"",label:"Walk-in"},...D.customers.map(c=>({value:c.id,label:c.name}))])+sel("product_id","Product",D.products.map(p=>({value:p.id,label:p.name+" — stock "+p.stock_quantity})))+fld("quantity","Quantity",1,"number",'min="0.01" step="0.01"')+fld("unit_price","Unit price",0,"number",'min="0" step="0.01"')+fld("discount","Discount",0,"number",'min="0" step="0.01"')+fld("paid_amount","Paid amount",0,"number",'min="0" step="0.01"')+fld("notes","Notes");
- }
- if(t==="purchase"){
-  h=sel("supplier_id","Supplier",D.suppliers.map(s=>({value:s.id,label:s.name})))+sel("product_id","Product",D.products.map(p=>({value:p.id,label:p.name})))+fld("quantity","Quantity",1,"number",'min="0.01" step="0.01"')+fld("unit_cost","Unit cost",0,"number",'min="0" step="0.01"')+fld("paid_amount","Paid amount",0,"number",'min="0" step="0.01"')+fld("notes","Notes");
- }
- if(t==="payment"){
-  h=sel("payment_type","Payment type",[{value:"customer",label:"Customer payment"},{value:"supplier",label:"Supplier payment"}])+sel("customer_id","Customer",[{value:"",label:"None"},...D.customers.map(c=>({value:c.id,label:c.name}))])+sel("supplier_id","Supplier",[{value:"",label:"None"},...D.suppliers.map(s=>({value:s.id,label:s.name}))])+fld("amount","Amount",0,"number",'min="0.01" step="0.01"')+fld("notes","Notes");
- }
+ if(t==="sale")h=sel("customer_id","Customer",[{value:"",label:"Walk-in"},...D.customers.map(c=>({value:c.id,label:c.name}))])+sel("product_id","Product",D.products.map(p=>({value:p.id,label:p.name+" — stock "+p.stock_quantity})))+fld("quantity","Quantity",1,"number",'min="0.01" step="0.01"')+fld("unit_price","Unit price",0,"number",'min="0" step="0.01"')+fld("discount","Discount",0,"number",'min="0" step="0.01"')+fld("paid_amount","Paid amount",0,"number",'min="0" step="0.01"')+fld("notes","Notes");
+ if(t==="purchase")h=sel("supplier_id","Supplier",D.suppliers.map(s=>({value:s.id,label:s.name})))+sel("product_id","Product",D.products.map(p=>({value:p.id,label:p.name})))+fld("quantity","Quantity",1,"number",'min="0.01" step="0.01"')+fld("unit_cost","Unit cost",0,"number",'min="0" step="0.01"')+fld("paid_amount","Paid amount",0,"number",'min="0" step="0.01"')+fld("notes","Notes");
+ if(t==="payment")h=sel("payment_type","Payment type",[{value:"customer",label:"Customer payment"},{value:"supplier",label:"Supplier payment"}])+sel("customer_id","Customer",[{value:"",label:"None"},...D.customers.map(c=>({value:c.id,label:c.name}))])+sel("supplier_id","Supplier",[{value:"",label:"None"},...D.suppliers.map(s=>({value:s.id,label:s.name}))])+fld("amount","Amount",0,"number",'min="0.01" step="0.01"')+fld("notes","Notes");
  $("formFields").innerHTML=h;$("modalbg").classList.add("show");
 }
 function modalClose(){$("modalbg").classList.remove("show")}
@@ -363,8 +394,7 @@ async function saveRecord(e){
    const p={name:v("name").trim(),sku:v("sku"),category:v("category"),purchase_price:num("purchase_price"),sale_price:num("sale_price"),stock_quantity:num("stock_quantity"),low_stock_limit:num("low_stock_limit")};
    if(!p.name||Object.values(p).some(x=>typeof x==="number"&&x<0))throw Error("Enter valid product details.");
    if(editId){
-    const old=D.products.find(x=>x.id===editId);
-    await saveSimple("products",p);
+    const old=D.products.find(x=>x.id===editId);await saveSimple("products",p);
     const diff=p.stock_quantity-n(old?.stock_quantity);
     if(diff!==0){const {error}=await db.from("inventory_movements").insert({business_id:businessId,product_id:editId,movement_type:"adjustment",quantity:diff,notes:"Manual stock adjustment"});if(error)throw error}
    }else{
@@ -426,7 +456,7 @@ async function deleteRecord(t,id){
 function csv(t){
  const rows=D[t];if(!rows.length)return msg("No data to export.");
  const keys=Object.keys(rows[0]);const content=[keys.join(","),...rows.map(r=>keys.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:"text/csv"}));a.download="kaamnama-"+t+".csv";a.click();URL.revokeObjectURL(a.href);
+ const a=document.createElement("a");const blobUrl=window.URL.createObjectURL(new Blob([content],{type:"text/csv"}));a.href=blobUrl;a.download="kaamnama-"+t+".csv";a.click();window.URL.revokeObjectURL(blobUrl);
 }
 function voiceStart(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -435,8 +465,44 @@ function voiceStart(){
  rec.onresult=e=>$("voiceText").value=Array.from(e.results).map(x=>x[0].transcript).join(" ");
  rec.onerror=e=>msg("Voice error: "+e.error);rec.start();msg("Listening...");
 }
-db.auth.onAuthStateChange((event,session)=>{if(session?.user&&!user){user=session.user;setTimeout(init,0)}});
-(async()=>{const {data:{session}}=await db.auth.getSession();if(session?.user){user=session.user;await init()}})();
+
+function wireButtons(){
+ $("authBtn").addEventListener("click",authenticate);
+ $("authToggle").addEventListener("click",toggleAuth);
+ $("password").addEventListener("keydown",e=>{if(e.key==="Enter")authenticate()});
+ $("email").addEventListener("keydown",e=>{if(e.key==="Enter")$("password").focus()});
+ $("createBusinessBtn").addEventListener("click",createBusiness);
+ $("signOutBtn").addEventListener("click",signOut);
+ $("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+ $("cancelModal").addEventListener("click",modalClose);
+ $("modalbg").addEventListener("click",e=>{if(e.target===$("modalbg"))modalClose()});
+ $("recordForm").addEventListener("submit",saveRecord);
+ $("searchCustomers").addEventListener("input",render);
+ $("searchProducts").addEventListener("input",render);
+ $("refreshInsights").addEventListener("click",renderInsights);
+ $("voiceBtn").addEventListener("click",voiceStart);
+ document.querySelectorAll(".nav[data-page]").forEach(x=>x.addEventListener("click",()=>go(x.dataset.page)));
+ document.querySelectorAll("[data-form]").forEach(x=>x.addEventListener("click",()=>formOpen(x.dataset.form)));
+ document.querySelectorAll("[data-go]").forEach(x=>x.addEventListener("click",()=>go(x.dataset.go)));
+ document.querySelectorAll("[data-csv]").forEach(x=>x.addEventListener("click",()=>csv(x.dataset.csv)));
+}
+async function startApp(){
+ wireButtons();
+ try{
+  const supabaseLib=await window.supabaseReady;
+  db=supabaseLib.createClient(SUPABASE_URL,SUPABASE_KEY);
+  db.auth.onAuthStateChange((event,session)=>{
+   if(session?.user&&!user){user=session.user;setTimeout(()=>init(),0)}
+  });
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(data.session?.user){user=data.session.user;await init()}
+ }catch(e){
+  console.error(e);
+  setAuthStatus("Login service failed to load. Check internet and refresh. Details: "+e.message);
+ }
+}
+startApp();
 </script>
 </body>
 </html>
