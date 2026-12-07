@@ -238,9 +238,11 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const n=v=>Number(v)||0;
 const money=v=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency,maximumFractionDigits:2}).format(n(v))}catch{return currency+" "+n(v).toFixed(2)}};
 const date=v=>v?new Date(v).toLocaleDateString():"—";
+
 function msg(t){$("toast").textContent=t;$("toast").classList.remove("hidden");}
 function clearMsg(){$("toast").classList.add("hidden")}
 function setAuthStatus(t){$("authStatus").textContent=t}
+
 function toggleAuth(){
  authMode=authMode==="login"?"signup":"login";
  $("authHeading").textContent=authMode==="login"?"Welcome Back":"Create Account";
@@ -250,6 +252,7 @@ function toggleAuth(){
  $("password").autocomplete=authMode==="login"?"current-password":"new-password";
  setAuthStatus("");
 }
+
 async function authenticate(){
  if(!db){setAuthStatus("Connecting to secure login service...");return}
  const email=$("email").value.trim(),password=$("password").value;
@@ -275,10 +278,12 @@ async function authenticate(){
   $("authBtn").textContent=authMode==="login"?"Sign In":"Sign Up";
  }
 }
+
 async function signOut(){
  if(db)await db.auth.signOut();
  location.reload();
 }
+
 async function init(){
  if(!user)return;
  $("auth").classList.add("hidden");
@@ -288,6 +293,7 @@ async function init(){
  if(!data.length){$("setup").classList.remove("hidden");return}
  business=data[0];businessId=business.id;currency=business.currency||"PKR";launch();
 }
+
 async function createBusiness(){
  const name=$("bname").value.trim();if(!name)return msg("Business name required.");
  $("createBusinessBtn").disabled=true;
@@ -299,11 +305,13 @@ async function createBusiness(){
  }catch(e){msg(e.message)}
  finally{$("createBusinessBtn").disabled=false}
 }
+
 function launch(){
  $("app").classList.remove("hidden");
  $("businessLabel").textContent=business.business_name;
  loadAll();
 }
+
 async function loadAll(){
  for(const t of Object.keys(D)){
   const {data,error}=await db.from(t).select("*").eq("business_id",businessId).order("created_at",{ascending:false});
@@ -311,6 +319,7 @@ async function loadAll(){
  }
  render();
 }
+
 function go(p){
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  $("page-"+p).classList.add("active");
@@ -318,152 +327,547 @@ function go(p){
  const names={overview:"Overview",analytics:"Analytics & Reports",customers:"Customers & Udhaar",products:"Products & Stock",sales:"Sales & Invoices",purchases:"Purchases",suppliers:"Suppliers",payments:"Payments",expenses:"Expenses",insights:"Smart Insights",voice:"Voice Munshi"};
  $("pageTitle").textContent=names[p];$("sidebar").classList.remove("open");
 }
-function tableRows(id,rows,cols){$(id).innerHTML=rows.length?rows.join(""):`<tr><td class="empty" colspan="${cols}">No records yet</td></tr>`}
-function action(t,id){return `<button class="btn" onclick="editRecord('${t}','${id}')">Edit</button> <button class="btn red" onclick="deleteRecord('${t}','${id}')">Delete</button>`}
-function customerDue(c){return n(c.opening_balance)+D.sales.filter(s=>s.customer_id===c.id).reduce((a,s)=>a+n(s.total_amount)-n(s.paid_amount),0)}
-function supplierDue(s){return n(s.opening_balance)+D.purchases.filter(p=>p.supplier_id===s.id).reduce((a,p)=>a+n(p.total_amount)-n(p.paid_amount),0)}
-function stockValue(){return D.products.reduce((a,p)=>a+n(p.stock_quantity)*n(p.purchase_price),0)}
+
+function tableRows(id,rows,cols){
+ $(id).innerHTML=rows.length?rows.join(""):`<tr><td class="empty" colspan="${cols}">No records yet</td></tr>`;
+}
+
+function action(t,id){
+ return `<button class="btn" onclick="editRecord('${t}','${id}')">Edit</button> <button class="btn red" onclick="deleteRecord('${t}','${id}')">Delete</button>`;
+}
+
+/* PAYMENT BALANCE CALCULATIONS */
+function customerPayments(customerId){
+ return D.payments
+  .filter(p=>p.payment_type==="received"&&p.customer_id===customerId)
+  .reduce((a,p)=>a+n(p.amount),0);
+}
+
+function supplierPayments(supplierId){
+ return D.payments
+  .filter(p=>p.payment_type==="paid"&&p.supplier_id===supplierId)
+  .reduce((a,p)=>a+n(p.amount),0);
+}
+
+function customerDue(c){
+ const salesDue=D.sales
+  .filter(s=>s.customer_id===c.id)
+  .reduce((a,s)=>a+n(s.total_amount)-n(s.paid_amount),0);
+
+ return n(c.opening_balance)+salesDue-customerPayments(c.id);
+}
+
+function supplierDue(s){
+ const purchaseDue=D.purchases
+  .filter(p=>p.supplier_id===s.id)
+  .reduce((a,p)=>a+n(p.total_amount)-n(p.paid_amount),0);
+
+ return n(s.opening_balance)+purchaseDue-supplierPayments(s.id);
+}
+
+function stockValue(){
+ return D.products.reduce((a,p)=>a+n(p.stock_quantity)*n(p.purchase_price),0);
+}
+
 function render(){
  const sales=D.sales.reduce((a,x)=>a+n(x.total_amount),0);
  const expenses=D.expenses.reduce((a,x)=>a+n(x.amount),0);
  const debt=D.customers.reduce((a,c)=>a+customerDue(c),0);
  const payable=D.suppliers.reduce((a,s)=>a+supplierDue(s),0);
  const low=D.products.filter(p=>n(p.stock_quantity)<=n(p.low_stock_limit));
- $("sSales").textContent=money(sales);$("sDebt").textContent=money(debt);$("sStock").textContent=money(stockValue());$("sPayable").textContent=money(payable);
- $("sCustomers").textContent=D.customers.length;$("sProducts").textContent=D.products.length;$("sExpenses").textContent=money(expenses);$("sLow").textContent=low.length;
- $("aSales").textContent=money(sales);$("aExpenses").textContent=money(expenses);$("aNet").textContent=money(sales-expenses);$("aPayments").textContent=money(D.payments.reduce((a,x)=>a+n(x.amount),0));
- tableRows("recentSales",D.sales.slice(0,6).map(s=>`<tr><td>${esc(s.invoice_number)}</td><td>${esc(D.customers.find(c=>c.id===s.customer_id)?.name||"Walk-in")}</td><td>${money(s.total_amount)}</td><td>${money(s.paid_amount)}</td><td>${date(s.created_at)}</td></tr>`),5);
- tableRows("lowRows",low.map(p=>`<tr><td>${esc(p.name)}</td><td>${n(p.stock_quantity)}</td><td>${n(p.low_stock_limit)}</td></tr>`),3);
+
+ $("sSales").textContent=money(sales);
+ $("sDebt").textContent=money(debt);
+ $("sStock").textContent=money(stockValue());
+ $("sPayable").textContent=money(payable);
+ $("sCustomers").textContent=D.customers.length;
+ $("sProducts").textContent=D.products.length;
+ $("sExpenses").textContent=money(expenses);
+ $("sLow").textContent=low.length;
+
+ $("aSales").textContent=money(sales);
+ $("aExpenses").textContent=money(expenses);
+ $("aNet").textContent=money(sales-expenses);
+ $("aPayments").textContent=money(D.payments.reduce((a,x)=>a+n(x.amount),0));
+
+ tableRows("recentSales",D.sales.slice(0,6).map(s=>
+  `<tr><td>${esc(s.invoice_number)}</td><td>${esc(D.customers.find(c=>c.id===s.customer_id)?.name||"Walk-in")}</td><td>${money(s.total_amount)}</td><td>${money(s.paid_amount)}</td><td>${date(s.created_at)}</td></tr>`
+ ),5);
+
+ tableRows("lowRows",low.map(p=>
+  `<tr><td>${esc(p.name)}</td><td>${n(p.stock_quantity)}</td><td>${n(p.low_stock_limit)}</td></tr>`
+ ),3);
+
  const q=($("searchCustomers").value||"").toLowerCase();
- tableRows("customersRows",D.customers.filter(c=>(c.name||"").toLowerCase().includes(q)).map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${money(c.opening_balance)}</td><td>${money(D.sales.filter(s=>s.customer_id===c.id).reduce((a,s)=>a+n(s.total_amount),0))}</td><td>${money(D.sales.filter(s=>s.customer_id===c.id).reduce((a,s)=>a+n(s.paid_amount),0))}</td><td>${money(customerDue(c))}</td><td>${action("customer",c.id)}</td></tr>`),7);
+
+ tableRows("customersRows",D.customers.filter(c=>(c.name||"").toLowerCase().includes(q)).map(c=>{
+  const salesTotal=D.sales.filter(s=>s.customer_id===c.id).reduce((a,s)=>a+n(s.total_amount),0);
+  const salesPaid=D.sales.filter(s=>s.customer_id===c.id).reduce((a,s)=>a+n(s.paid_amount),0);
+  const ledgerPaid=customerPayments(c.id);
+  return `<tr>
+   <td>${esc(c.name)}</td>
+   <td>${esc(c.phone)}</td>
+   <td>${money(c.opening_balance)}</td>
+   <td>${money(salesTotal)}</td>
+   <td>${money(salesPaid+ledgerPaid)}</td>
+   <td>${money(customerDue(c))}</td>
+   <td>${action("customer",c.id)}</td>
+  </tr>`;
+ }),7);
+
  const qp=($("searchProducts").value||"").toLowerCase();
- tableRows("productsRows",D.products.filter(p=>(p.name||"").toLowerCase().includes(qp)).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td>${money(p.purchase_price)}</td><td>${money(p.sale_price)}</td><td>${n(p.stock_quantity)}</td><td>${money(n(p.purchase_price)*n(p.stock_quantity))}</td><td>${action("product",p.id)}</td></tr>`),7);
- tableRows("salesRows",D.sales.map(s=>`<tr><td>${esc(s.invoice_number)}</td><td>${esc(D.customers.find(c=>c.id===s.customer_id)?.name||"Walk-in")}</td><td>${money(s.total_amount)}</td><td>${money(s.paid_amount)}</td><td>${money(n(s.total_amount)-n(s.paid_amount))}</td><td>${date(s.created_at)}</td></tr>`),6);
- tableRows("purchasesRows",D.purchases.map(p=>`<tr><td>${esc(D.suppliers.find(s=>s.id===p.supplier_id)?.name||"—")}</td><td>${money(p.total_amount)}</td><td>${money(p.paid_amount)}</td><td>${money(n(p.total_amount)-n(p.paid_amount))}</td><td>${date(p.created_at)}</td></tr>`),5);
- tableRows("suppliersRows",D.suppliers.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${money(s.opening_balance)}</td><td>${money(D.purchases.filter(p=>p.supplier_id===s.id).reduce((a,p)=>a+n(p.total_amount),0))}</td><td>${money(D.purchases.filter(p=>p.supplier_id===s.id).reduce((a,p)=>a+n(p.paid_amount),0))}</td><td>${money(supplierDue(s))}</td><td>${action("supplier",s.id)}</td></tr>`),7);
- tableRows("paymentsRows",D.payments.map(p=>`<tr><td>${esc(p.payment_type)}</td><td>${money(p.amount)}</td><td>${esc(D.customers.find(c=>c.id===p.customer_id)?.name||"—")}</td><td>${esc(D.suppliers.find(s=>s.id===p.supplier_id)?.name||"—")}</td><td>${date(p.created_at)}</td></tr>`),5);
- tableRows("expensesRows",D.expenses.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${date(x.created_at)}</td><td>${action("expense",x.id)}</td></tr>`),5);
+
+ tableRows("productsRows",D.products.filter(p=>(p.name||"").toLowerCase().includes(qp)).map(p=>
+  `<tr><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td>${money(p.purchase_price)}</td><td>${money(p.sale_price)}</td><td>${n(p.stock_quantity)}</td><td>${money(n(p.purchase_price)*n(p.stock_quantity))}</td><td>${action("product",p.id)}</td></tr>`
+ ),7);
+
+ tableRows("salesRows",D.sales.map(s=>
+  `<tr><td>${esc(s.invoice_number)}</td><td>${esc(D.customers.find(c=>c.id===s.customer_id)?.name||"Walk-in")}</td><td>${money(s.total_amount)}</td><td>${money(s.paid_amount)}</td><td>${money(n(s.total_amount)-n(s.paid_amount))}</td><td>${date(s.created_at)}</td></tr>`
+ ),6);
+
+ tableRows("purchasesRows",D.purchases.map(p=>
+  `<tr><td>${esc(D.suppliers.find(s=>s.id===p.supplier_id)?.name||"—")}</td><td>${money(p.total_amount)}</td><td>${money(p.paid_amount)}</td><td>${money(n(p.total_amount)-n(p.paid_amount))}</td><td>${date(p.created_at)}</td></tr>`
+ ),5);
+
+ tableRows("suppliersRows",D.suppliers.map(s=>{
+  const purchaseTotal=D.purchases.filter(p=>p.supplier_id===s.id).reduce((a,p)=>a+n(p.total_amount),0);
+  const purchasePaid=D.purchases.filter(p=>p.supplier_id===s.id).reduce((a,p)=>a+n(p.paid_amount),0);
+  const ledgerPaid=supplierPayments(s.id);
+  return `<tr>
+   <td>${esc(s.name)}</td>
+   <td>${esc(s.phone)}</td>
+   <td>${money(s.opening_balance)}</td>
+   <td>${money(purchaseTotal)}</td>
+   <td>${money(purchasePaid+ledgerPaid)}</td>
+   <td>${money(supplierDue(s))}</td>
+   <td>${action("supplier",s.id)}</td>
+  </tr>`;
+ }),7);
+
+ tableRows("paymentsRows",D.payments.map(p=>
+  `<tr>
+   <td>${p.payment_type==="received"?"Customer payment (Received)":p.payment_type==="paid"?"Supplier payment (Paid)":esc(p.payment_type)}</td>
+   <td>${money(p.amount)}</td>
+   <td>${esc(D.customers.find(c=>c.id===p.customer_id)?.name||"—")}</td>
+   <td>${esc(D.suppliers.find(s=>s.id===p.supplier_id)?.name||"—")}</td>
+   <td>${date(p.created_at)}</td>
+  </tr>`
+ ),5);
+
+ tableRows("expensesRows",D.expenses.map(x=>
+  `<tr><td>${esc(x.title)}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${date(x.created_at)}</td><td>${action("expense",x.id)}</td></tr>`
+ ),5);
+
  const max=Math.max(1,...D.sales.slice(0,7).map(s=>n(s.total_amount)));
- $("chart").innerHTML=D.sales.slice(0,7).reverse().map(s=>`<div class="chartbar" title="${money(s.total_amount)}" style="height:${Math.max(3,n(s.total_amount)/max*125)}px"></div>`).join("")||"No sales yet";
+ $("chart").innerHTML=D.sales.slice(0,7).reverse().map(s=>
+  `<div class="chartbar" title="${money(s.total_amount)}" style="height:${Math.max(3,n(s.total_amount)/max*125)}px"></div>`
+ ).join("")||"No sales yet";
+
  renderInsights();
 }
+
 function renderInsights(){
  const low=D.products.filter(p=>n(p.stock_quantity)<=n(p.low_stock_limit));
  const debts=D.customers.reduce((a,c)=>a+customerDue(c),0);
  const payables=D.suppliers.reduce((a,s)=>a+supplierDue(s),0);
- const cards=[["Customer Udhaar",money(debts),"Total estimated customer outstanding"],["Supplier Payables",money(payables),"Total estimated supplier outstanding"],["Stock Value",money(stockValue()),"Based on purchase cost"],["Low Stock",low.length,"Products at or below minimum level"]];
- $("insightCards").innerHTML=cards.map(x=>`<div class="card"><div class="statlabel">${x[0]}</div><div class="stat">${x[1]}</div><div class="note">${x[2]}</div></div>`).join("");
- tableRows("debtRows",D.customers.map(c=>`<tr><td>${esc(c.name)}</td><td>${money(customerDue(c))}</td></tr>`),2);
- tableRows("payableRows",D.suppliers.map(s=>`<tr><td>${esc(s.name)}</td><td>${money(supplierDue(s))}</td></tr>`),2);
+
+ const cards=[
+  ["Customer Udhaar",money(debts),"Total estimated customer outstanding"],
+  ["Supplier Payables",money(payables),"Total estimated supplier outstanding"],
+  ["Stock Value",money(stockValue()),"Based on purchase cost"],
+  ["Low Stock",low.length,"Products at or below minimum level"]
+ ];
+
+ $("insightCards").innerHTML=cards.map(x=>
+  `<div class="card"><div class="statlabel">${x[0]}</div><div class="stat">${x[1]}</div><div class="note">${x[2]}</div></div>`
+ ).join("");
+
+ tableRows("debtRows",D.customers.map(c=>
+  `<tr><td>${esc(c.name)}</td><td>${money(customerDue(c))}</td></tr>`
+ ),2);
+
+ tableRows("payableRows",D.suppliers.map(s=>
+  `<tr><td>${esc(s.name)}</td><td>${money(supplierDue(s))}</td></tr>`
+ ),2);
 }
-function fld(id,label,value="",type="text",extra=""){return `<div class="group"><label>${label}</label><input id="${id}" class="field" type="${type}" value="${esc(value)}" ${extra}></div>`}
-function sel(id,label,options,value=""){return `<div class="group"><label>${label}</label><select id="${id}" class="field">${options.map(o=>`<option value="${esc(o.value)}" ${o.value===value?"selected":""}>${esc(o.label)}</option>`).join("")}</select></div>`}
+
+function fld(id,label,value="",type="text",extra=""){
+ return `<div class="group"><label>${label}</label><input id="${id}" class="field" type="${type}" value="${esc(value)}" ${extra}></div>`;
+}
+
+function sel(id,label,options,value=""){
+ return `<div class="group"><label>${label}</label><select id="${id}" class="field">${options.map(o=>
+  `<option value="${esc(o.value)}" ${o.value===value?"selected":""}>${esc(o.label)}</option>`
+ ).join("")}</select></div>`;
+}
+
 function formOpen(t,r=null){
  typeNow=t;editId=r?.id||null;
  const titles={customer:"Customer",product:"Product",supplier:"Supplier",expense:"Expense",sale:"Sale",purchase:"Purchase",payment:"Payment"};
  $("modalTitle").textContent=(r?"Edit ":"Add ")+titles[t];
+
  let h="";
- if(t==="customer"||t==="supplier")h=fld("name","Name",r?.name||"")+fld("phone","Phone",r?.phone||"")+fld("address","Address",r?.address||"")+fld("opening_balance","Opening balance",r?.opening_balance||0,"number",'step="0.01"');
- if(t==="product")h=fld("name","Product name",r?.name||"")+fld("sku","SKU",r?.sku||"")+fld("category","Category",r?.category||"")+fld("purchase_price","Purchase price",r?.purchase_price||0,"number",'min="0" step="0.01"')+fld("sale_price","Sale price",r?.sale_price||0,"number",'min="0" step="0.01"')+fld("stock_quantity","Stock quantity",r?.stock_quantity||0,"number",'min="0" step="0.01"')+fld("low_stock_limit","Low stock limit",r?.low_stock_limit||0,"number",'min="0" step="0.01"');
- if(t==="expense")h=fld("title","Title",r?.title||"")+fld("category","Category",r?.category||"")+fld("amount","Amount",r?.amount||0,"number",'min="0" step="0.01"')+fld("notes","Notes",r?.notes||"");
- if(t==="sale")h=sel("customer_id","Customer",[{value:"",label:"Walk-in"},...D.customers.map(c=>({value:c.id,label:c.name}))])+sel("product_id","Product",D.products.map(p=>({value:p.id,label:p.name+" — stock "+p.stock_quantity})))+fld("quantity","Quantity",1,"number",'min="0.01" step="0.01"')+fld("unit_price","Unit price",0,"number",'min="0" step="0.01"')+fld("discount","Discount",0,"number",'min="0" step="0.01"')+fld("paid_amount","Paid amount",0,"number",'min="0" step="0.01"')+fld("notes","Notes");
- if(t==="purchase")h=sel("supplier_id","Supplier",D.suppliers.map(s=>({value:s.id,label:s.name})))+sel("product_id","Product",D.products.map(p=>({value:p.id,label:p.name})))+fld("quantity","Quantity",1,"number",'min="0.01" step="0.01"')+fld("unit_cost","Unit cost",0,"number",'min="0" step="0.01"')+fld("paid_amount","Paid amount",0,"number",'min="0" step="0.01"')+fld("notes","Notes");
- if(t==="payment")h=sel("payment_type","Payment type",[{value:"customer",label:"Customer payment"},{value:"supplier",label:"Supplier payment"}])+sel("customer_id","Customer",[{value:"",label:"None"},...D.customers.map(c=>({value:c.id,label:c.name}))])+sel("supplier_id","Supplier",[{value:"",label:"None"},...D.suppliers.map(s=>({value:s.id,label:s.name}))])+fld("amount","Amount",0,"number",'min="0.01" step="0.01"')+fld("notes","Notes");
- $("formFields").innerHTML=h;$("modalbg").classList.add("show");
+
+ if(t==="customer"||t==="supplier"){
+  h=fld("name","Name",r?.name||"")+
+    fld("phone","Phone",r?.phone||"")+
+    fld("address","Address",r?.address||"")+
+    fld("opening_balance","Opening balance",r?.opening_balance||0,"number",'step="0.01"');
+ }
+
+ if(t==="product"){
+  h=fld("name","Product name",r?.name||"")+
+    fld("sku","SKU",r?.sku||"")+
+    fld("category","Category",r?.category||"")+
+    fld("purchase_price","Purchase price",r?.purchase_price||0,"number",'min="0" step="0.01"')+
+    fld("sale_price","Sale price",r?.sale_price||0,"number",'min="0" step="0.01"')+
+    fld("stock_quantity","Stock quantity",r?.stock_quantity||0,"number",'min="0" step="0.01"')+
+    fld("low_stock_limit","Low stock limit",r?.low_stock_limit||0,"number",'min="0" step="0.01"');
+ }
+
+ if(t==="expense"){
+  h=fld("title","Title",r?.title||"")+
+    fld("category","Category",r?.category||"")+
+    fld("amount","Amount",r?.amount||0,"number",'min="0" step="0.01"')+
+    fld("notes","Notes",r?.notes||"");
+ }
+
+ if(t==="sale"){
+  h=sel("customer_id","Customer",[{value:"",label:"Walk-in"},...D.customers.map(c=>({value:c.id,label:c.name}))])+
+    sel("product_id","Product",D.products.map(p=>({value:p.id,label:p.name+" — stock "+p.stock_quantity})))+
+    fld("quantity","Quantity",1,"number",'min="0.01" step="0.01"')+
+    fld("unit_price","Unit price",0,"number",'min="0" step="0.01"')+
+    fld("discount","Discount",0,"number",'min="0" step="0.01"')+
+    fld("paid_amount","Paid amount",0,"number",'min="0" step="0.01"')+
+    fld("notes","Notes");
+ }
+
+ if(t==="purchase"){
+  h=sel("supplier_id","Supplier",D.suppliers.map(s=>({value:s.id,label:s.name})))+
+    sel("product_id","Product",D.products.map(p=>({value:p.id,label:p.name})))+
+    fld("quantity","Quantity",1,"number",'min="0.01" step="0.01"')+
+    fld("unit_cost","Unit cost",0,"number",'min="0" step="0.01"')+
+    fld("paid_amount","Paid amount",0,"number",'min="0" step="0.01"')+
+    fld("notes","Notes");
+ }
+
+ if(t==="payment"){
+  h=sel("payment_type","Payment type",[
+    {value:"customer",label:"Customer payment"},
+    {value:"supplier",label:"Supplier payment"}
+   ])+
+   sel("customer_id","Customer",[
+    {value:"",label:"None"},
+    ...D.customers.map(c=>({value:c.id,label:c.name}))
+   ])+
+   sel("supplier_id","Supplier",[
+    {value:"",label:"None"},
+    ...D.suppliers.map(s=>({value:s.id,label:s.name}))
+   ])+
+   fld("amount","Amount",0,"number",'min="0.01" step="0.01"')+
+   fld("notes","Notes");
+ }
+
+ $("formFields").innerHTML=h;
+ $("modalbg").classList.add("show");
 }
-function modalClose(){$("modalbg").classList.remove("show")}
+
+function modalClose(){
+ $("modalbg").classList.remove("show");
+}
+
 const v=id=>$(id)?.value??"";
 const num=id=>Number(v(id)||0);
+
 async function saveSimple(table,payload){
- const q=editId?db.from(table).update(payload).eq("id",editId).eq("business_id",businessId):db.from(table).insert({...payload,business_id:businessId});
- const {error}=await q;if(error)throw error;
+ const q=editId
+  ?db.from(table).update(payload).eq("id",editId).eq("business_id",businessId)
+  :db.from(table).insert({...payload,business_id:businessId});
+
+ const {error}=await q;
+ if(error)throw error;
 }
+
 async function saveRecord(e){
- e.preventDefault();$("saveBtn").disabled=true;
+ e.preventDefault();
+ $("saveBtn").disabled=true;
+
  try{
   const t=typeNow;
+
   if(t==="customer"||t==="supplier"){
-   const p={name:v("name").trim(),phone:v("phone"),address:v("address"),opening_balance:num("opening_balance")};
+   const p={
+    name:v("name").trim(),
+    phone:v("phone"),
+    address:v("address"),
+    opening_balance:num("opening_balance")
+   };
    if(!p.name)throw Error("Name required.");
    await saveSimple(t==="customer"?"customers":"suppliers",p);
+
   }else if(t==="expense"){
-   const p={title:v("title").trim(),category:v("category"),amount:num("amount"),notes:v("notes")};
+   const p={
+    title:v("title").trim(),
+    category:v("category"),
+    amount:num("amount"),
+    notes:v("notes")
+   };
    if(!p.title||p.amount<0)throw Error("Enter a valid expense.");
    await saveSimple("expenses",p);
+
   }else if(t==="product"){
-   const p={name:v("name").trim(),sku:v("sku"),category:v("category"),purchase_price:num("purchase_price"),sale_price:num("sale_price"),stock_quantity:num("stock_quantity"),low_stock_limit:num("low_stock_limit")};
-   if(!p.name||Object.values(p).some(x=>typeof x==="number"&&x<0))throw Error("Enter valid product details.");
-   if(editId){
-    const old=D.products.find(x=>x.id===editId);await saveSimple("products",p);
-    const diff=p.stock_quantity-n(old?.stock_quantity);
-    if(diff!==0){const {error}=await db.from("inventory_movements").insert({business_id:businessId,product_id:editId,movement_type:"adjustment",quantity:diff,notes:"Manual stock adjustment"});if(error)throw error}
-   }else{
-    const {data:r,error}=await db.from("products").insert({...p,business_id:businessId}).select().single();if(error)throw error;
-    if(p.stock_quantity>0){const {error:me}=await db.from("inventory_movements").insert({business_id:businessId,product_id:r.id,movement_type:"opening_stock",quantity:p.stock_quantity,notes:"Opening stock"});if(me){await db.from("products").delete().eq("id",r.id);throw me}}
+   const p={
+    name:v("name").trim(),
+    sku:v("sku"),
+    category:v("category"),
+    purchase_price:num("purchase_price"),
+    sale_price:num("sale_price"),
+    stock_quantity:num("stock_quantity"),
+    low_stock_limit:num("low_stock_limit")
+   };
+
+   if(!p.name||Object.values(p).some(x=>typeof x==="number"&&x<0)){
+    throw Error("Enter valid product details.");
    }
-  }else if(t==="sale")await makeSale();
-  else if(t==="purchase")await makePurchase();
-  else if(t==="payment")await makePayment();
-  modalClose();await loadAll();msg("Saved successfully.");
- }catch(err){console.error(err);msg(err.message||"Save failed")}
- finally{$("saveBtn").disabled=false}
+
+   if(editId){
+    const old=D.products.find(x=>x.id===editId);
+    await saveSimple("products",p);
+    const diff=p.stock_quantity-n(old?.stock_quantity);
+
+    if(diff!==0){
+     const {error}=await db.from("inventory_movements").insert({
+      business_id:businessId,
+      product_id:editId,
+      movement_type:"adjustment",
+      quantity:diff,
+      notes:"Manual stock adjustment"
+     });
+     if(error)throw error;
+    }
+   }else{
+    const {data:r,error}=await db.from("products").insert({...p,business_id:businessId}).select().single();
+    if(error)throw error;
+
+    if(p.stock_quantity>0){
+     const {error:me}=await db.from("inventory_movements").insert({
+      business_id:businessId,
+      product_id:r.id,
+      movement_type:"opening_stock",
+      quantity:p.stock_quantity,
+      notes:"Opening stock"
+     });
+
+     if(me){
+      await db.from("products").delete().eq("id",r.id);
+      throw me;
+     }
+    }
+   }
+
+  }else if(t==="sale"){
+   await makeSale();
+  }else if(t==="purchase"){
+   await makePurchase();
+  }else if(t==="payment"){
+   await makePayment();
+  }
+
+  modalClose();
+  await loadAll();
+  msg("Saved successfully.");
+
+ }catch(err){
+  console.error(err);
+  msg(err.message||"Save failed");
+ }finally{
+  $("saveBtn").disabled=false;
+ }
 }
+
 async function makeSale(){
  const p=D.products.find(x=>x.id===v("product_id"));
  const qty=num("quantity"),price=num("unit_price"),discount=num("discount"),paid=num("paid_amount");
+
  if(!p)throw Error("Select a product.");
- if(qty<=0||qty>n(p.stock_quantity)||price<0||discount<0||paid<0)throw Error("Check quantity, stock and amounts.");
- const total=Math.max(0,qty*price-discount);if(paid>total)throw Error("Paid amount exceeds total.");
- const {data:s,error}=await db.from("sales").insert({business_id:businessId,customer_id:v("customer_id")||null,invoice_number:"KN-"+Date.now(),total_amount:total,paid_amount:paid,status:"completed",payment_status:paid===total?"paid":paid>0?"partial":"unpaid",discount,notes:v("notes")}).select().single();
+ if(qty<=0||qty>n(p.stock_quantity)||price<0||discount<0||paid<0){
+  throw Error("Check quantity, stock and amounts.");
+ }
+
+ const total=Math.max(0,qty*price-discount);
+ if(paid>total)throw Error("Paid amount exceeds total.");
+
+ const {data:s,error}=await db.from("sales").insert({
+  business_id:businessId,
+  customer_id:v("customer_id")||null,
+  invoice_number:"KN-"+Date.now(),
+  total_amount:total,
+  paid_amount:paid,
+  status:"completed",
+  payment_status:paid===total?"paid":paid>0?"partial":"unpaid",
+  discount,
+  notes:v("notes")
+ }).select().single();
+
  if(error)throw error;
- const {error:ie}=await db.from("sale_items").insert({sale_id:s.id,product_id:p.id,product_name:p.name,quantity:qty,unit_price:price,line_total:qty*price});
- if(ie){await db.from("sales").delete().eq("id",s.id);throw ie}
+
+ const {error:ie}=await db.from("sale_items").insert({
+  sale_id:s.id,
+  product_id:p.id,
+  product_name:p.name,
+  quantity:qty,
+  unit_price:price,
+  line_total:qty*price
+ });
+
+ if(ie){
+  await db.from("sales").delete().eq("id",s.id);
+  throw ie;
+ }
+
  const {error:re}=await db.rpc("deduct_sale_stock",{p_sale_id:s.id});
- if(re){await db.from("sale_items").delete().eq("sale_id",s.id);await db.from("sales").delete().eq("id",s.id);throw re}
+
+ if(re){
+  await db.from("sale_items").delete().eq("sale_id",s.id);
+  await db.from("sales").delete().eq("id",s.id);
+  throw re;
+ }
 }
+
 async function makePurchase(){
  const p=D.products.find(x=>x.id===v("product_id"));
  const qty=num("quantity"),cost=num("unit_cost"),paid=num("paid_amount");
+
  if(!p||!v("supplier_id"))throw Error("Select supplier and product.");
  if(qty<=0||cost<0||paid<0||paid>qty*cost)throw Error("Check purchase amounts.");
+
  const total=qty*cost;
- const {data:r,error}=await db.from("purchases").insert({business_id:businessId,supplier_id:v("supplier_id"),total_amount:total,paid_amount:paid,notes:v("notes")}).select().single();
+
+ const {data:r,error}=await db.from("purchases").insert({
+  business_id:businessId,
+  supplier_id:v("supplier_id"),
+  total_amount:total,
+  paid_amount:paid,
+  notes:v("notes")
+ }).select().single();
+
  if(error)throw error;
- const {error:ie}=await db.from("purchase_items").insert({purchase_id:r.id,product_id:p.id,product_name:p.name,quantity:qty,unit_cost:cost,line_total:total});
- if(ie){await db.from("purchases").delete().eq("id",r.id);throw ie}
- const {error:ue}=await db.from("products").update({stock_quantity:n(p.stock_quantity)+qty}).eq("id",p.id).eq("business_id",businessId);
+
+ const {error:ie}=await db.from("purchase_items").insert({
+  purchase_id:r.id,
+  product_id:p.id,
+  product_name:p.name,
+  quantity:qty,
+  unit_cost:cost,
+  line_total:total
+ });
+
+ if(ie){
+  await db.from("purchases").delete().eq("id",r.id);
+  throw ie;
+ }
+
+ const {error:ue}=await db.from("products").update({
+  stock_quantity:n(p.stock_quantity)+qty
+ }).eq("id",p.id).eq("business_id",businessId);
+
  if(ue)throw ue;
- const {error:me}=await db.from("inventory_movements").insert({business_id:businessId,product_id:p.id,movement_type:"purchase",quantity:qty,notes:"Purchase received"});
+
+ const {error:me}=await db.from("inventory_movements").insert({
+  business_id:businessId,
+  product_id:p.id,
+  movement_type:"purchase",
+  quantity:qty,
+  notes:"Purchase received"
+ });
+
  if(me)throw me;
 }
+
+/* FIXED PAYMENT FUNCTION */
 async function makePayment(){
- const amount=num("amount"),kind=v("payment_type");
+ const amount=num("amount");
+ const kind=v("payment_type");
+ const customerId=v("customer_id")||null;
+ const supplierId=v("supplier_id")||null;
+
  if(amount<=0)throw Error("Enter payment amount.");
- const {error}=await db.from("payments").insert({business_id:businessId,payment_type:kind,amount,customer_id:kind==="customer"?(v("customer_id")||null):null,supplier_id:kind==="supplier"?(v("supplier_id")||null):null,notes:v("notes")});
+
+ let databaseType;
+
+ if(kind==="customer"){
+  if(!customerId)throw Error("Select a customer first.");
+  databaseType="received";
+ }else if(kind==="supplier"){
+  if(!supplierId)throw Error("Select a supplier first.");
+  databaseType="paid";
+ }else{
+  throw Error("Invalid payment type.");
+ }
+
+ const payload={
+  business_id:businessId,
+  payment_type:databaseType,
+  amount,
+  customer_id:kind==="customer"?customerId:null,
+  supplier_id:kind==="supplier"?supplierId:null,
+  notes:v("notes")
+ };
+
+ const {error}=await db.from("payments").insert(payload);
+
  if(error)throw error;
 }
+
 function editRecord(t,id){
  const map={customer:"customers",supplier:"suppliers",product:"products",expense:"expenses"};
- const r=D[map[t]]?.find(x=>x.id===id);if(r)formOpen(t,r);
+ const r=D[map[t]]?.find(x=>x.id===id);
+ if(r)formOpen(t,r);
 }
+
 async function deleteRecord(t,id){
- const map={customer:"customers",supplier:"suppliers",product:"products",expense:"expenses"};const table=map[t];
+ const map={customer:"customers",supplier:"suppliers",product:"products",expense:"expenses"};
+ const table=map[t];
+
  if(!table||!confirm("Delete this record?"))return;
+
  const {error}=await db.from(table).delete().eq("id",id).eq("business_id",businessId);
+
  if(error)return msg(error.message);
- await loadAll();msg("Deleted.");
+
+ await loadAll();
+ msg("Deleted.");
 }
+
 function csv(t){
- const rows=D[t];if(!rows.length)return msg("No data to export.");
- const keys=Object.keys(rows[0]);const content=[keys.join(","),...rows.map(r=>keys.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");
- const a=document.createElement("a");const blobUrl=window.URL.createObjectURL(new Blob([content],{type:"text/csv"}));a.href=blobUrl;a.download="kaamnama-"+t+".csv";a.click();window.URL.revokeObjectURL(blobUrl);
+ const rows=D[t];
+ if(!rows.length)return msg("No data to export.");
+
+ const keys=Object.keys(rows[0]);
+ const content=[
+  keys.join(","),
+  ...rows.map(r=>keys.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))
+ ].join("\n");
+
+ const a=document.createElement("a");
+ const blobUrl=window.URL.createObjectURL(new Blob([content],{type:"text/csv"}));
+ a.href=blobUrl;
+ a.download="kaamnama-"+t+".csv";
+ a.click();
+ window.URL.revokeObjectURL(blobUrl);
 }
+
 function voiceStart(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR)return msg("Speech recognition not supported in this browser.");
- const rec=new SR();rec.lang="ur-PK";rec.interimResults=true;
+
+ const rec=new SR();
+ rec.lang="ur-PK";
+ rec.interimResults=true;
  rec.onresult=e=>$("voiceText").value=Array.from(e.results).map(x=>x[0].transcript).join(" ");
- rec.onerror=e=>msg("Voice error: "+e.error);rec.start();msg("Listening...");
+ rec.onerror=e=>msg("Voice error: "+e.error);
+ rec.start();
+ msg("Listening...");
 }
 
 function wireButtons(){
@@ -481,27 +885,52 @@ function wireButtons(){
  $("searchProducts").addEventListener("input",render);
  $("refreshInsights").addEventListener("click",renderInsights);
  $("voiceBtn").addEventListener("click",voiceStart);
- document.querySelectorAll(".nav[data-page]").forEach(x=>x.addEventListener("click",()=>go(x.dataset.page)));
- document.querySelectorAll("[data-form]").forEach(x=>x.addEventListener("click",()=>formOpen(x.dataset.form)));
- document.querySelectorAll("[data-go]").forEach(x=>x.addEventListener("click",()=>go(x.dataset.go)));
- document.querySelectorAll("[data-csv]").forEach(x=>x.addEventListener("click",()=>csv(x.dataset.csv)));
+
+ document.querySelectorAll(".nav[data-page]").forEach(x=>
+  x.addEventListener("click",()=>go(x.dataset.page))
+ );
+
+ document.querySelectorAll("[data-form]").forEach(x=>
+  x.addEventListener("click",()=>formOpen(x.dataset.form))
+ );
+
+ document.querySelectorAll("[data-go]").forEach(x=>
+  x.addEventListener("click",()=>go(x.dataset.go))
+ );
+
+ document.querySelectorAll("[data-csv]").forEach(x=>
+  x.addEventListener("click",()=>csv(x.dataset.csv))
+ );
 }
+
 async function startApp(){
  wireButtons();
+
  try{
   const supabaseLib=await window.supabaseReady;
   db=supabaseLib.createClient(SUPABASE_URL,SUPABASE_KEY);
+
   db.auth.onAuthStateChange((event,session)=>{
-   if(session?.user&&!user){user=session.user;setTimeout(()=>init(),0)}
+   if(session?.user&&!user){
+    user=session.user;
+    setTimeout(()=>init(),0);
+   }
   });
+
   const {data,error}=await db.auth.getSession();
   if(error)throw error;
-  if(data.session?.user){user=data.session.user;await init()}
+
+  if(data.session?.user){
+   user=data.session.user;
+   await init();
+  }
+
  }catch(e){
   console.error(e);
   setAuthStatus("Login service failed to load. Check internet and refresh. Details: "+e.message);
  }
 }
+
 startApp();
 </script>
 </body>
