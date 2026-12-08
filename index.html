@@ -178,7 +178,14 @@ window.supabaseReady=new Promise((resolve,reject)=>{
 </section>
 
 <section id="page-voice" class="page">
- <div class="card"><h2>🎙 Voice Munshi</h2><p class="voice-description">Speak a note. Review it before using it in your business records.</p><button class="btn primary" id="voiceBtn">Start Voice</button><textarea id="voiceText" class="field voice-text" rows="5" placeholder="Recognized speech appears here"></textarea></div>
+ <div class="card">
+  <h2>🎙 Voice Munshi V1</h2>
+  <p class="voice-description">Speak a customer payment command. Review the details before saving.</p>
+  <button class="btn primary" id="voiceBtn" type="button">Start Voice</button>
+  <textarea id="voiceText" class="field voice-text" rows="5" placeholder="Example: Ali se 500 rupay wasool huay"></textarea>
+  <button class="btn primary full" id="voiceSaveBtn" type="button">Review & Save Payment</button>
+  <p id="voiceStatus" class="auth-status"></p>
+ </div>
 </section>
 </main>
 </div>
@@ -788,17 +795,160 @@ function csv(t){
  window.URL.revokeObjectURL(blobUrl);
 }
 
-/* VOICE MUNSHI */
+/* VOICE MUNSHI V1 */
+
+let voiceRecognition=null;
+
 function voiceStart(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR)return msg("Speech recognition not supported in this browser.");
+
+ if(!SR){
+  msg("Speech recognition not supported in this browser. You can type the command instead.");
+  $("voiceStatus").textContent="Speech recognition is unavailable. Type your command in the text box.";
+  return;
+ }
+
+ if(voiceRecognition){
+  try{voiceRecognition.stop()}catch(e){}
+ }
+
  const rec=new SR();
- rec.lang="ur-PK";
+ voiceRecognition=rec;
+
+ /* en-PK is used to improve Roman Urdu transcription where supported. */
+ rec.lang="en-PK";
  rec.interimResults=true;
- rec.onresult=e=>$("voiceText").value=Array.from(e.results).map(x=>x[0].transcript).join(" ");
- rec.onerror=e=>msg("Voice error: "+e.error);
- rec.start();
- msg("Listening...");
+ rec.continuous=false;
+
+ $("voiceText").value="";
+ $("voiceStatus").textContent="Listening... Speak now.";
+
+ rec.onresult=e=>{
+  $("voiceText").value=Array.from(e.results)
+   .map(x=>x[0].transcript)
+   .join(" ");
+ };
+
+ rec.onerror=e=>{
+  $("voiceStatus").textContent="Voice error: "+e.error+". You can type the command manually.";
+ };
+
+ rec.onend=()=>{
+  if(voiceRecognition===rec)voiceRecognition=null;
+  $("voiceStatus").textContent="Recording finished. Check the recognized text before saving.";
+ };
+
+ try{
+  rec.start();
+ }catch(e){
+  voiceRecognition=null;
+  $("voiceStatus").textContent="Could not start microphone. Please try again or type the command.";
+ }
+}
+
+function parseVoicePayment(text){
+ const transcript=text.toLowerCase().trim();
+
+ if(!transcript)throw Error("Pehle voice command record karo ya text likho.");
+
+ const amountMatch=transcript.match(/\d[\d,]*(?:\.\d+)?/);
+
+ if(!amountMatch){
+  throw Error("Amount digits mein likho. Example: Ali se 500 rupay wasool huay.");
+ }
+
+ const amount=Number(amountMatch[0].replace(/,/g,""));
+
+ if(!Number.isFinite(amount)||amount<=0){
+  throw Error("Valid amount nahi mila.");
+ }
+
+ const paymentWords=[
+  "wasool","vasool","receive","received",
+  "mila","milay","mile","jama","payment"
+ ];
+
+ if(!paymentWords.some(word=>transcript.includes(word))){
+  throw Error("Payment command samajh nahi aaya. Wasool huay ya received likho.");
+ }
+
+ const matches=D.customers.filter(c=>{
+  const name=(c.name||"").trim().toLowerCase();
+  return name.length>0&&transcript.includes(name);
+ });
+
+ if(matches.length===0){
+  throw Error("Customer match nahi mila. Customer ka exact naam likho.");
+ }
+
+ if(matches.length>1){
+  throw Error("Multiple customers match ho rahe hain. Customer ka naam aur clear likho.");
+ }
+
+ return{
+  customer:matches[0],
+  amount
+ };
+}
+
+async function voiceSavePayment(){
+ const button=$("voiceSaveBtn");
+ button.disabled=true;
+
+ try{
+  if(!businessId||!user)throw Error("Business login required.");
+
+  const result=parseVoicePayment($("voiceText").value);
+  const customer=result.customer;
+  const amount=result.amount;
+  const due=customerDue(customer);
+
+  if(due<=0){
+   throw Error("Is customer ka outstanding balance nahi hai.");
+  }
+
+  if(amount>due+0.000001){
+   throw Error("Customer ka outstanding sirf "+money(due)+" hai.");
+  }
+
+  const approved=confirm(
+   "CONFIRM CUSTOMER PAYMENT\n\n"+
+   "Customer: "+customer.name+"\n"+
+   "Amount: "+money(amount)+"\n"+
+   "Current outstanding: "+money(due)+"\n"+
+   "Remaining balance: "+money(due-amount)+
+   "\n\nSave this payment?"
+  );
+
+  if(!approved){
+   $("voiceStatus").textContent="Payment not saved. You can review or change the command.";
+   return;
+  }
+
+  const {error}=await db.from("payments").insert({
+   business_id:businessId,
+   payment_type:"received",
+   amount:amount,
+   customer_id:customer.id,
+   supplier_id:null,
+   notes:"Recorded using Voice Munshi"
+  });
+
+  if(error)throw error;
+
+  $("voiceStatus").textContent="Payment saved successfully for "+customer.name+".";
+  $("voiceText").value="";
+
+  await loadAll();
+
+  msg("Voice Munshi: Payment saved successfully.");
+
+ }catch(e){
+  console.error(e);
+  $("voiceStatus").textContent=e.message||"Payment could not be saved.";
+ }finally{
+  button.disabled=false;
+ }
 }
 
 /* BUTTON EVENTS */
@@ -817,6 +967,8 @@ function wireButtons(){
  $("searchProducts").addEventListener("input",render);
  $("refreshInsights").addEventListener("click",renderInsights);
  $("voiceBtn").addEventListener("click",voiceStart);
+ $("voiceSaveBtn").addEventListener("click",voiceSavePayment);
+
  document.querySelectorAll(".nav[data-page]").forEach(x=>x.addEventListener("click",()=>go(x.dataset.page)));
  document.querySelectorAll("[data-form]").forEach(x=>x.addEventListener("click",()=>formOpen(x.dataset.form)));
  document.querySelectorAll("[data-go]").forEach(x=>x.addEventListener("click",()=>go(x.dataset.go)));
