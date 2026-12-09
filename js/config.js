@@ -1,0 +1,1 @@
+// KaamNama AI V6 Configuration
