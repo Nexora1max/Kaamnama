@@ -1,45 +1,70 @@
+
 "use strict";
 
 // KAAMNAMA AI — SALES MODULE
 
 function renderSales() {
-  tableRows(
-    "salesRows",
-    D.sales.map(s => `
+  const tbody = $("salesRows");
+  if (!tbody) return;
+
+  const sales = [...(D.sales || [])].sort(
+    (a, b) =>
+      new Date(b.created_at || 0) - new Date(a.created_at || 0)
+  );
+
+  if (!sales.length) {
+    tbody.innerHTML =
+      `<tr><td colspan="6">No sales found</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = sales.map(sale => {
+    const customer = (D.customers || []).find(
+      c => String(c.id) === String(sale.customer_id)
+    );
+
+    const total = n(sale.total_amount);
+    const paid = n(sale.paid_amount);
+    const due = total - paid;
+
+    return `
       <tr>
-        <td>${esc(s.invoice_no || s.id)}</td>
-        <td>${esc(s.customer_name || "Walk-in")}</td>
-        <td>${money(s.total)}</td>
-        <td>${esc(s.status || "Completed")}</td>
-        <td>${date(s.created_at)}</td>
+        <td>${esc(sale.invoice_number || "-")}</td>
+        <td>${esc(customer?.name || "Walk-in Customer")}</td>
+        <td>${money(total)}</td>
+        <td>${money(paid)}</td>
+        <td>${money(due)}</td>
+        <td>${date(sale.created_at)}</td>
       </tr>
-    `),
-    5
-  );
+    `;
+  }).join("");
 }
 
-function getSale(saleId) {
-  return D.sales.find(s => s.id === saleId) || null;
+// SALES SUMMARY
+function getSalesSummary() {
+  const sales = D.sales || [];
+
+  return {
+    totalInvoices: sales.length,
+
+    totalSales: sales.reduce(
+      (sum, sale) => sum + n(sale.total_amount), 0
+    ),
+
+    totalReceived: sales.reduce(
+      (sum, sale) => sum + n(sale.paid_amount), 0
+    ),
+
+    totalDue: sales.reduce(
+      (sum, sale) =>
+        sum + n(sale.total_amount) - n(sale.paid_amount), 0
+    )
+  };
 }
 
-function getSalesTotal() {
-  return D.sales.reduce(
-    (sum, sale) => sum + n(sale.total), 0
-  );
-}
-
-function getSalesCount() {
-  return D.sales.length;
-}
-
-function getSalesByCustomer(customerId) {
-  return D.sales.filter(
-    sale => sale.customer_id === customerId
-  );
-}
-
-function getCompletedSales() {
-  return D.sales.filter(
-    sale => sale.status === "completed"
-  );
+// FIND SALE
+function findSale(saleId) {
+  return (D.sales || []).find(
+    sale => String(sale.id) === String(saleId)
+  ) || null;
 }
