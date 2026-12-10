@@ -1,42 +1,76 @@
+
 "use strict";
 
 // KAAMNAMA AI — PRODUCTS MODULE
 
 function renderProducts() {
-  tableRows(
-    "productRows",
-    D.products.map(p => `
+  const tbody = $("productsRows");
+  if (!tbody) return;
+
+  const products = D.products || [];
+
+  if (!products.length) {
+    tbody.innerHTML =
+      `<tr><td colspan="7">No products found</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = products.map(product => {
+    const stock = n(product.stock_quantity);
+    const minimum = n(product.low_stock_limit);
+    const isLow = stock <= minimum;
+
+    return `
       <tr>
-        <td>${esc(p.name)}</td>
-        <td>${esc(p.category || "—")}</td>
-        <td>${n(p.stock)}</td>
-        <td>${money(p.cost_price)}</td>
-        <td>${money(p.sale_price)}</td>
-        <td>${action("products", p.id)}</td>
+        <td>${esc(product.name)}</td>
+        <td>${esc(product.sku || "-")}</td>
+        <td>${money(product.purchase_price)}</td>
+        <td>${money(product.sale_price)}</td>
+        <td>${stock}</td>
+        <td>
+          <span class="${isLow ? "low-stock" : "stock-ok"}">
+            ${isLow ? "LOW STOCK" : "IN STOCK"}
+          </span>
+        </td>
+        <td>
+          <button onclick="editRecord('products','${esc(product.id)}')">
+            Edit
+          </button>
+          <button onclick="deleteRecord('products','${esc(product.id)}')">
+            Delete
+          </button>
+        </td>
       </tr>
-    `),
-    6
-  );
+    `;
+  }).join("");
 }
 
-function getProduct(productId) {
-  return D.products.find(p => p.id === productId) || null;
+// PRODUCT SUMMARY
+function getProductSummary() {
+  const products = D.products || [];
+
+  return {
+    totalProducts: products.length,
+
+    totalStockUnits: products.reduce(
+      (sum, product) => sum + n(product.stock_quantity), 0
+    ),
+
+    totalStockValue: products.reduce(
+      (sum, product) =>
+        sum + n(product.stock_quantity) * n(product.purchase_price), 0
+    ),
+
+    lowStockCount: products.filter(
+      product =>
+        n(product.stock_quantity) <= n(product.low_stock_limit)
+    ).length
+  };
 }
 
-function getProductStock(productId) {
-  const product = getProduct(productId);
-  return product ? n(product.stock) : 0;
-}
-
-function getLowStockProducts() {
-  return D.products.filter(p =>
-    n(p.stock) <= n(p.low_stock_alert)
-  );
-}
-
-function calculateProductValue(productId) {
-  const product = getProduct(productId);
-  if (!product) return 0;
-
-  return n(product.stock) * n(product.cost_price);
+// FIND PRODUCT
+function findProduct(productId) {
+  return (D.products || []).find(
+    product => String(product.id) === String(productId)
+  ) || null;
 }
