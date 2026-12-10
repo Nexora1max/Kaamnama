@@ -1,18 +1,21 @@
+
 "use strict";
 
 // KAAMNAMA AI CONFIGURATION
 
 const SUPABASE_URL = "https://duzmojhlraxwbxpmtbaz.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_ZUAuJlGOZS8WWsidTaLzqA_jPldhp1";
 
-// GLOBAL STATE
+// SUPABASE CLIENT
 let db = null;
+
+// USER & BUSINESS
 let user = null;
 let business = null;
 let businessId = null;
-let currency = "PKR";
 
+// APP SETTINGS
+let currency = "PKR";
 let typeNow = "";
 let editId = null;
 
@@ -26,3 +29,58 @@ let D = {
   payments: [],
   expenses: []
 };
+
+// HELPER FUNCTIONS
+function $(id) {
+  return document.getElementById(id);
+}
+
+function n(value) {
+  return Number(value) || 0;
+}
+
+function v(id) {
+  return $(id)?.value?.trim() || "";
+}
+
+function num(id) {
+  return n(v(id));
+}
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function money(value) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: currency || "PKR",
+    maximumFractionDigits: 2
+  }).format(n(value));
+}
+
+function date(value) {
+  if (!value) return "-";
+  return new Date(value).toLocaleDateString();
+}
+
+function msg(message) {
+  const toast = $("toast");
+  if (!toast) {
+    alert(message);
+    return;
+  }
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2500);
+}
