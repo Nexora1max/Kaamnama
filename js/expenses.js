@@ -1,39 +1,67 @@
+
 "use strict";
 
 // KAAMNAMA AI — EXPENSES MODULE
 
 function renderExpenses() {
-  tableRows(
-    "expenseRows",
-    D.expenses.map(e => `
-      <tr>
-        <td>${esc(e.title || e.category || "Expense")}</td>
-        <td>${esc(e.category || "—")}</td>
-        <td>${money(e.amount)}</td>
-        <td>${date(e.created_at)}</td>
-        <td>${action("expenses", e.id)}</td>
-      </tr>
-    `),
-    5
+  const tbody = $("expensesRows");
+  if (!tbody) return;
+
+  const expenses = [...(D.expenses || [])].sort(
+    (a, b) =>
+      new Date(b.created_at || 0) - new Date(a.created_at || 0)
   );
+
+  if (!expenses.length) {
+    tbody.innerHTML =
+      `<tr><td colspan="5">No expenses found</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = expenses.map(expense => `
+    <tr>
+      <td>${esc(expense.title || "Untitled")}</td>
+      <td>${esc(expense.category || "-")}</td>
+      <td>${money(expense.amount)}</td>
+      <td>${date(expense.created_at)}</td>
+      <td>
+        <button onclick="editRecord('expenses','${esc(expense.id)}')">
+          Edit
+        </button>
+        <button onclick="deleteRecord('expenses','${esc(expense.id)}')">
+          Delete
+        </button>
+      </td>
+    </tr>
+  `).join("");
 }
 
-function getExpense(expenseId) {
-  return D.expenses.find(e => e.id === expenseId) || null;
-}
+// EXPENSE SUMMARY
+function getExpenseSummary() {
+  const expenses = D.expenses || [];
 
-function getExpensesTotal() {
-  return D.expenses.reduce(
-    (sum, e) => sum + n(e.amount), 0
+  const total = expenses.reduce(
+    (sum, expense) => sum + n(expense.amount), 0
   );
+
+  const categories = {};
+
+  expenses.forEach(expense => {
+    const category = expense.category || "Other";
+    categories[category] =
+      (categories[category] || 0) + n(expense.amount);
+  });
+
+  return {
+    totalExpenses: total,
+    expenseCount: expenses.length,
+    categories
+  };
 }
 
-function getExpensesByCategory(category) {
-  return D.expenses.filter(
-    e => e.category === category
-  );
-}
-
-function getExpenseCount() {
-  return D.expenses.length;
+// FIND EXPENSE
+function findExpense(expenseId) {
+  return (D.expenses || []).find(
+    expense => String(expense.id) === String(expenseId)
+  ) || null;
 }
