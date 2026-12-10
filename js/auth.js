@@ -1,10 +1,9 @@
-
 "use strict";
 
-// Authentication state
+// AUTHENTICATION MODULE
+
 let authMode = "login";
 
-// Switch between Login and Signup
 function toggleAuth() {
   authMode = authMode === "login" ? "signup" : "login";
 
@@ -18,13 +17,13 @@ function toggleAuth() {
     authMode === "login" ? "Create Account" : "Back to Sign In";
 
   $("password").value = "";
+
   $("password").autocomplete =
     authMode === "login" ? "current-password" : "new-password";
 
   setAuthStatus("");
 }
 
-// Login and Signup
 async function authenticate() {
   if (!db) {
     setAuthStatus("Connecting to secure login service...");
@@ -35,16 +34,17 @@ async function authenticate() {
   const password = $("password").value;
 
   if (!email || !password) {
-    return setAuthStatus("Enter email and password.");
+    setAuthStatus("Enter email and password.");
+    return;
   }
 
   if (password.length < 6) {
-    return setAuthStatus(
-      "Password must be at least 6 characters."
-    );
+    setAuthStatus("Password must be at least 6 characters.");
+    return;
   }
 
   $("authBtn").disabled = true;
+
   $("authBtn").textContent =
     authMode === "login" ? "Signing In..." : "Creating Account...";
 
@@ -59,7 +59,7 @@ async function authenticate() {
 
     if (authMode === "signup" && !result.data.session) {
       setAuthStatus(
-        "Account request successful. Check your email for confirmation, then sign in."
+        "Account created. Check your email for confirmation."
       );
       return;
     }
@@ -72,13 +72,16 @@ async function authenticate() {
 
   } finally {
     $("authBtn").disabled = false;
+
     $("authBtn").textContent =
       authMode === "login" ? "Sign In" : "Sign Up";
   }
 }
 
-// Logout
 async function signOut() {
-  if (db) await db.auth.signOut();
+  if (db) {
+    await db.auth.signOut();
+  }
+
   location.reload();
 }
