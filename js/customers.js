@@ -1,37 +1,61 @@
+
 "use strict";
 
 // KAAMNAMA AI — CUSTOMERS MODULE
 
 function renderCustomers() {
-  tableRows(
-    "customerRows",
-    D.customers.map(c => `
+  const tbody = $("customersRows");
+  if (!tbody) return;
+
+  const customers = D.customers || [];
+
+  if (!customers.length) {
+    tbody.innerHTML =
+      `<tr><td colspan="6">No customers found</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = customers.map(customer => {
+    const due = typeof customerDue === "function"
+      ? customerDue(customer)
+      : n(customer.opening_balance);
+
+    return `
       <tr>
-        <td>${esc(c.name)}</td>
-        <td>${esc(c.phone || "—")}</td>
-        <td>${esc(c.email || "—")}</td>
-        <td>${money(customerDue(c.id))}</td>
-        <td>${action("customers", c.id)}</td>
+        <td>${esc(customer.name)}</td>
+        <td>${esc(customer.phone || "-")}</td>
+        <td>${money(customer.opening_balance)}</td>
+        <td>${money(due)}</td>
+        <td>
+          <button onclick="editRecord('customers','${esc(customer.id)}')">
+            Edit
+          </button>
+          <button onclick="deleteRecord('customers','${esc(customer.id)}')">
+            Delete
+          </button>
+        </td>
       </tr>
-    `),
-    5
-  );
+    `;
+  }).join("");
 }
 
-function getCustomer(customerId) {
-  return D.customers.find(c => c.id === customerId) || null;
-}
+// CUSTOMER SUMMARY
+function getCustomerSummary() {
+  const customers = D.customers || [];
 
-function getCustomerSales(customerId) {
-  return D.sales.filter(s => s.customer_id === customerId);
-}
+  return {
+    totalCustomers: customers.length,
 
-function getCustomerTotal(customerId) {
-  return getCustomerSales(customerId).reduce(
-    (sum, sale) => sum + n(sale.total), 0
-  );
-}
+    totalOpeningBalance: customers.reduce(
+      (sum, customer) => sum + n(customer.opening_balance), 0
+    ),
 
-function getCustomerBalance(customerId) {
-  return customerDue(customerId);
+    totalDue: customers.reduce((sum, customer) => {
+      return sum + (
+        typeof customerDue === "function"
+          ? customerDue(customer)
+          : n(customer.opening_balance)
+      );
+    }, 0)
+  };
 }
