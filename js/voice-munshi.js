@@ -1,202 +1,117 @@
 
 "use strict";
 
-// KAAMNAMA AI — VOICE MUNSHI V1
+// KAAMNAMA AI — VOICE MUNSHI
 
 let voiceRecognition = null;
+let voiceTranscript = "";
 
-// START VOICE RECOGNITION
-function voiceStart() {
-  const SR =
+// CHECK BROWSER SUPPORT
+function isVoiceSupported() {
+  return !!(
     window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+    window.webkitSpeechRecognition
+  );
+}
 
-  if (!SR) {
-    msg("Speech recognition not supported. Type your command instead.");
-
-    $("voiceStatus").textContent =
-      "Voice unavailable. Type your command manually.";
-
+// START VOICE INPUT
+function startVoiceMunshi() {
+  if (!isVoiceSupported()) {
+    msg("Voice input is not supported in this browser.");
     return;
   }
 
-  if (voiceRecognition) {
-    try {
-      voiceRecognition.stop();
-    } catch (e) {}
-  }
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
-  const rec = new SR();
-  voiceRecognition = rec;
+  voiceRecognition = new SpeechRecognition();
 
-  rec.lang = "en-PK";
-  rec.interimResults = true;
-  rec.continuous = false;
+  voiceRecognition.lang = "ur-PK";
+  voiceRecognition.continuous = false;
+  voiceRecognition.interimResults = true;
 
-  $("voiceText").value = "";
-  $("voiceStatus").textContent = "Listening... Speak now.";
+  voiceTranscript = "";
 
-  rec.onresult = e => {
-    $("voiceText").value = Array.from(e.results)
-      .map(x => x[0].transcript)
-      .join(" ");
-  };
+  const status = $("voiceStatus");
+  const text = $("voiceText");
 
-  rec.onerror = e => {
-    $("voiceStatus").textContent =
-      "Voice error: " + e.error +
-      ". You can type the command manually.";
-  };
+  if (status) status.textContent = "Listening...";
+  if (text) text.value = "";
 
-  rec.onend = () => {
-    if (voiceRecognition === rec) {
-      voiceRecognition = null;
+  voiceRecognition.onresult = event => {
+    let finalText = "";
+    let interimText = "";
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const result = event.results[i];
+
+      if (result.isFinal) {
+        finalText += result[0].transcript;
+      } else {
+        interimText += result[0].transcript;
+      }
     }
 
-    $("voiceStatus").textContent =
-      "Recording finished. Review the text before saving.";
+    voiceTranscript += finalText;
+
+    if (text) {
+      text.value = voiceTranscript + interimText;
+    }
   };
 
-  try {
-    rec.start();
-  } catch (e) {
-    voiceRecognition = null;
+  voiceRecognition.onerror = event => {
+    if (status) {
+      status.textContent = "Voice error: " + event.error;
+    }
+  };
 
-    $("voiceStatus").textContent =
-      "Could not start microphone. Try again or type the command.";
+  voiceRecognition.onend = () => {
+    if (status) status.textContent = "Voice recording finished.";
+  };
+
+  voiceRecognition.start();
+}
+
+// STOP VOICE INPUT
+function stopVoiceMunshi() {
+  if (voiceRecognition) {
+    voiceRecognition.stop();
   }
 }
 
-// PARSE PAYMENT COMMAND
-function parseVoicePayment(text) {
-  const transcript = text.toLowerCase().trim();
+// SAVE VOICE NOTE
+function saveVoiceMunshi() {
+  const text = $("voiceText")?.value?.trim();
 
-  if (!transcript) {
-    throw Error("Pehle voice command record karo ya text likho.");
+  if (!text) {
+    msg("Pehle voice note record karo.");
+    return;
   }
 
-  const amountMatch =
-    transcript.match(/\d[\d,]*(?:\.\d+)?/);
-
-  if (!amountMatch) {
-    throw Error("Amount digits mein likho. Example: Ali se 500 rupay wasool huay.");
-  }
-
-  const amount = Number(
-    amountMatch[0].replace(/,/g, "")
+  const notes = JSON.parse(
+    sessionStorage.getItem("kaamnamaVoiceNotes") || "[]"
   );
 
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw Error("Valid amount nahi mila.");
-  }
-
-  const paymentWords = [
-    "wasool", "vasool", "receive", "received",
-    "mila", "milay", "mile", "jama", "payment"
-  ];
-
-  if (!paymentWords.some(word =>
-    transcript.includes(word)
-  )) {
-    throw Error("Payment command samajh nahi aaya. Wasool huay ya received likho.");
-  }
-
-  const matches = D.customers.filter(c => {
-    const name = (c.name || "").trim().toLowerCase();
-
-    return name.length > 0 &&
-      transcript.includes(name);
+  notes.push({
+    text,
+    createdAt: new Date().toISOString()
   });
 
-  if (matches.length === 0) {
-    throw Error("Customer match nahi mila. Exact customer name likho.");
-  }
+  sessionStorage.setItem(
+    "kaamnamaVoiceNotes",
+    JSON.stringify(notes)
+  );
 
-  if (matches.length > 1) {
-    throw Error("Multiple customers match ho rahe hain. Naam clear likho.");
-  }
+  voiceTranscript = "";
 
-  return {
-    customer: matches[0],
-    amount
-  };
+  if ($("voiceText")) $("voiceText").value = "";
+
+  msg("Voice note saved in this browser session.");
 }
 
-// SAVE CUSTOMER PAYMENT
-async function voiceSavePayment() {
-  const button = $("voiceSaveBtn");
-  button.disabled = true;
-
-  try {
-    if (!businessId || !user) {
-      throw Error("Business login required.");
-    }
-
-    const result = parseVoicePayment(
-      $("voiceText").value
-    );
-
-    const customer = result.customer;
-    const amount = result.amount;
-    const due = customerDue(customer);
-
-    if (due <= 0) {
-      throw Error("Is customer ka outstanding balance nahi hai.");
-    }
-
-    if (amount > due + 0.000001) {
-      throw Error(
-        "Customer ka outstanding sirf " +
-        money(due) + " hai."
-      );
-    }
-
-    const approved = confirm(
-      "CONFIRM CUSTOMER PAYMENT\n\n" +
-      "Customer: " + customer.name + "\n" +
-      "Amount: " + money(amount) + "\n" +
-      "Current outstanding: " + money(due) + "\n" +
-      "Remaining balance: " + money(due - amount) +
-      "\n\nSave this payment?"
-    );
-
-    if (!approved) {
-      $("voiceStatus").textContent =
-        "Payment not saved. Review or change the command.";
-
-      return;
-    }
-
-    const { error } = await db
-      .from("payments")
-      .insert({
-        business_id: businessId,
-        payment_type: "received",
-        amount: amount,
-        customer_id: customer.id,
-        supplier_id: null,
-        notes: "Recorded using Voice Munshi"
-      });
-
-    if (error) throw error;
-
-    $("voiceStatus").textContent =
-      "Payment saved successfully for " +
-      customer.name + ".";
-
-    $("voiceText").value = "";
-
-    await loadAll();
-
-    msg("Voice Munshi: Payment saved successfully.");
-
-  } catch (e) {
-    console.error(e);
-
-    $("voiceStatus").textContent =
-      e.message || "Payment could not be saved.";
-
-  } finally {
-    button.disabled = false;
-  }
+// CONNECT VOICE BUTTONS
+function initVoiceMunshi() {
+  $("voiceBtn")?.addEventListener("click", startVoiceMunshi);
+  $("voiceSaveBtn")?.addEventListener("click", saveVoiceMunshi);
 }
