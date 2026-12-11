@@ -4,6 +4,7 @@
 // KAAMNAMA AI AUTHENTICATION
 
 let authMode = "login";
+let authLoading = false;
 
 // SUPABASE INITIALIZATION
 async function ensureSupabase() {
@@ -18,7 +19,10 @@ async function ensureSupabase() {
     }
   }
 
-  if (!window.supabase || !window.supabase.createClient) {
+  if (
+    !window.supabase ||
+    !window.supabase.createClient
+  ) {
     throw new Error("Supabase library load nahi hui.");
   }
 
@@ -43,25 +47,37 @@ function setAuthStatus(message, isError = false) {
   }
 
   element.textContent = message;
-  element.style.color = isError ? "#ff6b81" : "";
+
+  element.style.color = isError
+    ? "#ff6b81"
+    : "";
 }
 
 // SWITCH LOGIN / SIGNUP
 function toggleAuth() {
-  authMode = authMode === "login" ? "signup" : "login";
+  if (authLoading) return;
 
-  const title = document.getElementById("authTitle");
-  const button = document.getElementById("authBtn");
-  const switchText = document.getElementById("authSwitch");
+  authMode =
+    authMode === "login"
+      ? "signup"
+      : "login";
+
+  const title = $("authTitle");
+  const button = $("authBtn");
+  const switchText = $("authSwitch");
 
   if (title) {
     title.textContent =
-      authMode === "login" ? "Welcome Back" : "Create Account";
+      authMode === "login"
+        ? "Welcome Back"
+        : "Create Account";
   }
 
   if (button) {
     button.textContent =
-      authMode === "login" ? "Login" : "Create Account";
+      authMode === "login"
+        ? "Login"
+        : "Create Account";
   }
 
   if (switchText) {
@@ -77,17 +93,41 @@ function toggleAuth() {
 // GET AUTH INPUTS
 function getAuthInput(ids) {
   for (const id of ids) {
-    const element = document.getElementById(id);
-    if (element) return element.value.trim();
+    const element = $(id);
+
+    if (element) {
+      return element.value.trim();
+    }
   }
 
   return "";
 }
 
+// SET LOADING STATE
+function setAuthLoading(loading) {
+  authLoading = loading;
+
+  const button = $("authBtn");
+
+  if (!button) return;
+
+  button.disabled = loading;
+
+  button.textContent = loading
+    ? "Please wait..."
+    : authMode === "login"
+      ? "Login"
+      : "Create Account";
+}
+
 // LOGIN / SIGNUP
 async function authenticate() {
+  if (authLoading) return;
+
+  setAuthLoading(true);
+
   try {
-    setAuthStatus("Connecting...");
+    setAuthStatus("Connecting to server...");
 
     const client = await ensureSupabase();
 
@@ -104,13 +144,19 @@ async function authenticate() {
     ]);
 
     if (!email || !password) {
-      setAuthStatus("Email aur password enter karo.", true);
-      return;
+      throw new Error(
+        "Email aur password enter karo."
+      );
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new Error("Valid email address enter karo.");
     }
 
     if (password.length < 6) {
-      setAuthStatus("Password kam az kam 6 characters ka hona chahiye.", true);
-      return;
+      throw new Error(
+        "Password kam az kam 6 characters ka hona chahiye."
+      );
     }
 
     let result;
@@ -131,14 +177,18 @@ async function authenticate() {
       throw result.error;
     }
 
+    user = result.data.user || null;
+
     if (authMode === "signup" && !result.data.session) {
       setAuthStatus(
-        "Account create ho gaya. Email confirmation check karo."
+        "Account created! Email confirmation check karo."
       );
       return;
     }
 
-    user = result.data.user;
+    if (!user) {
+      throw new Error("User account nahi mila.");
+    }
 
     setAuthStatus("Login successful!");
 
@@ -146,11 +196,20 @@ async function authenticate() {
       await startApp();
     } else if (typeof init === "function") {
       await init();
+    } else {
+      throw new Error("App initialization function nahi mili.");
     }
 
   } catch (error) {
     console.error("Authentication error:", error);
-    setAuthStatus(error.message || "Authentication failed.", true);
+
+    setAuthStatus(
+      error.message || "Authentication failed.",
+      true
+    );
+
+  } finally {
+    setAuthLoading(false);
   }
 }
 
@@ -171,6 +230,7 @@ async function signOut() {
 
   } catch (error) {
     console.error("Logout error:", error);
+
     msg("Logout failed: " + error.message);
   }
 }
@@ -180,7 +240,8 @@ async function restoreSession() {
   try {
     const client = await ensureSupabase();
 
-    const { data, error } = await client.auth.getSession();
+    const { data, error } =
+      await client.auth.getSession();
 
     if (error) throw error;
 
@@ -190,6 +251,9 @@ async function restoreSession() {
 
   } catch (error) {
     console.error("Session restore error:", error);
+
+    user = null;
+
     return null;
   }
 }
