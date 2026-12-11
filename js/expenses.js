@@ -1,15 +1,23 @@
 
 "use strict";
 
+// ===================================
 // KAAMNAMA AI — EXPENSES MODULE
+// ===================================
 
+// RENDER EXPENSES
 function renderExpenses() {
   const tbody = $("expensesRows");
+
   if (!tbody) return;
 
-  const expenses = [...(D.expenses || [])].sort(
-    (a, b) =>
-      new Date(b.created_at || 0) - new Date(a.created_at || 0)
+  const expenses = Array.isArray(D.expenses)
+    ? [...D.expenses]
+    : [];
+
+  expenses.sort((a, b) =>
+    new Date(b.created_at || 0) -
+    new Date(a.created_at || 0)
   );
 
   if (!expenses.length) {
@@ -21,14 +29,20 @@ function renderExpenses() {
   tbody.innerHTML = expenses.map(expense => `
     <tr>
       <td>${esc(expense.title || "Untitled")}</td>
-      <td>${esc(expense.category || "-")}</td>
+      <td>${esc(expense.category || "Other")}</td>
       <td>${money(expense.amount)}</td>
       <td>${date(expense.created_at)}</td>
+
       <td>
-        <button onclick="editRecord('expenses','${esc(expense.id)}')">
+        <button
+          type="button"
+          onclick="editRecord('expenses','${esc(expense.id)}')">
           Edit
         </button>
-        <button onclick="deleteRecord('expenses','${esc(expense.id)}')">
+
+        <button
+          type="button"
+          onclick="deleteRecord('expenses','${esc(expense.id)}')">
           Delete
         </button>
       </td>
@@ -36,20 +50,31 @@ function renderExpenses() {
   `).join("");
 }
 
+// ===================================
 // EXPENSE SUMMARY
+// ===================================
+
 function getExpenseSummary() {
-  const expenses = D.expenses || [];
+  const expenses = Array.isArray(D.expenses)
+    ? D.expenses
+    : [];
 
   const total = expenses.reduce(
-    (sum, expense) => sum + n(expense.amount), 0
+    (sum, expense) =>
+      sum + n(expense.amount),
+    0
   );
 
   const categories = {};
 
   expenses.forEach(expense => {
-    const category = expense.category || "Other";
+    const category = String(
+      expense.category || "Other"
+    );
+
     categories[category] =
-      (categories[category] || 0) + n(expense.amount);
+      (categories[category] || 0) +
+      n(expense.amount);
   });
 
   return {
@@ -59,9 +84,17 @@ function getExpenseSummary() {
   };
 }
 
+// ===================================
 // FIND EXPENSE
+// ===================================
+
 function findExpense(expenseId) {
-  return (D.expenses || []).find(
-    expense => String(expense.id) === String(expenseId)
+  const expenses = Array.isArray(D.expenses)
+    ? D.expenses
+    : [];
+
+  return expenses.find(
+    expense =>
+      String(expense.id) === String(expenseId)
   ) || null;
 }
