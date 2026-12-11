@@ -5,8 +5,8 @@
 
 // CHECK STOCK STATUS
 function getStockStatus(product) {
-  const stock = n(product.stock_quantity);
-  const minimum = n(product.low_stock_limit);
+  const stock = n(product?.stock_quantity);
+  const minimum = n(product?.low_stock_limit);
 
   if (stock <= 0) return "OUT OF STOCK";
   if (stock <= minimum) return "LOW STOCK";
@@ -16,28 +16,40 @@ function getStockStatus(product) {
 
 // GET STOCK ALERTS
 function getStockAlerts() {
-  return (D.products || []).filter(product =>
+  const products = Array.isArray(D.products)
+    ? D.products
+    : [];
+
+  return products.filter(product =>
     getStockStatus(product) !== "IN STOCK"
   );
 }
 
 // ESTIMATE STOCK COVERAGE
 function estimateStockCoverage(product) {
-  const stock = n(product.stock_quantity);
+  const stock = n(product?.stock_quantity);
 
-  const sales = (D.sales || [])
-    .filter(sale =>
-      (sale.status || "").toLowerCase() === "completed"
-    );
+  const sales = Array.isArray(D.sales)
+    ? D.sales.filter(sale =>
+        (sale.status || "").toLowerCase() === "completed"
+      )
+    : [];
 
   const productSales = sales.reduce((total, sale) => {
-    const items = sale.items || sale.sale_items || [];
+    const items = Array.isArray(sale.items)
+      ? sale.items
+      : Array.isArray(sale.sale_items)
+        ? sale.sale_items
+        : [];
 
     const sold = items
       .filter(item =>
         String(item.product_id) === String(product.id)
       )
-      .reduce((sum, item) => sum + n(item.quantity), 0);
+      .reduce(
+        (sum, item) => sum + n(item.quantity),
+        0
+      );
 
     return total + sold;
   }, 0);
@@ -53,7 +65,9 @@ function estimateStockCoverage(product) {
 
 // BUILD STOCK FORECAST
 function getStockForecastSummary() {
-  const products = D.products || [];
+  const products = Array.isArray(D.products)
+    ? D.products
+    : [];
 
   const alerts = getStockAlerts();
 
@@ -70,11 +84,12 @@ function getStockForecastSummary() {
 
     products: products.map(product => ({
       id: product.id,
-      name: product.name,
+      name: product.name || "Unnamed Product",
       stock: n(product.stock_quantity),
       minimum: n(product.low_stock_limit),
       status: getStockStatus(product),
-      estimatedDaysLeft: estimateStockCoverage(product)
+      estimatedDaysLeft:
+        estimateStockCoverage(product)
     }))
   };
 }
