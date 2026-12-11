@@ -3,93 +3,93 @@
 
 // KAAMNAMA AI — MAIN APP MODULE
 
-// SHARED HELPERS
-const $ = id => document.getElementById(id);
+let appButtonsWired = false;
+let appLoading = false;
 
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;"
-}[c]));
+// SAFE EVENT BINDING
+function bindAppEvent(id, event, callback) {
+  const element = $(id);
 
-const n = v => Number(v) || 0;
+  if (!element) return;
 
-const money = v => {
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2
-    }).format(n(v));
-  } catch {
-    return currency + " " + n(v).toFixed(2);
-  }
-};
+  const marker = "bound" + event;
 
-const date = v => v ? new Date(v).toLocaleDateString() : "—";
-const v = id => $(id)?.value ?? "";
-const num = id => Number(v(id) || 0);
+  if (element.dataset[marker]) return;
 
-function msg(t) {
-  $("toast").textContent = t;
-  $("toast").classList.remove("hidden");
-}
-
-function setAuthStatus(t) {
-  $("authStatus").textContent = t;
+  element.addEventListener(event, callback);
+  element.dataset[marker] = "true";
 }
 
 // INITIALIZATION
 async function init() {
   if (!user) return;
 
-  $("auth").classList.add("hidden");
-  $("setup").classList.add("hidden");
+  try {
+    const client = await ensureSupabase();
 
-  const { data, error } = await db
-    .from("business_profiles")
-    .select("*")
-    .eq("owner_id", user.id)
-    .limit(1);
+    $("auth")?.classList.add("hidden");
+    $("app")?.classList.add("hidden");
+    $("setup")?.classList.add("hidden");
 
-  if (error) {
-    $("auth").classList.remove("hidden");
-    return msg(error.message);
+    const { data, error } = await client
+      .from("business_profiles")
+      .select("*")
+      .eq("owner_id", user.id)
+      .limit(1);
+
+    if (error) throw error;
+
+    if (!data || !data.length) {
+      $("setup")?.classList.remove("hidden");
+      return;
+    }
+
+    business = data[0];
+    businessId = business.id;
+    currency = business.currency || "PKR";
+
+    await launch();
+
+  } catch (error) {
+    console.error("App initialization:", error);
+
+    $("auth")?.classList.remove("hidden");
+
+    msg("App initialization failed: " + error.message);
   }
-
-  if (!data.length) {
-    $("setup").classList.remove("hidden");
-    return;
-  }
-
-  business = data[0];
-  businessId = business.id;
-  currency = business.currency || "PKR";
-
-  launch();
 }
 
 // CREATE BUSINESS
 async function createBusiness() {
-  const name = $("bname").value.trim();
+  if (!user) {
+    msg("Pehle login karo.");
+    return;
+  }
 
-  if (!name) return msg("Business name required.");
+  const name = $("bname")?.value.trim();
 
-  $("createBusinessBtn").disabled = true;
+  if (!name) {
+    msg("Business name required.");
+    return;
+  }
+
+  const button = $("createBusinessBtn");
+
+  if (button) button.disabled = true;
 
   try {
+    const client = await ensureSupabase();
+
     const payload = {
       owner_id: user.id,
       business_name: name,
-      business_type: $("btype").value,
-      phone: $("bphone").value,
-      address: $("baddress").value,
-      currency: $("bcurrency").value
+      business_type: $("btype")?.value || "General",
+      phone: $("bphone")?.value || "",
+      address: $("baddress")?.value || "",
+      currency: $("bcurrency")?.value || "PKR"
     };
 
-    const { data, error } = await db
+    const { data, error } = await client
       .from("business_profiles")
       .insert(payload)
       .select()
@@ -101,54 +101,114 @@ async function createBusiness() {
     businessId = data.id;
     currency = data.currency || "PKR";
 
-    $("setup").classList.add("hidden");
-    launch();
+    msg("Business created successfully.");
 
-  } catch (e) {
-    msg(e.message);
+    await launch();
+
+  } catch (error) {
+    console.error("Business creation:", error);
+    msg("Business creation failed: " + error.message);
+
   } finally {
-    $("createBusinessBtn").disabled = false;
+    if (button) button.disabled = false;
   }
 }
 
 // LAUNCH APP
-function launch() {
-  $("app").classList.remove("hidden");
-  $("businessLabel").textContent = business.business_name;
-  loadAll();
+async function launch() {
+  if (!business) return;
+
+  $("auth")?.classList.add("hidden");
+  $("setup")?.classList.add("hidden");
+  $("app")?.classList.remove("hidden");
+
+  if ($("businessLabel")) {
+    $("businessLabel").textContent =
+      business.business_name || "My Business";
+  }
+
+  await loadAll();
 }
 
 // LOAD DATABASE RECORDS
 async function loadAll() {
-  for (const t of Object.keys(D)) {
-    const { data, error } = await db
-      .from(t)
-      .select("*")
-      .eq("business_id", businessId)
-      .order("created_at", { ascending: false });
+  if (!businessId) return;
 
-    if (error) {
-      console.error(t, error);
-      msg(t + ": " + error.message);
-    } else {
-      D[t] = data || [];
+  try {
+    const client = await ensureSupabase();
+
+    for (const table of Object.keys(D)) {
+      const { data, error } = await client
+        .from(table)
+        .select("*")
+        .eq("business_id", businessId);
+
+      if (error) {
+        console.error("Database table:", table, error);
+        D[table] = [];
+        continue;
+      }
+
+      D[table] = data || [];
     }
-  }
 
-  render();
+    render();
+
+  } catch (error) {
+    console.error("Database loading:", error);
+    msg("Database loading failed: " + error.message);
+  }
+}
+
+// RENDER ALL MODULES
+function render() {
+  const renderFunctions = [
+    "renderDashboard",
+    "renderAnalytics",
+    "renderCustomers",
+    "renderProducts",
+    "renderSales",
+    "renderPurchases",
+    "renderSuppliers",
+    "renderPayments",
+    "renderExpenses",
+    "renderInsights",
+    "renderBusinessBrain",
+    "renderStockForecast"
+  ];
+
+  renderFunctions.forEach(name => {
+    if (typeof window[name] === "function") {
+      try {
+        window[name]();
+      } catch (error) {
+        console.error(name + " failed:", error);
+      }
+    }
+  });
 }
 
 // NAVIGATION
-function go(p) {
-  document.querySelectorAll(".page").forEach(x =>
-    x.classList.remove("active")
-  );
+function go(page) {
+  const target = $("page-" + page);
 
-  $("page-" + p).classList.add("active");
+  if (!target) {
+    console.warn("Page not found:", page);
+    return;
+  }
 
-  document.querySelectorAll(".nav[data-page]").forEach(x =>
-    x.classList.toggle("active", x.dataset.page === p)
-  );
+  document.querySelectorAll(".page").forEach(element => {
+    element.classList.remove("active");
+  });
+
+  target.classList.add("active");
+
+  document.querySelectorAll(".nav[data-page]").forEach(element => {
+    element.classList.toggle(
+      "active",
+      element.dataset.page === page
+    );
+  });
 
   const names = {
     overview: "Overview",
@@ -164,120 +224,175 @@ function go(p) {
     voice: "Voice Munshi"
   };
 
-  $("pageTitle").textContent = names[p] || "Overview";
-  $("sidebar").classList.remove("open");
+  if ($("pageTitle")) {
+    $("pageTitle").textContent =
+      names[page] || "Overview";
+  }
+
+  $("sidebar")?.classList.remove("open");
 }
 
 // TABLE HELPER
-function tableRows(id, rows, cols) {
-  $(id).innerHTML = rows.length
+function tableRows(id, rows, columns) {
+  const element = $(id);
+
+  if (!element) return;
+
+  element.innerHTML = rows.length
     ? rows.join("")
-    : `<tr><td class="empty" colspan="${cols}">No records yet</td></tr>`;
+    : `<tr><td class="empty" colspan="${columns}">No records yet</td></tr>`;
 }
 
 // EDIT / DELETE BUTTONS
-function action(t, id) {
+function action(table, id) {
+  const safeId = esc(id);
+  const safeTable = esc(table);
+
   return `
-    <button class="btn" onclick="editRecord('${t}','${id}')">Edit</button>
-    <button class="btn red" onclick="deleteRecord('${t}','${id}')">Delete</button>
+    <button class="btn"
+      onclick="editRecord('${safeTable}','${safeId}')">
+      Edit
+    </button>
+
+    <button class="btn red"
+      onclick="deleteRecord('${safeTable}','${safeId}')">
+      Delete
+    </button>
   `;
 }
 
 // BUTTON EVENTS
 function wireButtons() {
-  $("authBtn").addEventListener("click", authenticate);
-  $("authToggle").addEventListener("click", toggleAuth);
+  if (appButtonsWired) return;
 
-  $("password").addEventListener("keydown", e => {
-    if (e.key === "Enter") authenticate();
+  appButtonsWired = true;
+
+  bindAppEvent("authBtn", "click", authenticate);
+  bindAppEvent("authToggle", "click", toggleAuth);
+
+  bindAppEvent("password", "keydown", event => {
+    if (event.key === "Enter") authenticate();
   });
 
-  $("email").addEventListener("keydown", e => {
-    if (e.key === "Enter") $("password").focus();
+  bindAppEvent("email", "keydown", event => {
+    if (event.key === "Enter") $("password")?.focus();
   });
 
-  $("createBusinessBtn").addEventListener(
-    "click", createBusiness
+  bindAppEvent(
+    "createBusinessBtn",
+    "click",
+    createBusiness
   );
 
-  $("signOutBtn").addEventListener("click", signOut);
+  bindAppEvent("signOutBtn", "click", signOut);
 
-  $("menuBtn").addEventListener("click", () =>
-    $("sidebar").classList.toggle("open")
-  );
-
-  $("cancelModal").addEventListener("click", modalClose);
-
-  $("modalbg").addEventListener("click", e => {
-    if (e.target === $("modalbg")) modalClose();
+  bindAppEvent("menuBtn", "click", () => {
+    $("sidebar")?.classList.toggle("open");
   });
 
-  $("recordForm").addEventListener("submit", saveRecord);
+  bindAppEvent("cancelModal", "click", modalClose);
 
-  $("searchCustomers").addEventListener("input", render);
-  $("searchProducts").addEventListener("input", render);
-
-  $("refreshInsights").addEventListener("click", () => {
-    renderInsights();
-    msg("Business Brain analysis refreshed.");
+  bindAppEvent("modalbg", "click", event => {
+    if (event.target === $("modalbg")) {
+      modalClose();
+    }
   });
 
-  $("voiceBtn").addEventListener("click", voiceStart);
-  $("voiceSaveBtn").addEventListener("click", voiceSavePayment);
+  bindAppEvent("recordForm", "submit", event => {
+    event.preventDefault();
+    saveRecord(event);
+  });
 
-  document.querySelectorAll(".nav[data-page]").forEach(x =>
-    x.addEventListener("click", () => go(x.dataset.page))
-  );
+  bindAppEvent("searchCustomers", "input", render);
+  bindAppEvent("searchProducts", "input", render);
 
-  document.querySelectorAll("[data-form]").forEach(x =>
-    x.addEventListener("click", () => formOpen(x.dataset.form))
-  );
+  bindAppEvent("refreshInsights", "click", () => {
+    render();
+    msg("Business Brain refreshed.");
+  });
 
-  document.querySelectorAll("[data-go]").forEach(x =>
-    x.addEventListener("click", () => go(x.dataset.go))
-  );
+  document.querySelectorAll(".nav[data-page]").forEach(element => {
+    if (element.dataset.appNavBound) return;
 
-  document.querySelectorAll("[data-csv]").forEach(x =>
-    x.addEventListener("click", () => csv(x.dataset.csv))
-  );
+    element.addEventListener("click", () => {
+      go(element.dataset.page);
+    });
+
+    element.dataset.appNavBound = "true";
+  });
+
+  document.querySelectorAll("[data-form]").forEach(element => {
+    if (element.dataset.appFormBound) return;
+
+    element.addEventListener("click", () => {
+      formOpen(element.dataset.form);
+    });
+
+    element.dataset.appFormBound = "true";
+  });
+
+  document.querySelectorAll("[data-go]").forEach(element => {
+    if (element.dataset.appGoBound) return;
+
+    element.addEventListener("click", () => {
+      go(element.dataset.go);
+    });
+
+    element.dataset.appGoBound = "true";
+  });
+
+  document.querySelectorAll("[data-csv]").forEach(element => {
+    if (element.dataset.appCsvBound) return;
+
+    element.addEventListener("click", () => {
+      csv(element.dataset.csv);
+    });
+
+    element.dataset.appCsvBound = "true";
+  });
+
+  // VOICE MUNSHI
+  if (typeof initVoiceMunshi === "function") {
+    initVoiceMunshi();
+  }
 }
 
 // START APPLICATION
 async function startApp() {
-  wireButtons();
+  if (appLoading) return;
+
+  appLoading = true;
 
   try {
-    const supabaseLib = await window.supabaseReady;
+    wireButtons();
 
-    db = supabaseLib.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+    await ensureSupabase();
 
-    db.auth.onAuthStateChange((event, session) => {
-      if (session?.user && !user) {
-        user = session.user;
-        setTimeout(() => init(), 0);
-      }
-    });
+    const sessionUser = await restoreSession();
 
-    const { data, error } = await db.auth.getSession();
-
-    if (error) throw error;
-
-    if (data.session?.user) {
-      user = data.session.user;
+    if (sessionUser) {
+      user = sessionUser;
       await init();
+    } else {
+      $("app")?.classList.add("hidden");
+      $("setup")?.classList.add("hidden");
+      $("auth")?.classList.remove("hidden");
     }
 
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error("Application startup:", error);
 
-    setAuthStatus(
-      "Login service failed to load. Check internet and refresh. Details: " +
-      e.message
-    );
+    if ($("authStatus")) {
+      $("authStatus").textContent =
+        "Login service failed: " + error.message;
+    } else {
+      msg("Application startup failed.");
+    }
+
+  } finally {
+    appLoading = false;
   }
 }
 
+// START ON PAGE LOAD
 startApp();
