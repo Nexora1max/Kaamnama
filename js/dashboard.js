@@ -1,118 +1,140 @@
 
 "use strict";
 
-// KAAMNAMA AI — DASHBOARD MODULE
+// ===================================
+// KAAMNAMA AI — CONFIGURATION
+// ===================================
 
-function renderDashboard() {
-  const customers = D.customers || [];
-  const products = D.products || [];
-  const sales = D.sales || [];
-  const purchases = D.purchases || [];
-  const payments = D.payments || [];
-  const expenses = D.expenses || [];
+const SUPABASE_URL =
+  "https://duzmojhlraxwbxpmtbaz.supabase.co";
 
-  // TOTAL SALES
-  const totalSales = sales.reduce(
-    (sum, item) => sum + n(item.total_amount), 0
-  );
+const SUPABASE_KEY =
+  "sb_publishable_ZUAuJlGOZS8WWsidTaLzqA_jPldhp1";
 
-  // TOTAL EXPENSES
-  const totalExpenses = expenses.reduce(
-    (sum, item) => sum + n(item.amount), 0
-  );
+// ===================================
+// SUPABASE CLIENT
+// ===================================
 
-  // CUSTOMER DUES
-  const customerDebt = customers.reduce((sum, customer) => {
-    const salesDue = sales
-      .filter(s => s.customer_id === customer.id)
-      .reduce((a, s) => a + n(s.total_amount) - n(s.paid_amount), 0);
+let db = null;
 
-    const received = payments
-      .filter(p =>
-        p.payment_type === "received" &&
-        p.customer_id === customer.id
-      )
-      .reduce((a, p) => a + n(p.amount), 0);
+// ===================================
+// USER & BUSINESS
+// ===================================
 
-    return sum + n(customer.opening_balance) + salesDue - received;
-  }, 0);
+let user = null;
+let business = null;
+let businessId = null;
 
-  // SUPPLIER PAYABLES
-  const supplierPayable = (D.suppliers || []).reduce((sum, supplier) => {
-    const purchaseDue = purchases
-      .filter(p => p.supplier_id === supplier.id)
-      .reduce((a, p) => a + n(p.total_amount) - n(p.paid_amount), 0);
+// ===================================
+// APP SETTINGS
+// ===================================
 
-    const paid = payments
-      .filter(p =>
-        p.payment_type === "paid" &&
-        p.supplier_id === supplier.id
-      )
-      .reduce((a, p) => a + n(p.amount), 0);
+let currency = "PKR";
+let typeNow = "";
+let editId = null;
 
-    return sum + n(supplier.opening_balance) + purchaseDue - paid;
-  }, 0);
+// ===================================
+// APP DATA
+// ===================================
 
-  // STOCK VALUE
-  const stockValue = products.reduce(
-    (sum, p) => sum + n(p.stock_quantity) * n(p.purchase_price), 0
-  );
+let D = {
+  customers: [],
+  products: [],
+  sales: [],
+  purchases: [],
+  suppliers: [],
+  payments: [],
+  expenses: []
+};
 
-  // LOW STOCK
-  const lowStock = products.filter(
-    p => n(p.stock_quantity) <= n(p.low_stock_limit)
-  );
+// ===================================
+// DOM HELPER
+// ===================================
 
-  // UPDATE STAT CARDS
-  const values = {
-    sSales: money(totalSales),
-    sDebt: money(customerDebt),
-    sStock: money(stockValue),
-    sPayable: money(supplierPayable),
-    sCustomers: customers.length,
-    sProducts: products.length,
-    sExpenses: money(totalExpenses),
-    sLow: lowStock.length
-  };
+function $(id) {
+  return document.getElementById(id);
+}
 
-  Object.entries(values).forEach(([id, value]) => {
-    const element = $(id);
-    if (element) element.textContent = value;
-  });
+// ===================================
+// NUMBER HELPERS
+// ===================================
 
-  // RECENT SALES
-  const recentElement = $("recentSales");
+function n(value) {
+  return Number(value) || 0;
+}
 
-  if (recentElement) {
-    const recent = [...sales]
-      .sort((a, b) =>
-        new Date(b.created_at || 0) - new Date(a.created_at || 0)
-      )
-      .slice(0, 5);
+function v(id) {
+  return $(id)?.value?.trim() || "";
+}
 
-    recentElement.innerHTML = recent.length
-      ? recent.map(s => `
-          <tr>
-            <td>${esc(s.invoice_number || "-")}</td>
-            <td>${money(s.total_amount)}</td>
-            <td>${date(s.created_at)}</td>
-          </tr>
-        `).join("")
-      : `<tr><td colspan="3">No sales yet</td></tr>`;
+function num(id) {
+  return n(v(id));
+}
+
+// ===================================
+// HTML SECURITY
+// ===================================
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+// ===================================
+// CURRENCY FORMAT
+// ===================================
+
+function money(value) {
+  const amount = n(value);
+
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: currency || "PKR",
+      maximumFractionDigits: 2
+    }).format(amount);
+  } catch (error) {
+    return `${currency} ${amount.toFixed(2)}`;
+  }
+}
+
+// ===================================
+// DATE FORMAT
+// ===================================
+
+function date(value) {
+  if (!value) return "-";
+
+  const parsed = new Date(value);
+
+  if (Number.isNaN(parsed.getTime())) {
+    return "-";
   }
 
-  // LOW STOCK TABLE
-  const lowElement = $("lowRows");
+  return parsed.toLocaleDateString();
+}
 
-  if (lowElement) {
-    lowElement.innerHTML = lowStock.length
-      ? lowStock.map(p => `
-          <tr>
-            <td>${esc(p.name)}</td>
-            <td>${n(p.stock_quantity)}</td>
-            <td>${n(p.low_stock_limit)}</td>
-          </tr>
-        `).join("")
-      : `<tr><td colspan="3">No low-stock products</td></tr>`;
+// ===================================
+// NOTIFICATION
+// ===================================
+
+function msg(message) {
+  const toast = $("toast");
+
+  if (!toast) {
+    alert(message);
+    return;
   }
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2500);
 }
