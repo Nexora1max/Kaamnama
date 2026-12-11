@@ -5,6 +5,7 @@
 
 let voiceRecognition = null;
 let voiceTranscript = "";
+let voiceLanguage = "ur-PK";
 
 // CHECK BROWSER SUPPORT
 function isVoiceSupported() {
@@ -25,9 +26,15 @@ function startVoiceMunshi() {
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
+  if (voiceRecognition) {
+    try {
+      voiceRecognition.stop();
+    } catch (error) {}
+  }
+
   voiceRecognition = new SpeechRecognition();
 
-  voiceRecognition.lang = "ur-PK";
+  voiceRecognition.lang = voiceLanguage;
   voiceRecognition.continuous = false;
   voiceRecognition.interimResults = true;
 
@@ -43,7 +50,11 @@ function startVoiceMunshi() {
     let finalText = "";
     let interimText = "";
 
-    for (let i = event.resultIndex; i < event.results.length; i++) {
+    for (
+      let i = event.resultIndex;
+      i < event.results.length;
+      i++
+    ) {
       const result = event.results[i];
 
       if (result.isFinal) {
@@ -62,21 +73,61 @@ function startVoiceMunshi() {
 
   voiceRecognition.onerror = event => {
     if (status) {
-      status.textContent = "Voice error: " + event.error;
+      status.textContent =
+        "Voice error: " + event.error;
     }
   };
 
   voiceRecognition.onend = () => {
-    if (status) status.textContent = "Voice recording finished.";
+    if (status) {
+      status.textContent = "Recording finished.";
+    }
   };
 
-  voiceRecognition.start();
+  try {
+    voiceRecognition.start();
+  } catch (error) {
+    if (status) {
+      status.textContent = "Could not start recording.";
+    }
+  }
+}
+
+// CHANGE VOICE LANGUAGE
+function setVoiceLanguage(language) {
+  const allowed = ["ur-PK", "en-US"];
+
+  if (!allowed.includes(language)) return;
+
+  voiceLanguage = language;
+
+  if ($("voiceStatus")) {
+    $("voiceStatus").textContent =
+      language === "ur-PK"
+        ? "Language: Urdu"
+        : "Language: English";
+  }
 }
 
 // STOP VOICE INPUT
 function stopVoiceMunshi() {
   if (voiceRecognition) {
-    voiceRecognition.stop();
+    try {
+      voiceRecognition.stop();
+    } catch (error) {}
+  }
+}
+
+// READ SAVED NOTES SAFELY
+function getVoiceNotes() {
+  try {
+    const notes = JSON.parse(
+      sessionStorage.getItem("kaamnamaVoiceNotes") || "[]"
+    );
+
+    return Array.isArray(notes) ? notes : [];
+  } catch (error) {
+    return [];
   }
 }
 
@@ -89,29 +140,53 @@ function saveVoiceMunshi() {
     return;
   }
 
-  const notes = JSON.parse(
-    sessionStorage.getItem("kaamnamaVoiceNotes") || "[]"
-  );
+  const notes = getVoiceNotes();
 
   notes.push({
-    text,
+    id: Date.now(),
+    text: text,
+    language: voiceLanguage,
     createdAt: new Date().toISOString()
   });
 
-  sessionStorage.setItem(
-    "kaamnamaVoiceNotes",
-    JSON.stringify(notes)
-  );
+  try {
+    sessionStorage.setItem(
+      "kaamnamaVoiceNotes",
+      JSON.stringify(notes)
+    );
 
-  voiceTranscript = "";
+    voiceTranscript = "";
 
-  if ($("voiceText")) $("voiceText").value = "";
+    if ($("voiceText")) {
+      $("voiceText").value = "";
+    }
 
-  msg("Voice note saved in this browser session.");
+    msg("Voice note saved successfully.");
+  } catch (error) {
+    msg("Could not save voice note.");
+  }
 }
 
 // CONNECT VOICE BUTTONS
 function initVoiceMunshi() {
-  $("voiceBtn")?.addEventListener("click", startVoiceMunshi);
-  $("voiceSaveBtn")?.addEventListener("click", saveVoiceMunshi);
+  const voiceBtn = $("voiceBtn");
+  const saveBtn = $("voiceSaveBtn");
+
+  if (voiceBtn && !voiceBtn.dataset.voiceReady) {
+    voiceBtn.addEventListener(
+      "click",
+      startVoiceMunshi
+    );
+
+    voiceBtn.dataset.voiceReady = "true";
+  }
+
+  if (saveBtn && !saveBtn.dataset.voiceReady) {
+    saveBtn.addEventListener(
+      "click",
+      saveVoiceMunshi
+    );
+
+    saveBtn.dataset.voiceReady = "true";
+  }
 }
