@@ -1,15 +1,31 @@
 
 "use strict";
 
+// ===================================
 // KAAMNAMA AI — PAYMENTS MODULE
+// ===================================
 
+// RENDER PAYMENTS
 function renderPayments() {
   const tbody = $("paymentsRows");
+
   if (!tbody) return;
 
-  const payments = [...(D.payments || [])].sort(
-    (a, b) =>
-      new Date(b.created_at || 0) - new Date(a.created_at || 0)
+  const payments = Array.isArray(D.payments)
+    ? [...D.payments]
+    : [];
+
+  const customers = Array.isArray(D.customers)
+    ? D.customers
+    : [];
+
+  const suppliers = Array.isArray(D.suppliers)
+    ? D.suppliers
+    : [];
+
+  payments.sort((a, b) =>
+    new Date(b.created_at || 0) -
+    new Date(a.created_at || 0)
   );
 
   if (!payments.length) {
@@ -20,23 +36,32 @@ function renderPayments() {
 
   tbody.innerHTML = payments.map(payment => {
     const isReceived = payment.payment_type === "received";
+    const isPaid = payment.payment_type === "paid";
 
-    const customer = (D.customers || []).find(
+    const customer = customers.find(
       c => String(c.id) === String(payment.customer_id)
     );
 
-    const supplier = (D.suppliers || []).find(
+    const supplier = suppliers.find(
       s => String(s.id) === String(payment.supplier_id)
     );
 
+    const type = isReceived
+      ? "Received"
+      : isPaid
+        ? "Paid"
+        : "Unknown";
+
+    const name = isReceived
+      ? customer?.name || "Customer"
+      : isPaid
+        ? supplier?.name || "Supplier"
+        : "-";
+
     return `
       <tr>
-        <td>${isReceived ? "Received" : "Paid"}</td>
-        <td>${esc(
-          isReceived
-            ? customer?.name || "Customer"
-            : supplier?.name || "Supplier"
-        )}</td>
+        <td>${type}</td>
+        <td>${esc(name)}</td>
         <td>${money(payment.amount)}</td>
         <td>${date(payment.created_at)}</td>
         <td>${esc(payment.notes || "-")}</td>
@@ -45,17 +70,28 @@ function renderPayments() {
   }).join("");
 }
 
+// ===================================
 // PAYMENT SUMMARY
+// ===================================
+
 function getPaymentSummary() {
-  const payments = D.payments || [];
+  const payments = Array.isArray(D.payments)
+    ? D.payments
+    : [];
 
   const received = payments
     .filter(p => p.payment_type === "received")
-    .reduce((sum, p) => sum + n(p.amount), 0);
+    .reduce(
+      (sum, p) => sum + n(p.amount),
+      0
+    );
 
   const paid = payments
     .filter(p => p.payment_type === "paid")
-    .reduce((sum, p) => sum + n(p.amount), 0);
+    .reduce(
+      (sum, p) => sum + n(p.amount),
+      0
+    );
 
   return {
     totalPayments: payments.length,
@@ -65,9 +101,17 @@ function getPaymentSummary() {
   };
 }
 
+// ===================================
 // FIND PAYMENT
+// ===================================
+
 function findPayment(paymentId) {
-  return (D.payments || []).find(
-    payment => String(payment.id) === String(paymentId)
+  const payments = Array.isArray(D.payments)
+    ? D.payments
+    : [];
+
+  return payments.find(
+    payment =>
+      String(payment.id) === String(paymentId)
   ) || null;
 }
