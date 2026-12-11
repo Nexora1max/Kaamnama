@@ -1,13 +1,14 @@
 
 "use strict";
 
-// KAAMNAMA AI — VOICE MUNSHI
+// KAAMNAMA AI — VOICE MUNSHI V2
 
 let voiceRecognition = null;
 let voiceTranscript = "";
 let voiceLanguage = "ur-PK";
+let voiceIsListening = false;
 
-// CHECK BROWSER SUPPORT
+// BROWSER SUPPORT
 function isVoiceSupported() {
   return !!(
     window.SpeechRecognition ||
@@ -22,15 +23,14 @@ function startVoiceMunshi() {
     return;
   }
 
+  if (voiceIsListening) {
+    msg("Voice recording is already running.");
+    return;
+  }
+
   const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
-
-  if (voiceRecognition) {
-    try {
-      voiceRecognition.stop();
-    } catch (error) {}
-  }
 
   voiceRecognition = new SpeechRecognition();
 
@@ -46,15 +46,16 @@ function startVoiceMunshi() {
   if (status) status.textContent = "Listening...";
   if (text) text.value = "";
 
+  voiceRecognition.onstart = () => {
+    voiceIsListening = true;
+    if (status) status.textContent = "Listening...";
+  };
+
   voiceRecognition.onresult = event => {
     let finalText = "";
     let interimText = "";
 
-    for (
-      let i = event.resultIndex;
-      i < event.results.length;
-      i++
-    ) {
+    for (let i = event.resultIndex; i < event.results.length; i++) {
       const result = event.results[i];
 
       if (result.isFinal) {
@@ -72,13 +73,16 @@ function startVoiceMunshi() {
   };
 
   voiceRecognition.onerror = event => {
+    voiceIsListening = false;
+
     if (status) {
-      status.textContent =
-        "Voice error: " + event.error;
+      status.textContent = "Voice error: " + event.error;
     }
   };
 
   voiceRecognition.onend = () => {
+    voiceIsListening = false;
+
     if (status) {
       status.textContent = "Recording finished.";
     }
@@ -87,13 +91,15 @@ function startVoiceMunshi() {
   try {
     voiceRecognition.start();
   } catch (error) {
+    voiceIsListening = false;
+
     if (status) {
       status.textContent = "Could not start recording.";
     }
   }
 }
 
-// CHANGE VOICE LANGUAGE
+// CHANGE LANGUAGE
 function setVoiceLanguage(language) {
   const allowed = ["ur-PK", "en-US"];
 
@@ -101,24 +107,28 @@ function setVoiceLanguage(language) {
 
   voiceLanguage = language;
 
-  if ($("voiceStatus")) {
-    $("voiceStatus").textContent =
+  const status = $("voiceStatus");
+
+  if (status) {
+    status.textContent =
       language === "ur-PK"
         ? "Language: Urdu"
         : "Language: English";
   }
 }
 
-// STOP VOICE INPUT
+// STOP RECORDING
 function stopVoiceMunshi() {
-  if (voiceRecognition) {
-    try {
-      voiceRecognition.stop();
-    } catch (error) {}
+  if (!voiceRecognition || !voiceIsListening) return;
+
+  try {
+    voiceRecognition.stop();
+  } catch (error) {
+    voiceIsListening = false;
   }
 }
 
-// READ SAVED NOTES SAFELY
+// GET SAVED NOTES
 function getVoiceNotes() {
   try {
     const notes = JSON.parse(
@@ -131,7 +141,7 @@ function getVoiceNotes() {
   }
 }
 
-// SAVE VOICE NOTE
+// SAVE NOTE
 function saveVoiceMunshi() {
   const text = $("voiceText")?.value?.trim();
 
@@ -144,7 +154,7 @@ function saveVoiceMunshi() {
 
   notes.push({
     id: Date.now(),
-    text: text,
+    text,
     language: voiceLanguage,
     createdAt: new Date().toISOString()
   });
@@ -167,26 +177,24 @@ function saveVoiceMunshi() {
   }
 }
 
-// CONNECT VOICE BUTTONS
+// INITIALIZE BUTTONS
 function initVoiceMunshi() {
   const voiceBtn = $("voiceBtn");
   const saveBtn = $("voiceSaveBtn");
+  const stopBtn = $("voiceStopBtn");
 
   if (voiceBtn && !voiceBtn.dataset.voiceReady) {
-    voiceBtn.addEventListener(
-      "click",
-      startVoiceMunshi
-    );
-
+    voiceBtn.addEventListener("click", startVoiceMunshi);
     voiceBtn.dataset.voiceReady = "true";
   }
 
   if (saveBtn && !saveBtn.dataset.voiceReady) {
-    saveBtn.addEventListener(
-      "click",
-      saveVoiceMunshi
-    );
-
+    saveBtn.addEventListener("click", saveVoiceMunshi);
     saveBtn.dataset.voiceReady = "true";
+  }
+
+  if (stopBtn && !stopBtn.dataset.voiceReady) {
+    stopBtn.addEventListener("click", stopVoiceMunshi);
+    stopBtn.dataset.voiceReady = "true";
   }
 }
