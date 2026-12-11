@@ -1,15 +1,17 @@
 
 "use strict";
 
+// ===================================
 // KAAMNAMA AI — BUSINESS BRAIN
+// ===================================
 
 // MAIN BUSINESS INSIGHTS
 function generateBusinessInsights() {
-  const sales = D.sales || [];
-  const products = D.products || [];
-  const customers = D.customers || [];
-  const expenses = D.expenses || [];
-  const suppliers = D.suppliers || [];
+  const sales = Array.isArray(D.sales) ? D.sales : [];
+  const products = Array.isArray(D.products) ? D.products : [];
+  const customers = Array.isArray(D.customers) ? D.customers : [];
+  const expenses = Array.isArray(D.expenses) ? D.expenses : [];
+  const suppliers = Array.isArray(D.suppliers) ? D.suppliers : [];
 
   const totalSales = sales.reduce(
     (sum, item) => sum + n(item.total_amount), 0
@@ -22,12 +24,12 @@ function generateBusinessInsights() {
   const netResult = totalSales - totalExpenses;
 
   const lowStock = products.filter(
-    p => n(p.stock_quantity) <= n(p.low_stock_limit)
+    product => getStockStatus(product) === "LOW STOCK"
   );
 
   const insights = [];
 
-  if (sales.length === 0) {
+  if (!sales.length) {
     insights.push({
       type: "info",
       title: "Start recording sales",
@@ -35,7 +37,7 @@ function generateBusinessInsights() {
     });
   }
 
-  if (lowStock.length > 0) {
+  if (lowStock.length) {
     insights.push({
       type: "warning",
       title: "Low stock alert",
@@ -57,19 +59,19 @@ function generateBusinessInsights() {
     });
   }
 
-  if (customers.length === 0) {
+  if (!customers.length) {
     insights.push({
       type: "info",
       title: "Add customers",
-      message: "Add customers to organize your business records."
+      message: "Add customers to organize business records."
     });
   }
 
-  if (suppliers.length === 0) {
+  if (!suppliers.length) {
     insights.push({
       type: "info",
       title: "Add suppliers",
-      message: "Add suppliers to manage your purchases."
+      message: "Add suppliers to manage purchases."
     });
   }
 
@@ -84,13 +86,24 @@ function generateBusinessInsights() {
   };
 }
 
+// ===================================
 // TOP CUSTOMERS
+// ===================================
+
 function getTopCustomers(limit = 5) {
-  return (D.customers || [])
+  const customers = Array.isArray(D.customers) ? D.customers : [];
+  const sales = Array.isArray(D.sales) ? D.sales : [];
+
+  return customers
     .map(customer => {
-      const customerSales = (D.sales || [])
-        .filter(s => String(s.customer_id) === String(customer.id))
-        .reduce((sum, s) => sum + n(s.total_amount), 0);
+      const customerSales = sales
+        .filter(sale =>
+          String(sale.customer_id) === String(customer.id)
+        )
+        .reduce(
+          (sum, sale) => sum + n(sale.total_amount),
+          0
+        );
 
       return {
         id: customer.id,
@@ -99,30 +112,34 @@ function getTopCustomers(limit = 5) {
       };
     })
     .sort((a, b) => b.totalSales - a.totalSales)
-    .slice(0, limit);
+    .slice(0, Math.max(0, Number(limit) || 5));
 }
 
+// ===================================
 // STOCK INSIGHTS
-function getStockInsights() {
-  return (D.products || []).map(product => {
-    const stock = n(product.stock_quantity);
-    const minimum = n(product.low_stock_limit);
+// ===================================
 
-    return {
-      id: product.id,
-      name: product.name,
-      stock,
-      minimum,
-      status: stock <= minimum ? "LOW STOCK" : "OK"
-    };
-  });
+function getStockInsights() {
+  const products = Array.isArray(D.products) ? D.products : [];
+
+  return products.map(product => ({
+    id: product.id,
+    name: product.name,
+    stock: n(product.stock_quantity),
+    minimum: n(product.low_stock_limit),
+    status: getStockStatus(product)
+  }));
 }
 
+// ===================================
 // EXPENSE CATEGORY INSIGHTS
+// ===================================
+
 function getExpenseInsights() {
   const categories = {};
+  const expenses = Array.isArray(D.expenses) ? D.expenses : [];
 
-  (D.expenses || []).forEach(expense => {
+  expenses.forEach(expense => {
     const category = expense.category || "Other";
 
     categories[category] =
@@ -134,60 +151,74 @@ function getExpenseInsights() {
     .sort((a, b) => b.amount - a.amount);
 }
 
-// CUSTOMER DUES
+// ===================================
+// CUSTOMER DEBT INSIGHTS
+// ===================================
+
 function getCustomerDebtInsights() {
-  return (D.customers || [])
+  const customers = Array.isArray(D.customers) ? D.customers : [];
+
+  return customers
     .map(customer => ({
       id: customer.id,
       name: customer.name,
-      due: typeof customerDue === "function"
-        ? customerDue(customer)
-        : n(customer.opening_balance)
+      due: customerDue(customer)
     }))
     .filter(customer => customer.due > 0)
     .sort((a, b) => b.due - a.due);
 }
 
-// SUPPLIER PAYABLES
+// ===================================
+// SUPPLIER PAYABLE INSIGHTS
+// ===================================
+
 function getSupplierPayableInsights() {
-  return (D.suppliers || [])
+  const suppliers = Array.isArray(D.suppliers) ? D.suppliers : [];
+
+  return suppliers
     .map(supplier => ({
       id: supplier.id,
       name: supplier.name,
-      due: typeof supplierDue === "function"
-        ? supplierDue(supplier)
-        : n(supplier.opening_balance)
+      due: supplierDue(supplier)
     }))
     .filter(supplier => supplier.due > 0)
     .sort((a, b) => b.due - a.due);
 }
 
+// ===================================
 // RENDER BUSINESS BRAIN
+// ===================================
+
 function renderBusinessBrain() {
   const data = generateBusinessInsights();
 
+  // BUSINESS STATS
   const stats = $("brainStats");
 
   if (stats) {
     stats.innerHTML = `
       <div>Sales: ${money(data.totalSales)}</div>
       <div>Expenses: ${money(data.totalExpenses)}</div>
-      <div>Net result: ${money(data.netResult)}</div>
-      <div>Low stock: ${data.lowStockCount}</div>
+      <div>Net Result: ${money(data.netResult)}</div>
+      <div>Low Stock: ${data.lowStockCount}</div>
     `;
   }
 
+  // INSIGHT CARDS
   const insightCards = $("insightCards");
 
   if (insightCards) {
-    insightCards.innerHTML = data.insights.map(item => `
-      <div class="insight-card ${esc(item.type)}">
-        <h3>${esc(item.title)}</h3>
-        <p>${esc(item.message)}</p>
-      </div>
-    `).join("");
+    insightCards.innerHTML = data.insights.length
+      ? data.insights.map(item => `
+          <div class="insight-card ${esc(item.type)}">
+            <h3>${esc(item.title)}</h3>
+            <p>${esc(item.message)}</p>
+          </div>
+        `).join("")
+      : `<p>No new business alerts.</p>`;
   }
 
+  // TOP CUSTOMERS
   const topRows = $("topCustomersRows");
 
   if (topRows) {
@@ -196,56 +227,76 @@ function renderBusinessBrain() {
     topRows.innerHTML = top.length
       ? top.map(customer => `
           <tr>
-            <td>${esc(customer.name)}</td>
+            <td>${esc(customer.name || "-")}</td>
             <td>${money(customer.totalSales)}</td>
           </tr>
         `).join("")
       : `<tr><td colspan="2">No customer data</td></tr>`;
   }
 
+  // STOCK INSIGHTS
   const stockRows = $("stockBrainRows");
 
   if (stockRows) {
-    stockRows.innerHTML = getStockInsights().map(item => `
-      <tr>
-        <td>${esc(item.name)}</td>
-        <td>${item.stock}</td>
-        <td>${item.minimum}</td>
-        <td>${esc(item.status)}</td>
-      </tr>
-    `).join("");
+    const stock = getStockInsights();
+
+    stockRows.innerHTML = stock.length
+      ? stock.map(item => `
+          <tr>
+            <td>${esc(item.name || "-")}</td>
+            <td>${item.stock}</td>
+            <td>${item.minimum}</td>
+            <td>${esc(item.status)}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="4">No products found</td></tr>`;
   }
 
+  // EXPENSE INSIGHTS
   const expenseRows = $("expenseBrainRows");
 
   if (expenseRows) {
-    expenseRows.innerHTML = getExpenseInsights().map(item => `
-      <tr>
-        <td>${esc(item.category)}</td>
-        <td>${money(item.amount)}</td>
-      </tr>
-    `).join("");
+    const expenses = getExpenseInsights();
+
+    expenseRows.innerHTML = expenses.length
+      ? expenses.map(item => `
+          <tr>
+            <td>${esc(item.category)}</td>
+            <td>${money(item.amount)}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="2">No expenses found</td></tr>`;
   }
 
+  // CUSTOMER DEBTS
   const debtRows = $("debtRows");
 
   if (debtRows) {
-    debtRows.innerHTML = getCustomerDebtInsights().map(item => `
-      <tr>
-        <td>${esc(item.name)}</td>
-        <td>${money(item.due)}</td>
-      </tr>
-    `).join("");
+    const debts = getCustomerDebtInsights();
+
+    debtRows.innerHTML = debts.length
+      ? debts.map(item => `
+          <tr>
+            <td>${esc(item.name || "-")}</td>
+            <td>${money(item.due)}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="2">No customer dues</td></tr>`;
   }
 
+  // SUPPLIER PAYABLES
   const payableRows = $("payableRows");
 
   if (payableRows) {
-    payableRows.innerHTML = getSupplierPayableInsights().map(item => `
-      <tr>
-        <td>${esc(item.name)}</td>
-        <td>${money(item.due)}</td>
-      </tr>
-    `).join("");
+    const payables = getSupplierPayableInsights();
+
+    payableRows.innerHTML = payables.length
+      ? payables.map(item => `
+          <tr>
+            <td>${esc(item.name || "-")}</td>
+            <td>${money(item.due)}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="2">No supplier payables</td></tr>`;
   }
 }
