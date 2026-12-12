@@ -7,8 +7,7 @@
 <meta name="theme-color" content="#080d1b">
 <title>KaamNama AI V6 — Business Brain</title>
 <link rel="stylesheet" href="style.css">
-const SUPABASE_URL="https://duzmojhlraxwbxpmtbaz.supabase.co";
-const SUPABASE_KEY="sb_publishable_ZUAuJlGOZS8WWsidTaLzqA_jPldhp1H";
+
 <script>
 window.supabaseReady=new Promise((resolve,reject)=>{
  const urls=[
@@ -137,19 +136,16 @@ window.supabaseReady=new Promise((resolve,reject)=>{
    <div class="stat" id="sSales">0</div>
    <div class="note">All recorded sales</div>
   </div>
-
   <div class="card">
    <div class="statlabel">Customer Udhaar</div>
    <div class="stat" id="sDebt">0</div>
    <div class="note">Estimated outstanding</div>
   </div>
-
   <div class="card">
    <div class="statlabel">Stock Value</div>
    <div class="stat" id="sStock">0</div>
    <div class="note">At purchase cost</div>
   </div>
-
   <div class="card">
    <div class="statlabel">Supplier Payables</div>
    <div class="stat" id="sPayable">0</div>
@@ -162,17 +158,14 @@ window.supabaseReady=new Promise((resolve,reject)=>{
    <div class="statlabel">Customers</div>
    <div class="stat" id="sCustomers">0</div>
   </div>
-
   <div class="card">
    <div class="statlabel">Products</div>
    <div class="stat" id="sProducts">0</div>
   </div>
-
   <div class="card">
    <div class="statlabel">Expenses</div>
    <div class="stat" id="sExpenses">0</div>
   </div>
-
   <div class="card">
    <div class="statlabel">Low Stock Items</div>
    <div class="stat" id="sLow">0</div>
@@ -227,17 +220,14 @@ window.supabaseReady=new Promise((resolve,reject)=>{
    <div class="statlabel">Sales</div>
    <div class="stat" id="aSales">0</div>
   </div>
-
   <div class="card">
    <div class="statlabel">Expenses</div>
    <div class="stat" id="aExpenses">0</div>
   </div>
-
   <div class="card">
    <div class="statlabel">Payments</div>
    <div class="stat" id="aPayments">0</div>
   </div>
-
   <div class="card">
    <div class="statlabel">Sales − Expenses</div>
    <div class="stat" id="aNet">0</div>
@@ -266,14 +256,11 @@ window.supabaseReady=new Promise((resolve,reject)=>{
 
 <!-- CUSTOMERS -->
 <section id="page-customers" class="page">
-
  <div class="section">
   <h2>Customers & Udhaar</h2>
   <button class="btn primary" data-form="customer">+ Add Customer</button>
  </div>
-
  <input id="searchCustomers" class="field" placeholder="Search customers">
-
  <div class="tablewrap table-gap">
   <table>
    <thead>
@@ -290,19 +277,15 @@ window.supabaseReady=new Promise((resolve,reject)=>{
    <tbody id="customersRows"></tbody>
   </table>
  </div>
-
 </section>
 
 <!-- PRODUCTS -->
 <section id="page-products" class="page">
-
  <div class="section">
   <h2>Products & Stock</h2>
   <button class="btn primary" data-form="product">+ Add Product</button>
  </div>
-
  <input id="searchProducts" class="field" placeholder="Search products">
-
  <div class="tablewrap table-gap">
   <table>
    <thead>
@@ -319,17 +302,14 @@ window.supabaseReady=new Promise((resolve,reject)=>{
    <tbody id="productsRows"></tbody>
   </table>
  </div>
-
 </section>
 
 <!-- SALES -->
 <section id="page-sales" class="page">
-
  <div class="section">
   <h2>Sales & Invoices</h2>
   <button class="btn primary" data-form="sale">+ New Sale</button>
  </div>
-
  <div class="tablewrap">
   <table>
    <thead>
@@ -345,17 +325,14 @@ window.supabaseReady=new Promise((resolve,reject)=>{
    <tbody id="salesRows"></tbody>
   </table>
  </div>
-
 </section>
 
 <!-- PURCHASES -->
 <section id="page-purchases" class="page">
-
  <div class="section">
   <h2>Purchases</h2>
   <button class="btn primary" data-form="purchase">+ Record Purchase</button>
  </div>
-
  <div class="tablewrap">
   <table>
    <thead>
@@ -370,17 +347,14 @@ window.supabaseReady=new Promise((resolve,reject)=>{
    <tbody id="purchasesRows"></tbody>
   </table>
  </div>
-
 </section>
 
 <!-- SUPPLIERS -->
 <section id="page-suppliers" class="page">
-
  <div class="section">
   <h2>Suppliers & Payables</h2>
   <button class="btn primary" data-form="supplier">+ Add Supplier</button>
  </div>
-
  <div class="tablewrap">
   <table>
    <thead>
@@ -397,21 +371,17 @@ window.supabaseReady=new Promise((resolve,reject)=>{
    <tbody id="suppliersRows"></tbody>
   </table>
  </div>
-
 </section>
 
 <!-- PAYMENTS -->
 <section id="page-payments" class="page">
-
  <div class="section">
   <h2>Payment Ledger</h2>
   <button class="btn primary" data-form="payment">+ Add Payment</button>
  </div>
-
  <div class="card card-gap">
   <p>Internal records only. This feature does not process bank or card payments.</p>
  </div>
-
  <div class="tablewrap">
   <table>
    <thead>
@@ -427,17 +397,14 @@ window.supabaseReady=new Promise((resolve,reject)=>{
    <tbody id="paymentsRows"></tbody>
   </table>
  </div>
-
 </section>
 
 <!-- EXPENSES -->
 <section id="page-expenses" class="page">
-
  <div class="section">
   <h2>Expenses</h2>
   <button class="btn primary" data-form="expense">+ Add Expense</button>
  </div>
-
  <div class="tablewrap">
   <table>
    <thead>
@@ -452,146 +419,80 @@ window.supabaseReady=new Promise((resolve,reject)=>{
    <tbody id="expensesRows"></tbody>
   </table>
  </div>
-
 </section>
 
 <!-- BUSINESS BRAIN -->
 <section id="page-insights" class="page">
-
  <div class="section">
   <h2>Business Brain</h2>
   <button class="btn" id="refreshInsights">Refresh Analysis</button>
  </div>
-
  <div class="card card-gap">
-  <p>
-   Business Brain analyzes your saved business records and generates
-   rule-based recommendations. It does not use an external AI model.
-  </p>
+  <p>Business Brain analyzes your saved business records and generates rule-based recommendations. It does not use an external AI model.</p>
  </div>
-
- <div class="section">
-  <h2>Business Overview</h2>
- </div>
+ <div class="section"><h2>Business Overview</h2></div>
  <div id="brainStats" class="grid"></div>
-
- <div class="section">
-  <h2>Sales Performance</h2>
- </div>
+ <div class="section"><h2>Sales Performance</h2></div>
  <div id="salesBrain" class="grid"></div>
-
- <div class="section">
-  <h2>Customer Intelligence</h2>
- </div>
+ <div class="section"><h2>Customer Intelligence</h2></div>
  <div class="card">
   <div class="tablewrap">
    <table>
-    <thead>
-     <tr>
-      <th>Customer</th>
-      <th>Total Sales</th>
-      <th>Outstanding</th>
-     </tr>
-    </thead>
+    <thead><tr><th>Customer</th><th>Total Sales</th><th>Outstanding</th></tr></thead>
     <tbody id="topCustomersRows"></tbody>
    </table>
   </div>
  </div>
-
- <div class="section">
-  <h2>Stock Intelligence</h2>
- </div>
+ <div class="section"><h2>Stock Intelligence</h2></div>
  <div class="card">
   <div class="tablewrap">
    <table>
-    <thead>
-     <tr>
-      <th>Product</th>
-      <th>Available</th>
-      <th>Minimum</th>
-      <th>Status</th>
-     </tr>
-    </thead>
+    <thead><tr><th>Product</th><th>Available</th><th>Minimum</th><th>Status</th></tr></thead>
     <tbody id="stockBrainRows"></tbody>
    </table>
   </div>
  </div>
-
- <div class="section">
-  <h2>Expense Intelligence</h2>
- </div>
+ <div class="section"><h2>Expense Intelligence</h2></div>
  <div class="card">
   <div class="tablewrap">
    <table>
-    <thead>
-     <tr>
-      <th>Category</th>
-      <th>Total Expenses</th>
-     </tr>
-    </thead>
+    <thead><tr><th>Category</th><th>Total Expenses</th></tr></thead>
     <tbody id="expenseBrainRows"></tbody>
    </table>
   </div>
  </div>
-
- <div class="section">
-  <h2>Business Recommendations</h2>
- </div>
+ <div class="section"><h2>Business Recommendations</h2></div>
  <div id="insightCards" class="grid"></div>
-
- <div class="section">
-  <h2>Customer Outstanding</h2>
- </div>
+ <div class="section"><h2>Customer Outstanding</h2></div>
  <div class="card">
   <div class="tablewrap">
    <table>
-    <thead>
-     <tr><th>Customer</th><th>Outstanding</th></tr>
-    </thead>
+    <thead><tr><th>Customer</th><th>Outstanding</th></tr></thead>
     <tbody id="debtRows"></tbody>
    </table>
   </div>
  </div>
-
- <div class="section">
-  <h2>Supplier Outstanding</h2>
- </div>
+ <div class="section"><h2>Supplier Outstanding</h2></div>
  <div class="card card-gap">
   <div class="tablewrap">
    <table>
-    <thead>
-     <tr><th>Supplier</th><th>Outstanding</th></tr>
-    </thead>
+    <thead><tr><th>Supplier</th><th>Outstanding</th></tr></thead>
     <tbody id="payableRows"></tbody>
    </table>
   </div>
  </div>
-
 </section>
 
 <!-- VOICE MUNSHI -->
 <section id="page-voice" class="page">
-
  <div class="card">
   <h2>🎙 Voice Munshi V1</h2>
-  <p class="voice-description">
-   Speak a customer payment command. Review the details before saving.
-  </p>
-
-  <button class="btn primary" id="voiceBtn" type="button">
-   Start Voice
-  </button>
-
-  <textarea id="voiceText" class="field voice-text" rows="5"
-   placeholder="Example: Ali se 500 rupay wasool huay"></textarea>
-
-  <button class="btn primary full" id="voiceSaveBtn" type="button">
-   Review & Save Payment
-  </button>
-
+  <p class="voice-description">Speak a customer payment command. Review the details before saving.</p>
+  <button class="btn primary" id="voiceBtn" type="button">Start Voice</button>
+  <textarea id="voiceText" class="field voice-text" rows="5" placeholder="Example: Ali se 500 rupay wasool huay"></textarea>
+  <button class="btn primary full" id="voiceSaveBtn" type="button">Review & Save Payment</button>
   <p id="voiceStatus" class="auth-status"></p>
  </div>
-
 </section>
 
 </main>
@@ -641,7 +542,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
  ">":"&gt;",
  '"':"&quot;",
  "'":"&#39;"
- }[c]));
+}[c]));
 
 const n=v=>Number(v)||0;
 
@@ -674,19 +575,12 @@ function setAuthStatus(t){
 function toggleAuth(){
  authMode=authMode==="login"?"signup":"login";
 
- $("authHeading").textContent=
-  authMode==="login"?"Welcome Back":"Create Account";
-
- $("authBtn").textContent=
-  authMode==="login"?"Sign In":"Sign Up";
-
- $("authToggle").textContent=
-  authMode==="login"?"Create Account":"Back to Sign In";
+ $("authHeading").textContent=authMode==="login"?"Welcome Back":"Create Account";
+ $("authBtn").textContent=authMode==="login"?"Sign In":"Sign Up";
+ $("authToggle").textContent=authMode==="login"?"Create Account":"Back to Sign In";
 
  $("password").value="";
- $("password").autocomplete=
-  authMode==="login"?"current-password":"new-password";
-
+ $("password").autocomplete=authMode==="login"?"current-password":"new-password";
  setAuthStatus("");
 }
 
@@ -699,18 +593,11 @@ async function authenticate(){
  const email=$("email").value.trim();
  const password=$("password").value;
 
- if(!email||!password){
-  return setAuthStatus("Enter email and password.");
- }
-
- if(password.length<6){
-  return setAuthStatus("Password must be at least 6 characters.");
- }
+ if(!email||!password)return setAuthStatus("Enter email and password.");
+ if(password.length<6)return setAuthStatus("Password must be at least 6 characters.");
 
  $("authBtn").disabled=true;
- $("authBtn").textContent=
-  authMode==="login"?"Signing In...":"Creating Account...";
-
+ $("authBtn").textContent=authMode==="login"?"Signing In...":"Creating Account...";
  setAuthStatus("Please wait...");
 
  try{
@@ -721,9 +608,7 @@ async function authenticate(){
   if(r.error)throw r.error;
 
   if(authMode==="signup"&&!r.data.session){
-   setAuthStatus(
-    "Account request successful. Check your email for confirmation, then sign in."
-   );
+   setAuthStatus("Account request successful. Check your email for confirmation, then sign in.");
    return;
   }
 
@@ -734,8 +619,7 @@ async function authenticate(){
   setAuthStatus(e.message||"Authentication failed.");
  }finally{
   $("authBtn").disabled=false;
-  $("authBtn").textContent=
-   authMode==="login"?"Sign In":"Sign Up";
+  $("authBtn").textContent=authMode==="login"?"Sign In":"Sign Up";
  }
 }
 
@@ -770,13 +654,11 @@ async function init(){
  business=data[0];
  businessId=business.id;
  currency=business.currency||"PKR";
-
  launch();
 }
 
 async function createBusiness(){
  const name=$("bname").value.trim();
-
  if(!name)return msg("Business name required.");
 
  $("createBusinessBtn").disabled=true;
@@ -835,16 +717,12 @@ async function loadAll(){
    D[t]=data||[];
   }
  }
-
  render();
 }
 
 /* NAVIGATION */
 function go(p){
- document.querySelectorAll(".page").forEach(x=>
-  x.classList.remove("active")
- );
-
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  $("page-"+p).classList.add("active");
 
  document.querySelectorAll(".nav[data-page]").forEach(x=>
@@ -870,9 +748,7 @@ function go(p){
 }
 
 function tableRows(id,rows,cols){
- $(id).innerHTML=rows.length
-  ?rows.join("")
-  :`<tr><td class="empty" colspan="${cols}">No records yet</td></tr>`;
+ $(id).innerHTML=rows.length?rows.join(""):`<tr><td class="empty" colspan="${cols}">No records yet</td></tr>`;
 }
 
 function action(t,id){
@@ -885,21 +761,13 @@ function action(t,id){
 /* FINANCIAL CALCULATIONS */
 function customerPayments(customerId,excludeId=null){
  return D.payments
-  .filter(p=>
-   p.payment_type==="received"&&
-   p.customer_id===customerId&&
-   p.id!==excludeId
-  )
+  .filter(p=>p.payment_type==="received"&&p.customer_id===customerId&&p.id!==excludeId)
   .reduce((a,p)=>a+n(p.amount),0);
 }
 
 function supplierPayments(supplierId,excludeId=null){
  return D.payments
-  .filter(p=>
-   p.payment_type==="paid"&&
-   p.supplier_id===supplierId&&
-   p.id!==excludeId
-  )
+  .filter(p=>p.payment_type==="paid"&&p.supplier_id===supplierId&&p.id!==excludeId)
   .reduce((a,p)=>a+n(p.amount),0);
 }
 
@@ -908,8 +776,7 @@ function customerDue(c,excludePaymentId=null){
   .filter(s=>s.customer_id===c.id)
   .reduce((a,s)=>a+n(s.total_amount)-n(s.paid_amount),0);
 
- return n(c.opening_balance)+salesDue-
-  customerPayments(c.id,excludePaymentId);
+ return n(c.opening_balance)+salesDue-customerPayments(c.id,excludePaymentId);
 }
 
 function supplierDue(s,excludePaymentId=null){
@@ -917,14 +784,11 @@ function supplierDue(s,excludePaymentId=null){
   .filter(p=>p.supplier_id===s.id)
   .reduce((a,p)=>a+n(p.total_amount)-n(p.paid_amount),0);
 
- return n(s.opening_balance)+purchaseDue-
-  supplierPayments(s.id,excludePaymentId);
+ return n(s.opening_balance)+purchaseDue-supplierPayments(s.id,excludePaymentId);
 }
 
 function stockValue(){
- return D.products.reduce(
-  (a,p)=>a+n(p.stock_quantity)*n(p.purchase_price),0
- );
+ return D.products.reduce((a,p)=>a+n(p.stock_quantity)*n(p.purchase_price),0);
 }
 
 /* MAIN DASHBOARD */
@@ -934,9 +798,7 @@ function render(){
  const debt=D.customers.reduce((a,c)=>a+customerDue(c),0);
  const payable=D.suppliers.reduce((a,s)=>a+supplierDue(s),0);
 
- const low=D.products.filter(p=>
-  n(p.stock_quantity)<=n(p.low_stock_limit)
- );
+ const low=D.products.filter(p=>n(p.stock_quantity)<=n(p.low_stock_limit));
 
  $("sSales").textContent=money(sales);
  $("sDebt").textContent=money(debt);
@@ -950,9 +812,7 @@ function render(){
  $("aSales").textContent=money(sales);
  $("aExpenses").textContent=money(expenses);
  $("aNet").textContent=money(sales-expenses);
- $("aPayments").textContent=money(
-  D.payments.reduce((a,x)=>a+n(x.amount),0)
- );
+ $("aPayments").textContent=money(D.payments.reduce((a,x)=>a+n(x.amount),0));
 
  tableRows("recentSales",D.sales.slice(0,6).map(s=>`
   <tr>
@@ -965,11 +825,7 @@ function render(){
  `),5);
 
  tableRows("lowRows",low.map(p=>`
-  <tr>
-   <td>${esc(p.name)}</td>
-   <td>${n(p.stock_quantity)}</td>
-   <td>${n(p.low_stock_limit)}</td>
-  </tr>
+  <tr><td>${esc(p.name)}</td><td>${n(p.stock_quantity)}</td><td>${n(p.low_stock_limit)}</td></tr>
  `),3);
 
  const q=($("searchCustomers").value||"").toLowerCase();
@@ -977,14 +833,8 @@ function render(){
  tableRows("customersRows",D.customers
   .filter(c=>(c.name||"").toLowerCase().includes(q))
   .map(c=>{
-   const salesTotal=D.sales
-    .filter(s=>s.customer_id===c.id)
-    .reduce((a,s)=>a+n(s.total_amount),0);
-
-   const salesPaid=D.sales
-    .filter(s=>s.customer_id===c.id)
-    .reduce((a,s)=>a+n(s.paid_amount),0);
-
+   const salesTotal=D.sales.filter(s=>s.customer_id===c.id).reduce((a,s)=>a+n(s.total_amount),0);
+   const salesPaid=D.sales.filter(s=>s.customer_id===c.id).reduce((a,s)=>a+n(s.paid_amount),0);
    const ledgerPaid=customerPayments(c.id);
 
    return `
@@ -1003,10 +853,7 @@ function render(){
  const qp=($("searchProducts").value||"").toLowerCase();
 
  tableRows("productsRows",D.products
-  .filter(p=>
-   (p.name||"").toLowerCase().includes(qp)||
-   (p.sku||"").toLowerCase().includes(qp)
-  )
+  .filter(p=>(p.name||"").toLowerCase().includes(qp)||(p.sku||"").toLowerCase().includes(qp))
   .map(p=>`
    <tr>
     <td>${esc(p.name)}</td>
@@ -1041,14 +888,8 @@ function render(){
  `),5);
 
  tableRows("suppliersRows",D.suppliers.map(s=>{
-  const purchaseTotal=D.purchases
-   .filter(p=>p.supplier_id===s.id)
-   .reduce((a,p)=>a+n(p.total_amount),0);
-
-  const purchasePaid=D.purchases
-   .filter(p=>p.supplier_id===s.id)
-   .reduce((a,p)=>a+n(p.paid_amount),0);
-
+  const purchaseTotal=D.purchases.filter(p=>p.supplier_id===s.id).reduce((a,p)=>a+n(p.total_amount),0);
+  const purchasePaid=D.purchases.filter(p=>p.supplier_id===s.id).reduce((a,p)=>a+n(p.paid_amount),0);
   const ledgerPaid=supplierPayments(s.id);
 
   return `
@@ -1066,11 +907,7 @@ function render(){
 
  tableRows("paymentsRows",D.payments.map(p=>`
   <tr>
-   <td>${p.payment_type==="received"
-    ?"Customer payment (Received)"
-    :p.payment_type==="paid"
-    ?"Supplier payment (Paid)"
-    :esc(p.payment_type)}</td>
+   <td>${p.payment_type==="received"?"Customer payment (Received)":p.payment_type==="paid"?"Supplier payment (Paid)":esc(p.payment_type)}</td>
    <td>${money(p.amount)}</td>
    <td>${esc(D.customers.find(c=>c.id===p.customer_id)?.name||"—")}</td>
    <td>${esc(D.suppliers.find(s=>s.id===p.supplier_id)?.name||"—")}</td>
@@ -1089,16 +926,10 @@ function render(){
   </tr>
  `),5);
 
- const max=Math.max(
-  1,
-  ...D.sales.slice(0,7).map(s=>n(s.total_amount))
- );
+ const max=Math.max(1,...D.sales.slice(0,7).map(s=>n(s.total_amount)));
 
  $("chart").innerHTML=D.sales.slice(0,7).reverse().map(s=>`
-  <div class="chartbar"
-   title="${money(s.total_amount)}"
-   style="height:${Math.max(3,n(s.total_amount)/max*125)}px">
-  </div>
+  <div class="chartbar" title="${money(s.total_amount)}" style="height:${Math.max(3,n(s.total_amount)/max*125)}px"></div>
  `).join("")||"No sales yet";
 
  renderInsights();
@@ -1106,35 +937,15 @@ function render(){
 
 /* BUSINESS BRAIN */
 function renderInsights(){
+ const low=D.products.filter(p=>n(p.stock_quantity)<=n(p.low_stock_limit));
+ const debts=D.customers.reduce((a,c)=>a+customerDue(c),0);
+ const payables=D.suppliers.reduce((a,s)=>a+supplierDue(s),0);
+ const sales=D.sales.reduce((a,s)=>a+n(s.total_amount),0);
+ const expenses=D.expenses.reduce((a,e)=>a+n(e.amount),0);
+ const unpaid=D.sales.filter(s=>n(s.total_amount)>n(s.paid_amount)).length;
 
- const low=D.products.filter(p=>
-  n(p.stock_quantity)<=n(p.low_stock_limit)
- );
-
- const debts=D.customers.reduce(
-  (a,c)=>a+customerDue(c),0
- );
-
- const payables=D.suppliers.reduce(
-  (a,s)=>a+supplierDue(s),0
- );
-
- const sales=D.sales.reduce(
-  (a,s)=>a+n(s.total_amount),0
- );
-
- const expenses=D.expenses.reduce(
-  (a,e)=>a+n(e.amount),0
- );
-
- const unpaid=D.sales.filter(s=>
-  n(s.total_amount)>n(s.paid_amount)
- ).length;
-
- /* DATE RANGE ANALYSIS */
  const now=new Date();
  const day=86400000;
-
  const currentStart=new Date(now.getTime()-30*day);
  const previousStart=new Date(now.getTime()-60*day);
 
@@ -1143,55 +954,26 @@ function renderInsights(){
   return !isNaN(d)&&d>=start&&d<end;
  }
 
- const currentSales=D.sales
-  .filter(s=>inRange(s,currentStart,now))
-  .reduce((a,s)=>a+n(s.total_amount),0);
-
- const previousSales=D.sales
-  .filter(s=>inRange(s,previousStart,currentStart))
-  .reduce((a,s)=>a+n(s.total_amount),0);
-
- const currentExpenses=D.expenses
-  .filter(e=>inRange(e,currentStart,now))
-  .reduce((a,e)=>a+n(e.amount),0);
+ const currentSales=D.sales.filter(s=>inRange(s,currentStart,now)).reduce((a,s)=>a+n(s.total_amount),0);
+ const previousSales=D.sales.filter(s=>inRange(s,previousStart,currentStart)).reduce((a,s)=>a+n(s.total_amount),0);
+ const currentExpenses=D.expenses.filter(e=>inRange(e,currentStart,now)).reduce((a,e)=>a+n(e.amount),0);
 
  let salesChange="No previous sales data";
 
  if(previousSales>0){
-  const change=
-   ((currentSales-previousSales)/previousSales)*100;
-
-  salesChange=
-   (change>=0?"+":"")+change.toFixed(1)+"%";
-
+  const change=((currentSales-previousSales)/previousSales)*100;
+  salesChange=(change>=0?"+":"")+change.toFixed(1)+"%";
  }else if(currentSales>0){
   salesChange="No previous-period comparison";
  }else{
   salesChange="No sales in this period";
  }
 
- /* BUSINESS OVERVIEW */
  const brainCards=[
-  [
-   "Low Stock Products",
-   low.length,
-   "Products needing stock review"
-  ],
-  [
-   "Unpaid Invoices",
-   unpaid,
-   "Invoices with remaining balances"
-  ],
-  [
-   "Customer Udhaar",
-   money(debts),
-   "Estimated customer outstanding"
-  ],
-  [
-   "Supplier Payables",
-   money(payables),
-   "Estimated supplier outstanding"
-  ]
+  ["Low Stock Products",low.length,"Products needing stock review"],
+  ["Unpaid Invoices",unpaid,"Invoices with remaining balances"],
+  ["Customer Udhaar",money(debts),"Estimated customer outstanding"],
+  ["Supplier Payables",money(payables),"Estimated supplier outstanding"]
  ];
 
  $("brainStats").innerHTML=brainCards.map(x=>`
@@ -1202,28 +984,11 @@ function renderInsights(){
   </div>
  `).join("");
 
- /* SALES PERFORMANCE */
  const salesCards=[
-  [
-   "Last 30 Days Sales",
-   money(currentSales),
-   "Current period"
-  ],
-  [
-   "Previous 30 Days",
-   money(previousSales),
-   "Comparison period"
-  ],
-  [
-   "Sales Change",
-   salesChange,
-   "Compared with previous period"
-  ],
-  [
-   "Last 30 Days Expenses",
-   money(currentExpenses),
-   "Recorded expenses"
-  ]
+  ["Last 30 Days Sales",money(currentSales),"Current period"],
+  ["Previous 30 Days",money(previousSales),"Comparison period"],
+  ["Sales Change",salesChange,"Compared with previous period"],
+  ["Last 30 Days Expenses",money(currentExpenses),"Recorded expenses"]
  ];
 
  $("salesBrain").innerHTML=salesCards.map(x=>`
@@ -1234,156 +999,59 @@ function renderInsights(){
   </div>
  `).join("");
 
- /* CUSTOMER INTELLIGENCE */
  const topCustomers=D.customers.map(c=>{
-  const total=D.sales
-   .filter(s=>s.customer_id===c.id)
-   .reduce((a,s)=>a+n(s.total_amount),0);
-
-  return {
-   name:c.name,
-   total,
-   due:customerDue(c)
-  };
- })
- .filter(c=>c.total>0||c.due>0)
- .sort((a,b)=>b.total-a.total)
- .slice(0,10);
+  const total=D.sales.filter(s=>s.customer_id===c.id).reduce((a,s)=>a+n(s.total_amount),0);
+  return {name:c.name,total,due:customerDue(c)};
+ }).filter(c=>c.total>0||c.due>0).sort((a,b)=>b.total-a.total).slice(0,10);
 
  tableRows("topCustomersRows",topCustomers.map(c=>`
-  <tr>
-   <td>${esc(c.name)}</td>
-   <td>${money(c.total)}</td>
-   <td>${money(c.due)}</td>
-  </tr>
+  <tr><td>${esc(c.name)}</td><td>${money(c.total)}</td><td>${money(c.due)}</td></tr>
  `),3);
 
- /* STOCK INTELLIGENCE */
- const stockRows=D.products.slice().sort((a,b)=>
-  n(a.stock_quantity)-n(b.stock_quantity)
- );
+ const stockRows=D.products.slice().sort((a,b)=>n(a.stock_quantity)-n(b.stock_quantity));
 
  tableRows("stockBrainRows",stockRows.map(p=>{
-  const isLow=
-   n(p.stock_quantity)<=n(p.low_stock_limit);
-
-  return `
-   <tr>
-    <td>${esc(p.name)}</td>
-    <td>${n(p.stock_quantity)}</td>
-    <td>${n(p.low_stock_limit)}</td>
-    <td>${isLow?"LOW STOCK":"Available"}</td>
-   </tr>
-  `;
+  const isLow=n(p.stock_quantity)<=n(p.low_stock_limit);
+  return `<tr><td>${esc(p.name)}</td><td>${n(p.stock_quantity)}</td><td>${n(p.low_stock_limit)}</td><td>${isLow?"LOW STOCK":"Available"}</td></tr>`;
  }),4);
 
- /* EXPENSE INTELLIGENCE */
  const categories={};
-
  D.expenses.forEach(e=>{
   const category=(e.category||"Uncategorized").trim();
-
-  categories[category]=
-   (categories[category]||0)+n(e.amount);
+  categories[category]=(categories[category]||0)+n(e.amount);
  });
 
- const expenseGroups=Object.entries(categories)
-  .sort((a,b)=>b[1]-a[1]);
+ const expenseGroups=Object.entries(categories).sort((a,b)=>b[1]-a[1]);
 
  tableRows("expenseBrainRows",expenseGroups.map(([category,total])=>`
-  <tr>
-   <td>${esc(category)}</td>
-   <td>${money(total)}</td>
-  </tr>
+  <tr><td>${esc(category)}</td><td>${money(total)}</td></tr>
  `),2);
 
- /* DECISION BRAIN */
  const suggestions=[];
 
- if(low.length){
-  suggestions.push(
-   `${low.length} product(s) are at or below their minimum stock level. Review replenishment before accepting more orders.`
-  );
- }
+ if(low.length)suggestions.push(`${low.length} product(s) are at or below their minimum stock level. Review replenishment before accepting more orders.`);
 
  if(currentSales<previousSales&&previousSales>0){
-  suggestions.push(
-   "Sales are lower than the previous 30-day period. Review customer activity and sales records."
-  );
+  suggestions.push("Sales are lower than the previous 30-day period. Review customer activity and sales records.");
  }else if(currentSales>previousSales&&previousSales>0){
-  suggestions.push(
-   "Sales are higher than the previous 30-day period. Review which products and customers contributed to the increase."
-  );
+  suggestions.push("Sales are higher than the previous 30-day period. Review which products and customers contributed to the increase.");
  }
 
- if(debts>0){
-  suggestions.push(
-   "Customer outstanding is "+money(debts)+". Review balances and follow up through your normal business process."
-  );
- }
+ if(debts>0)suggestions.push("Customer outstanding is "+money(debts)+". Review balances and follow up through your normal business process.");
+ if(payables>0)suggestions.push("Supplier payables are "+money(payables)+". Review upcoming supplier commitments.");
+ if(expenses>sales)suggestions.push("Recorded expenses exceed all-time recorded sales. Check entries and dates before making decisions.");
+ if(currentExpenses>currentSales&&currentSales>0)suggestions.push("Expenses recorded in the last 30 days exceed sales in that period. Review spending and sales records.");
+ if(unpaid>0)suggestions.push(unpaid+" invoice(s) have outstanding balances. Review unpaid invoices.");
 
- if(payables>0){
-  suggestions.push(
-   "Supplier payables are "+money(payables)+". Review upcoming supplier commitments."
-  );
- }
+ if(!suggestions.length)suggestions.push("No immediate rule-based alerts. Keep your business records updated.");
 
- if(expenses>sales){
-  suggestions.push(
-   "Recorded expenses exceed all-time recorded sales. Check entries and dates before making decisions."
-  );
- }
-
- if(currentExpenses>currentSales&&currentSales>0){
-  suggestions.push(
-   "Expenses recorded in the last 30 days exceed sales in that period. Review spending and sales records."
-  );
- }
-
- if(unpaid>0){
-  suggestions.push(
-   unpaid+" invoice(s) have outstanding balances. Review unpaid invoices."
-  );
- }
-
- if(!suggestions.length){
-  suggestions.push(
-   "No immediate rule-based alerts. Keep your business records updated."
-  );
- }
-
- /* SUMMARY CARDS */
  const cards=[
-  [
-   "Customer Udhaar",
-   money(debts),
-   "Estimated outstanding"
-  ],
-  [
-   "Supplier Payables",
-   money(payables),
-   "Estimated outstanding"
-  ],
-  [
-   "Stock Value",
-   money(stockValue()),
-   "Calculated at purchase cost"
-  ],
-  [
-   "Low Stock",
-   low.length,
-   "Products at or below minimum level"
-  ],
-  [
-   "Unpaid Invoices",
-   unpaid,
-   "Invoices with outstanding balances"
-  ],
-  [
-   "Sales Minus Expenses",
-   money(sales-expenses),
-   "Not accounting profit"
-  ]
+  ["Customer Udhaar",money(debts),"Estimated outstanding"],
+  ["Supplier Payables",money(payables),"Estimated outstanding"],
+  ["Stock Value",money(stockValue()),"Calculated at purchase cost"],
+  ["Low Stock",low.length,"Products at or below minimum level"],
+  ["Unpaid Invoices",unpaid,"Invoices with outstanding balances"],
+  ["Sales Minus Expenses",money(sales-expenses),"Not accounting profit"]
  ];
 
  $("insightCards").innerHTML=
@@ -1401,27 +1069,13 @@ function renderInsights(){
    </div>
   `).join("");
 
- /* CUSTOMER OUTSTANDING */
- tableRows("debtRows",D.customers
-  .filter(c=>customerDue(c)>0)
-  .sort((a,b)=>customerDue(b)-customerDue(a))
-  .map(c=>`
-   <tr>
-    <td>${esc(c.name)}</td>
-    <td>${money(customerDue(c))}</td>
-   </tr>
-  `),2);
+ tableRows("debtRows",D.customers.filter(c=>customerDue(c)>0).sort((a,b)=>customerDue(b)-customerDue(a)).map(c=>`
+  <tr><td>${esc(c.name)}</td><td>${money(customerDue(c))}</td></tr>
+ `),2);
 
- /* SUPPLIER OUTSTANDING */
- tableRows("payableRows",D.suppliers
-  .filter(s=>supplierDue(s)>0)
-  .sort((a,b)=>supplierDue(b)-supplierDue(a))
-  .map(s=>`
-   <tr>
-    <td>${esc(s.name)}</td>
-    <td>${money(supplierDue(s))}</td>
-   </tr>
-  `),2);
+ tableRows("payableRows",D.suppliers.filter(s=>supplierDue(s)>0).sort((a,b)=>supplierDue(b)-supplierDue(a)).map(s=>`
+  <tr><td>${esc(s.name)}</td><td>${money(supplierDue(s))}</td></tr>
+ `),2);
 }
 
 /* FORM HELPERS */
@@ -1429,8 +1083,7 @@ function fld(id,label,value="",type="text",extra=""){
  return `
   <div class="group">
    <label>${label}</label>
-   <input id="${id}" class="field" type="${type}"
-    value="${esc(value)}" ${extra}>
+   <input id="${id}" class="field" type="${type}" value="${esc(value)}" ${extra}>
   </div>
  `;
 }
@@ -1441,10 +1094,7 @@ function sel(id,label,options,value=""){
    <label>${label}</label>
    <select id="${id}" class="field">
     ${options.map(o=>`
-     <option value="${esc(o.value)}"
-      ${o.value===value?"selected":""}>
-      ${esc(o.label)}
-     </option>
+     <option value="${esc(o.value)}" ${o.value===value?"selected":""}>${esc(o.label)}</option>
     `).join("")}
    </select>
   </div>
@@ -1466,124 +1116,77 @@ function formOpen(t,r=null){
   payment:"Payment"
  };
 
- $("modalTitle").textContent=
-  (r?"Edit ":"Add ")+titles[t];
+ $("modalTitle").textContent=(r?"Edit ":"Add ")+titles[t];
 
  let h="";
 
  if(t==="customer"||t==="supplier"){
-  h=
-   fld("name","Name",r?.name||"")+
+  h=fld("name","Name",r?.name||"")+
    fld("phone","Phone",r?.phone||"")+
    fld("address","Address",r?.address||"")+
-   fld("opening_balance","Opening balance",
-    r?.opening_balance||0,"number",'min="0" step="0.01"');
+   fld("opening_balance","Opening balance",r?.opening_balance||0,"number",'min="0" step="0.01"');
  }
 
  if(t==="product"){
-  h=
-   fld("name","Product name",r?.name||"")+
+  h=fld("name","Product name",r?.name||"")+
    fld("sku","SKU",r?.sku||"")+
    fld("category","Category",r?.category||"")+
-   fld("purchase_price","Purchase price",
-    r?.purchase_price||0,"number",'min="0" step="0.01"')+
-   fld("sale_price","Sale price",
-    r?.sale_price||0,"number",'min="0" step="0.01"')+
-   fld("stock_quantity","Stock quantity",
-    r?.stock_quantity||0,"number",'min="0" step="0.01"')+
-   fld("low_stock_limit","Low stock limit",
-    r?.low_stock_limit||0,"number",'min="0" step="0.01"');
+   fld("purchase_price","Purchase price",r?.purchase_price||0,"number",'min="0" step="0.01"')+
+   fld("sale_price","Sale price",r?.sale_price||0,"number",'min="0" step="0.01"')+
+   fld("stock_quantity","Stock quantity",r?.stock_quantity||0,"number",'min="0" step="0.01"')+
+   fld("low_stock_limit","Low stock limit",r?.low_stock_limit||0,"number",'min="0" step="0.01"');
  }
 
  if(t==="expense"){
-  h=
-   fld("title","Title",r?.title||"")+
+  h=fld("title","Title",r?.title||"")+
    fld("category","Category",r?.category||"")+
-   fld("amount","Amount",r?.amount||0,
-    "number",'min="0" step="0.01"')+
+   fld("amount","Amount",r?.amount||0,"number",'min="0" step="0.01"')+
    fld("notes","Notes",r?.notes||"");
  }
 
  if(t==="sale"){
   const firstProduct=D.products[0];
 
-  h=
-   sel("customer_id","Customer",[
-    {value:"",label:"Walk-in"},
-    ...D.customers.map(c=>({value:c.id,label:c.name}))
-   ],r?.customer_id||"")+
-
-   sel("product_id","Product",
-    D.products.map(p=>({
-     value:p.id,
-     label:p.name+" — stock "+p.stock_quantity
-    })),
-    firstProduct?.id||""
-   )+
-
-   fld("quantity","Quantity",1,"number",
-    'min="0.01" step="0.01"')+
-
-   fld("unit_price","Unit price",
-    firstProduct?.sale_price||0,"number",
-    'min="0" step="0.01"')+
-
-   fld("discount","Discount",0,"number",
-    'min="0" step="0.01"')+
-
-   fld("paid_amount","Paid amount",0,"number",
-    'min="0" step="0.01"')+
-
-   fld("notes","Notes");
+  h=sel("customer_id","Customer",[
+   {value:"",label:"Walk-in"},
+   ...D.customers.map(c=>({value:c.id,label:c.name}))
+  ],r?.customer_id||"")+
+  sel("product_id","Product",D.products.map(p=>({
+   value:p.id,label:p.name+" — stock "+p.stock_quantity
+  })),firstProduct?.id||"")+
+  fld("quantity","Quantity",1,"number",'min="0.01" step="0.01"')+
+  fld("unit_price","Unit price",firstProduct?.sale_price||0,"number",'min="0" step="0.01"')+
+  fld("discount","Discount",0,"number",'min="0" step="0.01"')+
+  fld("paid_amount","Paid amount",0,"number",'min="0" step="0.01"')+
+  fld("notes","Notes");
  }
 
  if(t==="purchase"){
-  h=
-   sel("supplier_id","Supplier",
-    D.suppliers.map(s=>({value:s.id,label:s.name}))
-   )+
-
-   sel("product_id","Product",
-    D.products.map(p=>({value:p.id,label:p.name}))
-   )+
-
-   fld("quantity","Quantity",1,"number",
-    'min="0.01" step="0.01"')+
-
-   fld("unit_cost","Unit cost",0,"number",
-    'min="0" step="0.01"')+
-
-   fld("paid_amount","Paid amount",0,"number",
-    'min="0" step="0.01"')+
-
+  h=sel("supplier_id","Supplier",D.suppliers.map(s=>({value:s.id,label:s.name})))+
+   sel("product_id","Product",D.products.map(p=>({value:p.id,label:p.name})))+
+   fld("quantity","Quantity",1,"number",'min="0.01" step="0.01"')+
+   fld("unit_cost","Unit cost",0,"number",'min="0" step="0.01"')+
+   fld("paid_amount","Paid amount",0,"number",'min="0" step="0.01"')+
    fld("notes","Notes");
  }
 
  if(t==="payment"){
-  const currentKind=
-   r?.payment_type==="received"?"customer":
-   r?.payment_type==="paid"?"supplier":"customer";
+  const currentKind=r?.payment_type==="received"?"customer":r?.payment_type==="paid"?"supplier":"customer";
 
-  h=
-   sel("payment_type","Payment type",[
-    {value:"customer",label:"Customer payment"},
-    {value:"supplier",label:"Supplier payment"}
-   ],currentKind)+
-
-   sel("customer_id","Customer",[
-    {value:"",label:"Select customer"},
-    ...D.customers.map(c=>({value:c.id,label:c.name}))
-   ],r?.customer_id||"")+
-
-   sel("supplier_id","Supplier",[
-    {value:"",label:"Select supplier"},
-    ...D.suppliers.map(s=>({value:s.id,label:s.name}))
-   ],r?.supplier_id||"")+
-
-   fld("amount","Amount",r?.amount||0,"number",
-    'min="0.01" step="0.01"')+
-
-   fld("notes","Notes",r?.notes||"");
+  h=sel("payment_type","Payment type",[
+   {value:"customer",label:"Customer payment"},
+   {value:"supplier",label:"Supplier payment"}
+  ],currentKind)+
+  sel("customer_id","Customer",[
+   {value:"",label:"Select customer"},
+   ...D.customers.map(c=>({value:c.id,label:c.name}))
+  ],r?.customer_id||"")+
+  sel("supplier_id","Supplier",[
+   {value:"",label:"Select supplier"},
+   ...D.suppliers.map(s=>({value:s.id,label:s.name}))
+  ],r?.supplier_id||"")+
+  fld("amount","Amount",r?.amount||0,"number",'min="0.01" step="0.01"')+
+  fld("notes","Notes",r?.notes||"");
  }
 
  $("formFields").innerHTML=h;
@@ -1591,18 +1194,11 @@ function formOpen(t,r=null){
  if(t==="payment"){
   const updatePaymentFields=()=>{
    const kind=v("payment_type");
-
-   $("customer_id").parentElement.style.display=
-    kind==="customer"?"block":"none";
-
-   $("supplier_id").parentElement.style.display=
-    kind==="supplier"?"block":"none";
+   $("customer_id").parentElement.style.display=kind==="customer"?"block":"none";
+   $("supplier_id").parentElement.style.display=kind==="supplier"?"block":"none";
   };
 
-  $("payment_type").addEventListener(
-   "change",updatePaymentFields
-  );
-
+  $("payment_type").addEventListener("change",updatePaymentFields);
   updatePaymentFields();
  }
 
@@ -1614,7 +1210,6 @@ function formOpen(t,r=null){
 
   const preview=document.createElement("div");
   preview.className="group wide totalbox";
-
   preview.innerHTML=`
    <div class="statlabel">TOTAL SALE AMOUNT</div>
    <div id="saleTotalPreview" class="stat">${money(0)}</div>
@@ -1624,28 +1219,17 @@ function formOpen(t,r=null){
   $("formFields").appendChild(preview);
 
   function updateSaleTotal(){
-   const total=Math.max(
-    0,
-    num("quantity")*num("unit_price")-num("discount")
-   );
-
+   const total=Math.max(0,num("quantity")*num("unit_price")-num("discount"));
    $("saleTotalPreview").textContent=money(total);
   }
 
   productInput.addEventListener("change",()=>{
-   const product=D.products.find(
-    p=>p.id===productInput.value
-   );
-
+   const product=D.products.find(p=>p.id===productInput.value);
    if(product)priceInput.value=n(product.sale_price);
-
    updateSaleTotal();
   });
 
-  [priceInput,qtyInput,discountInput].forEach(input=>
-   input.addEventListener("input",updateSaleTotal)
-  );
-
+  [priceInput,qtyInput,discountInput].forEach(input=>input.addEventListener("input",updateSaleTotal));
   updateSaleTotal();
  }
 
@@ -1659,14 +1243,8 @@ function modalClose(){
 
 async function saveSimple(table,payload){
  const q=editId
-  ?db.from(table)
-    .update(payload)
-    .eq("id",editId)
-    .eq("business_id",businessId)
-  :db.from(table).insert({
-    ...payload,
-    business_id:businessId
-   });
+  ?db.from(table).update(payload).eq("id",editId).eq("business_id",businessId)
+  :db.from(table).insert({...payload,business_id:businessId});
 
  const {error}=await q;
  if(error)throw error;
@@ -1675,7 +1253,6 @@ async function saveSimple(table,payload){
 /* SAVE FORM */
 async function saveRecord(e){
  e.preventDefault();
-
  $("saveBtn").disabled=true;
 
  try{
@@ -1689,13 +1266,9 @@ async function saveRecord(e){
     opening_balance:num("opening_balance")
    };
 
-   if(!p.name||p.opening_balance<0){
-    throw Error("Enter a valid name and opening balance.");
-   }
+   if(!p.name||p.opening_balance<0)throw Error("Enter a valid name and opening balance.");
 
-   await saveSimple(
-    t==="customer"?"customers":"suppliers",p
-   );
+   await saveSimple(t==="customer"?"customers":"suppliers",p);
 
   }else if(t==="expense"){
    const p={
@@ -1705,16 +1278,13 @@ async function saveRecord(e){
     notes:v("notes")
    };
 
-   if(!p.title||p.amount<0){
-    throw Error("Enter a valid expense.");
-   }
-
+   if(!p.title||p.amount<0)throw Error("Enter a valid expense.");
    await saveSimple("expenses",p);
 
   }else if(t==="product"){
    const p={
     name:v("name").trim(),
-    sku:v("sku"),
+    sku:String(v("sku")||"").trim(),
     category:v("category"),
     purchase_price:num("purchase_price"),
     sale_price:num("sale_price"),
@@ -1722,35 +1292,49 @@ async function saveRecord(e){
     low_stock_limit:num("low_stock_limit")
    };
 
-   if(!p.name||Object.values(p).some(
-    x=>typeof x==="number"&&x<0
-   )){
+   if(!p.name||Object.values(p).some(x=>typeof x==="number"&&x<0)){
     throw Error("Enter valid product details.");
+   }
+
+   /* DUPLICATE SKU CHECK */
+   if(p.sku){
+    const {data:existingProducts,error:skuCheckError}=await db
+     .from("products")
+     .select("id,sku")
+     .eq("business_id",businessId);
+
+    if(skuCheckError)throw skuCheckError;
+
+    const duplicate=(existingProducts||[]).some(x=>
+     String(x.sku||"").trim().toLowerCase()===p.sku.toLowerCase()&&
+     String(x.id)!==String(editId||"")
+    );
+
+    if(duplicate){
+     throw Error("This SKU already exists. Enter a different SKU.");
+    }
    }
 
    if(editId){
     const old=D.products.find(x=>x.id===editId);
-
     await saveSimple("products",p);
 
     const diff=p.stock_quantity-n(old?.stock_quantity);
 
     if(diff!==0){
-     const {error}=await db.from("inventory_movements")
-      .insert({
-       business_id:businessId,
-       product_id:editId,
-       movement_type:"adjustment",
-       quantity:diff,
-       notes:"Manual stock adjustment"
-      });
+     const {error}=await db.from("inventory_movements").insert({
+      business_id:businessId,
+      product_id:editId,
+      movement_type:"adjustment",
+      quantity:diff,
+      notes:"Manual stock adjustment"
+     });
 
      if(error)throw error;
     }
 
    }else{
-    const {data:r,error}=await db
-     .from("products")
+    const {data:r,error}=await db.from("products")
      .insert({...p,business_id:businessId})
      .select()
      .single();
@@ -1758,22 +1342,16 @@ async function saveRecord(e){
     if(error)throw error;
 
     if(p.stock_quantity>0){
-     const {error:me}=await db
-      .from("inventory_movements")
-      .insert({
-       business_id:businessId,
-       product_id:r.id,
-       movement_type:"opening_stock",
-       quantity:p.stock_quantity,
-       notes:"Opening stock"
-      });
+     const {error:me}=await db.from("inventory_movements").insert({
+      business_id:businessId,
+      product_id:r.id,
+      movement_type:"opening_stock",
+      quantity:p.stock_quantity,
+      notes:"Opening stock"
+     });
 
      if(me){
-      await db.from("products")
-       .delete()
-       .eq("id",r.id)
-       .eq("business_id",businessId);
-
+      await db.from("products").delete().eq("id",r.id).eq("business_id",businessId);
       throw me;
      }
     }
@@ -1805,7 +1383,6 @@ async function saveRecord(e){
 /* SALE CREATION */
 async function makeSale(){
  const p=D.products.find(x=>x.id===v("product_id"));
-
  const qty=num("quantity");
  const price=num("unit_price");
  const discount=num("discount");
@@ -1813,13 +1390,7 @@ async function makeSale(){
 
  if(!p)throw Error("Select a product.");
 
- if(
-  qty<=0||
-  qty>n(p.stock_quantity)||
-  price<0||
-  discount<0||
-  paid<0
- ){
+ if(qty<=0||qty>n(p.stock_quantity)||price<0||discount<0||paid<0){
   throw Error("Check quantity, stock and amounts.");
  }
 
@@ -1829,58 +1400,39 @@ async function makeSale(){
  if(total<=0)throw Error("Sale total must be greater than zero.");
  if(paid>total)throw Error("Paid amount exceeds total.");
 
- const {data:s,error}=await db.from("sales")
-  .insert({
-   business_id:businessId,
-   customer_id:v("customer_id")||null,
-   invoice_number:"KN-"+Date.now(),
-   total_amount:total,
-   paid_amount:paid,
-   status:"completed",
-   payment_status:
-    paid===total?"paid":paid>0?"partial":"unpaid",
-   discount,
-   notes:v("notes")
-  })
-  .select()
-  .single();
+ const {data:s,error}=await db.from("sales").insert({
+  business_id:businessId,
+  customer_id:v("customer_id")||null,
+  invoice_number:"KN-"+Date.now(),
+  total_amount:total,
+  paid_amount:paid,
+  status:"completed",
+  payment_status:paid===total?"paid":paid>0?"partial":"unpaid",
+  discount,
+  notes:v("notes")
+ }).select().single();
 
  if(error)throw error;
 
- const {error:ie}=await db.from("sale_items")
-  .insert({
-   sale_id:s.id,
-   product_id:p.id,
-   product_name:p.name,
-   quantity:qty,
-   unit_price:price,
-   line_total:subtotal
-  });
+ const {error:ie}=await db.from("sale_items").insert({
+  sale_id:s.id,
+  product_id:p.id,
+  product_name:p.name,
+  quantity:qty,
+  unit_price:price,
+  line_total:subtotal
+ });
 
  if(ie){
-  await db.from("sales")
-   .delete()
-   .eq("id",s.id)
-   .eq("business_id",businessId);
-
+  await db.from("sales").delete().eq("id",s.id).eq("business_id",businessId);
   throw ie;
  }
 
- const {error:re}=await db.rpc(
-  "deduct_sale_stock",
-  {p_sale_id:s.id}
- );
+ const {error:re}=await db.rpc("deduct_sale_stock",{p_sale_id:s.id});
 
  if(re){
-  await db.from("sale_items")
-   .delete()
-   .eq("sale_id",s.id);
-
-  await db.from("sales")
-   .delete()
-   .eq("id",s.id)
-   .eq("business_id",businessId);
-
+  await db.from("sale_items").delete().eq("sale_id",s.id);
+  await db.from("sales").delete().eq("id",s.id).eq("business_id",businessId);
   throw re;
  }
 }
@@ -1888,70 +1440,53 @@ async function makeSale(){
 /* PURCHASE CREATION */
 async function makePurchase(){
  const p=D.products.find(x=>x.id===v("product_id"));
-
  const qty=num("quantity");
  const cost=num("unit_cost");
  const paid=num("paid_amount");
 
- if(!p||!v("supplier_id")){
-  throw Error("Select supplier and product.");
- }
-
- if(qty<=0||cost<0||paid<0||paid>qty*cost){
-  throw Error("Check purchase amounts.");
- }
+ if(!p||!v("supplier_id"))throw Error("Select supplier and product.");
+ if(qty<=0||cost<0||paid<0||paid>qty*cost)throw Error("Check purchase amounts.");
 
  const total=qty*cost;
 
- const {data:r,error}=await db.from("purchases")
-  .insert({
-   business_id:businessId,
-   supplier_id:v("supplier_id"),
-   total_amount:total,
-   paid_amount:paid,
-   notes:v("notes")
-  })
-  .select()
-  .single();
+ const {data:r,error}=await db.from("purchases").insert({
+  business_id:businessId,
+  supplier_id:v("supplier_id"),
+  total_amount:total,
+  paid_amount:paid,
+  notes:v("notes")
+ }).select().single();
 
  if(error)throw error;
 
- const {error:ie}=await db.from("purchase_items")
-  .insert({
-   purchase_id:r.id,
-   product_id:p.id,
-   product_name:p.name,
-   quantity:qty,
-   unit_cost:cost,
-   line_total:total
-  });
+ const {error:ie}=await db.from("purchase_items").insert({
+  purchase_id:r.id,
+  product_id:p.id,
+  product_name:p.name,
+  quantity:qty,
+  unit_cost:cost,
+  line_total:total
+ });
 
  if(ie){
-  await db.from("purchases")
-   .delete()
-   .eq("id",r.id)
-   .eq("business_id",businessId);
-
+  await db.from("purchases").delete().eq("id",r.id).eq("business_id",businessId);
   throw ie;
  }
 
  const {error:ue}=await db.from("products")
-  .update({
-   stock_quantity:n(p.stock_quantity)+qty
-  })
+  .update({stock_quantity:n(p.stock_quantity)+qty})
   .eq("id",p.id)
   .eq("business_id",businessId);
 
  if(ue)throw ue;
 
- const {error:me}=await db.from("inventory_movements")
-  .insert({
-   business_id:businessId,
-   product_id:p.id,
-   movement_type:"purchase",
-   quantity:qty,
-   notes:"Purchase received"
-  });
+ const {error:me}=await db.from("inventory_movements").insert({
+  business_id:businessId,
+  product_id:p.id,
+  movement_type:"purchase",
+  quantity:qty,
+  notes:"Purchase received"
+ });
 
  if(me)throw me;
 }
@@ -1960,61 +1495,40 @@ async function makePurchase(){
 async function makePayment(){
  const amount=num("amount");
  const kind=v("payment_type");
-
  const customerId=v("customer_id")||null;
  const supplierId=v("supplier_id")||null;
 
- if(!Number.isFinite(amount)||amount<=0){
-  throw Error("Enter a valid payment amount.");
- }
+ if(!Number.isFinite(amount)||amount<=0)throw Error("Enter a valid payment amount.");
 
  let databaseType,payload={};
 
  if(kind==="customer"){
   if(!customerId)throw Error("Select a customer.");
-
   const customer=D.customers.find(c=>c.id===customerId);
-
   if(!customer)throw Error("Customer not found.");
 
   const available=customerDue(customer,editId);
 
   if(amount>available+0.000001){
-   throw Error(
-    "Payment exceeds customer outstanding: "+
-    money(Math.max(0,available))
-   );
+   throw Error("Payment exceeds customer outstanding: "+money(Math.max(0,available)));
   }
 
   databaseType="received";
-
-  payload={
-   customer_id:customerId,
-   supplier_id:null
-  };
+  payload={customer_id:customerId,supplier_id:null};
 
  }else if(kind==="supplier"){
   if(!supplierId)throw Error("Select a supplier.");
-
   const supplier=D.suppliers.find(s=>s.id===supplierId);
-
   if(!supplier)throw Error("Supplier not found.");
 
   const available=supplierDue(supplier,editId);
 
   if(amount>available+0.000001){
-   throw Error(
-    "Payment exceeds supplier payable: "+
-    money(Math.max(0,available))
-   );
+   throw Error("Payment exceeds supplier payable: "+money(Math.max(0,available)));
   }
 
   databaseType="paid";
-
-  payload={
-   customer_id:null,
-   supplier_id:supplierId
-  };
+  payload={customer_id:null,supplier_id:supplierId};
 
  }else{
   throw Error("Invalid payment type.");
@@ -2036,10 +1550,8 @@ async function makePayment(){
    .eq("business_id",businessId);
 
   if(error)throw error;
-
  }else{
   const {error}=await db.from("payments").insert(record);
-
   if(error)throw error;
  }
 }
@@ -2055,7 +1567,6 @@ function editRecord(t,id){
  };
 
  const r=D[map[t]]?.find(x=>x.id===id);
-
  if(r)formOpen(t,r);
 }
 
@@ -2069,14 +1580,9 @@ async function deleteRecord(t,id){
  };
 
  const table=map[t];
-
  if(!table||!confirm("Delete this record?"))return;
 
- const {error}=await db.from(table)
-  .delete()
-  .eq("id",id)
-  .eq("business_id",businessId);
-
+ const {error}=await db.from(table).delete().eq("id",id).eq("business_id",businessId);
  if(error)return msg(error.message);
 
  await loadAll();
@@ -2086,25 +1592,16 @@ async function deleteRecord(t,id){
 /* CSV EXPORT */
 function csv(t){
  const rows=D[t];
-
  if(!rows.length)return msg("No data to export.");
 
  const keys=Object.keys(rows[0]);
-
  const content=[
   keys.join(","),
-  ...rows.map(r=>
-   keys.map(k=>
-    '"'+String(r[k]??"").replace(/"/g,'""')+'"'
-   ).join(",")
-  )
+  ...rows.map(r=>keys.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))
  ].join("\n");
 
  const a=document.createElement("a");
-
- const blobUrl=window.URL.createObjectURL(
-  new Blob([content],{type:"text/csv"})
- );
+ const blobUrl=window.URL.createObjectURL(new Blob([content],{type:"text/csv"}));
 
  a.href=blobUrl;
  a.download="kaamnama-"+t+".csv";
@@ -2117,16 +1614,11 @@ function csv(t){
 let voiceRecognition=null;
 
 function voiceStart(){
- const SR=
-  window.SpeechRecognition||
-  window.webkitSpeechRecognition;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
  if(!SR){
   msg("Speech recognition not supported in this browser. You can type the command instead.");
-
-  $("voiceStatus").textContent=
-   "Speech recognition is unavailable. Type your command in the text box.";
-
+  $("voiceStatus").textContent="Speech recognition is unavailable. Type your command in the text box.";
   return;
  }
 
@@ -2136,7 +1628,6 @@ function voiceStart(){
 
  const rec=new SR();
  voiceRecognition=rec;
-
  rec.lang="en-PK";
  rec.interimResults=true;
  rec.continuous=false;
@@ -2145,83 +1636,52 @@ function voiceStart(){
  $("voiceStatus").textContent="Listening... Speak now.";
 
  rec.onresult=e=>{
-  $("voiceText").value=Array.from(e.results)
-   .map(x=>x[0].transcript)
-   .join(" ");
+  $("voiceText").value=Array.from(e.results).map(x=>x[0].transcript).join(" ");
  };
 
  rec.onerror=e=>{
-  $("voiceStatus").textContent=
-   "Voice error: "+e.error+". You can type the command manually.";
+  $("voiceStatus").textContent="Voice error: "+e.error+". You can type the command manually.";
  };
 
  rec.onend=()=>{
   if(voiceRecognition===rec)voiceRecognition=null;
-
-  $("voiceStatus").textContent=
-   "Recording finished. Check the recognized text before saving.";
+  $("voiceStatus").textContent="Recording finished. Check the recognized text before saving.";
  };
 
  try{
   rec.start();
  }catch(e){
   voiceRecognition=null;
-
-  $("voiceStatus").textContent=
-   "Could not start microphone. Please try again or type the command.";
+  $("voiceStatus").textContent="Could not start microphone. Please try again or type the command.";
  }
 }
 
 function parseVoicePayment(text){
  const transcript=text.toLowerCase().trim();
 
- if(!transcript){
-  throw Error("Pehle voice command record karo ya text likho.");
- }
+ if(!transcript)throw Error("Pehle voice command record karo ya text likho.");
 
  const amountMatch=transcript.match(/\d[\d,]*(?:\.\d+)?/);
+ if(!amountMatch)throw Error("Amount digits mein likho. Example: Ali se 500 rupay wasool huay.");
 
- if(!amountMatch){
-  throw Error(
-   "Amount digits mein likho. Example: Ali se 500 rupay wasool huay."
-  );
- }
+ const amount=Number(amountMatch[0].replace(/,/,""));
+ if(!Number.isFinite(amount)||amount<=0)throw Error("Valid amount nahi mila.");
 
- const amount=Number(amountMatch[0].replace(/,/g,""));
-
- if(!Number.isFinite(amount)||amount<=0){
-  throw Error("Valid amount nahi mila.");
- }
-
- const paymentWords=[
-  "wasool","vasool","receive","received",
-  "mila","milay","mile","jama","payment"
- ];
+ const paymentWords=["wasool","vasool","receive","received","mila","milay","mile","jama","payment"];
 
  if(!paymentWords.some(word=>transcript.includes(word))){
-  throw Error(
-   "Payment command samajh nahi aaya. Wasool huay ya received likho."
-  );
+  throw Error("Payment command samajh nahi aaya. Wasool huay ya received likho.");
  }
 
  const matches=D.customers.filter(c=>{
   const name=(c.name||"").trim().toLowerCase();
-
   return name.length>0&&transcript.includes(name);
  });
 
- if(matches.length===0){
-  throw Error("Customer match nahi mila. Customer ka exact naam likho.");
- }
+ if(matches.length===0)throw Error("Customer match nahi mila. Customer ka exact naam likho.");
+ if(matches.length>1)throw Error("Multiple customers match ho rahe hain. Customer ka naam aur clear likho.");
 
- if(matches.length>1){
-  throw Error("Multiple customers match ho rahe hain. Customer ka naam aur clear likho.");
- }
-
- return{
-  customer:matches[0],
-  amount
- };
+ return {customer:matches[0],amount};
 }
 
 async function voiceSavePayment(){
@@ -2229,25 +1689,15 @@ async function voiceSavePayment(){
  button.disabled=true;
 
  try{
-  if(!businessId||!user){
-   throw Error("Business login required.");
-  }
+  if(!businessId||!user)throw Error("Business login required.");
 
   const result=parseVoicePayment($("voiceText").value);
-
   const customer=result.customer;
   const amount=result.amount;
   const due=customerDue(customer);
 
-  if(due<=0){
-   throw Error("Is customer ka outstanding balance nahi hai.");
-  }
-
-  if(amount>due+0.000001){
-   throw Error(
-    "Customer ka outstanding sirf "+money(due)+" hai."
-   );
-  }
+  if(due<=0)throw Error("Is customer ka outstanding balance nahi hai.");
+  if(amount>due+0.000001)throw Error("Customer ka outstanding sirf "+money(due)+" hai.");
 
   const approved=confirm(
    "CONFIRM CUSTOMER PAYMENT\n\n"+
@@ -2259,9 +1709,7 @@ async function voiceSavePayment(){
   );
 
   if(!approved){
-   $("voiceStatus").textContent=
-    "Payment not saved. You can review or change the command.";
-
+   $("voiceStatus").textContent="Payment not saved. You can review or change the command.";
    return;
   }
 
@@ -2276,21 +1724,15 @@ async function voiceSavePayment(){
 
   if(error)throw error;
 
-  $("voiceStatus").textContent=
-   "Payment saved successfully for "+customer.name+".";
-
+  $("voiceStatus").textContent="Payment saved successfully for "+customer.name+".";
   $("voiceText").value="";
 
   await loadAll();
-
   msg("Voice Munshi: Payment saved successfully.");
 
  }catch(e){
   console.error(e);
-
-  $("voiceStatus").textContent=
-   e.message||"Payment could not be saved.";
-
+  $("voiceStatus").textContent=e.message||"Payment could not be saved.";
  }finally{
   button.disabled=false;
  }
@@ -2309,16 +1751,10 @@ function wireButtons(){
   if(e.key==="Enter")$("password").focus();
  });
 
- $("createBusinessBtn").addEventListener(
-  "click",createBusiness
- );
-
+ $("createBusinessBtn").addEventListener("click",createBusiness);
  $("signOutBtn").addEventListener("click",signOut);
 
- $("menuBtn").addEventListener("click",()=>
-  $("sidebar").classList.toggle("open")
- );
-
+ $("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
  $("cancelModal").addEventListener("click",modalClose);
 
  $("modalbg").addEventListener("click",e=>{
@@ -2326,7 +1762,6 @@ function wireButtons(){
  });
 
  $("recordForm").addEventListener("submit",saveRecord);
-
  $("searchCustomers").addEventListener("input",render);
  $("searchProducts").addEventListener("input",render);
 
@@ -2362,10 +1797,7 @@ async function startApp(){
  try{
   const supabaseLib=await window.supabaseReady;
 
-  db=supabaseLib.createClient(
-   SUPABASE_URL,
-   SUPABASE_KEY
-  );
+  db=supabaseLib.createClient(SUPABASE_URL,SUPABASE_KEY);
 
   db.auth.onAuthStateChange((event,session)=>{
    if(session?.user&&!user){
@@ -2375,7 +1807,6 @@ async function startApp(){
   });
 
   const {data,error}=await db.auth.getSession();
-
   if(error)throw error;
 
   if(data.session?.user){
@@ -2385,11 +1816,7 @@ async function startApp(){
 
  }catch(e){
   console.error(e);
-
-  setAuthStatus(
-   "Login service failed to load. Check internet and refresh. Details: "+
-   e.message
-  );
+  setAuthStatus("Login service failed to load. Check internet and refresh. Details: "+e.message);
  }
 }
 
