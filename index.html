@@ -320,6 +320,7 @@ window.supabaseReady=new Promise((resolve,reject)=>{
      <th>Paid</th>
      <th>Due</th>
      <th>Date</th>
+     <th>Details</th>
     </tr>
    </thead>
    <tbody id="salesRows"></tbody>
@@ -342,6 +343,7 @@ window.supabaseReady=new Promise((resolve,reject)=>{
      <th>Paid</th>
      <th>Due</th>
      <th>Date</th>
+     <th>Details</th>
     </tr>
    </thead>
    <tbody id="purchasesRows"></tbody>
@@ -866,6 +868,7 @@ function render(){
    </tr>
   `),7);
 
+ /* SALES TABLE WITH VIEW DETAILS */
  tableRows("salesRows",D.sales.map(s=>`
   <tr>
    <td>${esc(s.invoice_number)}</td>
@@ -874,9 +877,13 @@ function render(){
    <td>${money(s.paid_amount)}</td>
    <td>${money(n(s.total_amount)-n(s.paid_amount))}</td>
    <td>${date(s.created_at)}</td>
+   <td>
+    <button class="btn" onclick="viewRecordDetails('sale','${s.id}')">View</button>
+   </td>
   </tr>
- `),6);
+ `),7);
 
+ /* PURCHASES TABLE WITH VIEW DETAILS */
  tableRows("purchasesRows",D.purchases.map(p=>`
   <tr>
    <td>${esc(D.suppliers.find(s=>s.id===p.supplier_id)?.name||"—")}</td>
@@ -884,8 +891,11 @@ function render(){
    <td>${money(p.paid_amount)}</td>
    <td>${money(n(p.total_amount)-n(p.paid_amount))}</td>
    <td>${date(p.created_at)}</td>
+   <td>
+    <button class="btn" onclick="viewRecordDetails('purchase','${p.id}')">View</button>
+   </td>
   </tr>
- `),5);
+ `),6);
 
  tableRows("suppliersRows",D.suppliers.map(s=>{
   const purchaseTotal=D.purchases.filter(p=>p.supplier_id===s.id).reduce((a,p)=>a+n(p.total_amount),0);
@@ -933,6 +943,61 @@ function render(){
  `).join("")||"No sales yet";
 
  renderInsights();
+}
+
+/* VIEW SALE OR PURCHASE DETAILS */
+async function viewRecordDetails(type,id){
+ try{
+  const isSale=type==="sale";
+  const parentRecords=isSale?D.sales:D.purchases;
+  const record=parentRecords.find(x=>String(x.id)===String(id));
+
+  if(!record){
+   msg("Record not found in this business.");
+   return;
+  }
+
+  const table=isSale?"sale_items":"purchase_items";
+  const key=isSale?"sale_id":"purchase_id";
+
+  const {data,error}=await db
+   .from(table)
+   .select("*")
+   .eq(key,id);
+
+  if(error)throw error;
+
+  if(!data?.length){
+   msg("No item details found.");
+   return;
+  }
+
+  const lines=data.map(item=>
+   `${item.product_name||"Product"}\n`+
+   `Quantity: ${item.quantity}\n`+
+   `Rate: ${money(isSale?item.unit_price:item.unit_cost)}\n`+
+   `Total: ${money(item.line_total)}`
+  ).join("\n\n");
+
+  const heading=isSale?"SALE DETAILS":"PURCHASE DETAILS";
+  const reference=isSale
+   ?record.invoice_number||"Sale"
+   :D.suppliers.find(s=>s.id===record.supplier_id)?.name||"Purchase";
+
+  alert(
+   heading+"\n\n"+
+   "Reference: "+reference+"\n"+
+   "Date: "+date(record.created_at)+"\n\n"+
+   lines+"\n\n"+
+   "Total: "+money(record.total_amount)+"\n"+
+   "Paid: "+money(record.paid_amount)+"\n"+
+   "Due: "+money(n(record.total_amount)-n(record.paid_amount))
+  );
+
+ }catch(e){
+  console.error(e);
+  msg("Could not load details: "+e.message);
+ }
 }
 
 /* BUSINESS BRAIN */
