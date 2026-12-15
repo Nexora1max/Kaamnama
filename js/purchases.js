@@ -1,42 +1,30 @@
-
 "use strict";
 
-// ===================================
 // KAAMNAMA AI — PURCHASES MODULE
-// ===================================
 
-// RENDER PURCHASES
 function renderPurchases() {
   const tbody = $("purchasesRows");
-
   if (!tbody) return;
 
-  const purchases = Array.isArray(D.purchases)
-    ? [...D.purchases]
-    : [];
-
-  const suppliers = Array.isArray(D.suppliers)
-    ? D.suppliers
-    : [];
+  const purchases = Array.isArray(D.purchases) ? [...D.purchases] : [];
+  const suppliers = Array.isArray(D.suppliers) ? D.suppliers : [];
 
   purchases.sort((a, b) =>
-    new Date(b.created_at || 0) -
-    new Date(a.created_at || 0)
+    new Date(b.created_at || 0) - new Date(a.created_at || 0)
   );
 
   if (!purchases.length) {
-    tbody.innerHTML =
-      `<tr><td colspan="6">No purchases found</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6">No purchases found</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = purchases.map(purchase => {
+  tbody.innerHTML = purchases.map(p => {
     const supplier = suppliers.find(
-      s => String(s.id) === String(purchase.supplier_id)
+      s => String(s.id) === String(p.supplier_id)
     );
 
-    const total = n(purchase.total_amount);
-    const paid = n(purchase.paid_amount);
+    const total = n(p.total_amount);
+    const paid = n(p.paid_amount);
     const due = Math.max(0, total - paid);
 
     return `
@@ -45,58 +33,26 @@ function renderPurchases() {
         <td>${money(total)}</td>
         <td>${money(paid)}</td>
         <td>${money(due)}</td>
-        <td>${date(purchase.created_at)}</td>
+        <td>${date(p.created_at)}</td>
+        <td><button onclick="viewPurchase('${p.id}')">View</button></td>
       </tr>
     `;
   }).join("");
 }
 
-// ===================================
-// PURCHASE SUMMARY
-// ===================================
-
 function getPurchaseSummary() {
-  const purchases = Array.isArray(D.purchases)
-    ? D.purchases
-    : [];
+  const purchases = Array.isArray(D.purchases) ? D.purchases : [];
 
   return {
     totalPurchases: purchases.length,
-
-    totalAmount: purchases.reduce(
-      (sum, purchase) =>
-        sum + n(purchase.total_amount),
-      0
-    ),
-
-    totalPaid: purchases.reduce(
-      (sum, purchase) =>
-        sum + n(purchase.paid_amount),
-      0
-    ),
-
+    totalAmount: purchases.reduce((s, p) => s + n(p.total_amount), 0),
+    totalPaid: purchases.reduce((s, p) => s + n(p.paid_amount), 0),
     totalDue: purchases.reduce(
-      (sum, purchase) =>
-        sum + Math.max(
-          0,
-          n(purchase.total_amount) - n(purchase.paid_amount)
-        ),
-      0
+      (s, p) => s + Math.max(0, n(p.total_amount) - n(p.paid_amount)), 0
     )
   };
 }
 
-// ===================================
-// FIND PURCHASE
-// ===================================
-
-function findPurchase(purchaseId) {
-  const purchases = Array.isArray(D.purchases)
-    ? D.purchases
-    : [];
-
-  return purchases.find(
-    purchase =>
-      String(purchase.id) === String(purchaseId)
-  ) || null;
+function findPurchase(id) {
+  return (D.purchases || []).find(p => String(p.id) === String(id)) || null;
 }
