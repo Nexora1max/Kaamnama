@@ -1,7 +1,9 @@
 
 "use strict";
 
-// KAAMNAMA AI — STOCK FORECAST
+// ===================================
+// KAAMNAMA AI — STOCK FORECAST V6
+// ===================================
 
 // CHECK STOCK STATUS
 function getStockStatus(product) {
@@ -16,107 +18,119 @@ function getStockStatus(product) {
 
 // GET STOCK ALERTS
 function getStockAlerts() {
-  const products = Array.isArray(D.products)
-    ? D.products
-    : [];
-
-  return products.filter(product =>
+  return (D.products || []).filter(product =>
     getStockStatus(product) !== "IN STOCK"
   );
 }
 
 // ESTIMATE STOCK COVERAGE
 function estimateStockCoverage(product) {
-  const stock = n(product?.stock_quantity);
+  const productId = String(product?.id || "");
+  const currentStock = n(product?.stock_quantity);
 
-  const sales = Array.isArray(D.sales)
-    ? D.sales.filter(sale =>
-        (sale.status || "").toLowerCase() === "completed"
-      )
-    : [];
+  if (!productId || currentStock <= 0) return 0;
 
-  const productSales = sales.reduce((total, sale) => {
-    const items = Array.isArray(sale.items)
-      ? sale.items
-      : Array.isArray(sale.sale_items)
-        ? sale.sale_items
-        : [];
+  const sales = (D.sales || []).filter(sale => {
+    const saleDate = new Date(
+      sale.created_at || sale.sale_date || 0
+    );
 
-    const sold = items
-      .filter(item =>
-        String(item.product_id) === String(product.id)
-      )
-      .reduce(
-        (sum, item) => sum + n(item.quantity),
-        0
-      );
+    const daysAgo =
+      (Date.now() - saleDate.getTime()) /
+      (1000 * 60 * 60 * 24);
 
-    return total + sold;
-  }, 0);
+    return !Number.isNaN(saleDate.getTime()) &&
+      daysAgo >= 0 && daysAgo <= 30;
+  });
 
-  if (productSales <= 0) return null;
+  let quantitySold = 0;
 
-  const dailyAverage = productSales / 30;
+  sales.forEach(sale => {
+    const items = sale.items || sale.sale_items || [];
 
-  if (dailyAverage <= 0) return null;
+    items.forEach(item => {
+      if (String(item.product_id) === productId) {
+        quantitySold += n(item.quantity);
+      }
+    });
+  });
 
-  return Math.floor(stock / dailyAverage);
+  if (quantitySold <= 0) return null;
+
+  const dailyAverage = quantitySold / 30;
+
+  return Math.floor(currentStock / dailyAverage);
 }
 
-// BUILD STOCK FORECAST
+// STOCK FORECAST SUMMARY
 function getStockForecastSummary() {
-  const products = Array.isArray(D.products)
-    ? D.products
-    : [];
+  const products = D.products || [];
 
-  const alerts = getStockAlerts();
+  const outOfStock = products.filter(
+    p => getStockStatus(p) === "OUT OF STOCK"
+  ).length;
+
+  const lowStock = products.filter(
+    p => getStockStatus(p) === "LOW STOCK"
+  ).length;
+
+  const inStock = products.filter(
+    p => getStockStatus(p) === "IN STOCK"
+  ).length;
 
   return {
     totalProducts: products.length,
-
-    lowStockCount: alerts.filter(
-      p => getStockStatus(p) === "LOW STOCK"
-    ).length,
-
-    outOfStockCount: alerts.filter(
-      p => getStockStatus(p) === "OUT OF STOCK"
-    ).length,
-
-    products: products.map(product => ({
-      id: product.id,
-      name: product.name || "Unnamed Product",
-      stock: n(product.stock_quantity),
-      minimum: n(product.low_stock_limit),
-      status: getStockStatus(product),
-      estimatedDaysLeft:
-        estimateStockCoverage(product)
-    }))
+    outOfStock,
+    lowStock,
+    inStock,
+    alerts: outOfStock + lowStock
   };
 }
 
-// RENDER STOCK FORECAST
+// STOCK FORECAST RENDER
+// Does not overwrite Business Brain's stockBrainRows.
 function renderStockForecast() {
-  const element = $("stockBrainRows");
+  const summary = getStockForecastSummary();
 
-  if (!element) return;
+  const totalElement = $("forecastTotal");
+  const lowElement = $("forecastLowStock");
+  const outElement = $("forecastOutOfStock");
 
-  const forecast = getStockForecastSummary();
+  if (totalElement) {
+    totalElement.textContent = summary.totalProducts;
+  }
 
-  element.innerHTML = forecast.products.length
-    ? forecast.products.map(product => `
-        <tr>
-          <td>${esc(product.name)}</td>
-          <td>${product.stock}</td>
-          <td>${product.minimum}</td>
-          <td>${esc(product.status)}</td>
-          <td>
-            ${
-              product.estimatedDaysLeft === null
-                ? "Not enough sales data"
-                : product.estimatedDaysLeft + " days (estimate)"
-            }
-          </td>
-        </tr>
-      `).join("")
-    : `<tr><td colspan="5">No products found</td></tr>`;
+  if (lowElement) {
+    lowElement.textContent = summary.lowStock;
+  }
+
+  if (outElement) {
+    outElement.textContent = summary.outOfStock;
+  }
+
+  // Use a separate table only if the page already has one.
+  const rows = $("stockForecastRows");
+
+  if (rows) {
+    const alerts = getStockAlerts();
+
+    rows.innerHTML = alerts.length
+      ? alerts.map(product => `
+          <tr>
+            <td>${esc(product.name || "-")}</td>
+            <td>${n(product.stock_quantity)}</td>
+            <td>${n(product.low_stock_limit)}</td>
+            <td>${esc(getStockStatus(product))}</td>
+          </tr>
+        `).join("")
+      : `
+          <tr>
+            <td colspan="4" class="empty">
+              No stock alerts.
+            </td>
+          </tr>
+        `;
+  }
 }
+
+console.log("KaamNama Stock Forecast V6 loaded.");
