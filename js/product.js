@@ -2,61 +2,104 @@
 "use strict";
 
 // ===================================
-// KAAMNAMA AI — PRODUCTS MODULE
+// KAAMNAMA AI — PRODUCTS V6
 // ===================================
 
-// RENDER PRODUCTS
-function renderProducts() {
-  const tbody = $("productsRows");
+// PRODUCT SUMMARY
+function getProductSummary() {
+  const products = Array.isArray(D.products)
+    ? D.products : [];
 
-  if (!tbody) return;
+  const totalStockValue = products.reduce(
+    (sum, product) =>
+      sum + (
+        n(product.stock_quantity) *
+        n(product.purchase_price)
+      ),
+    0
+  );
+
+  const lowStock = products.filter(product =>
+    getStockStatus(product) !== "IN STOCK"
+  ).length;
+
+  return {
+    totalProducts: products.length,
+    totalStockValue,
+    lowStock
+  };
+}
+
+// FIND PRODUCT
+function findProduct(id) {
+  return D.products.find(
+    product => String(product.id) === String(id)
+  ) || null;
+}
+
+// ===================================
+// PRODUCT RENDERING
+// ===================================
+
+function renderProducts() {
+  const element = $("productsRows");
+  if (!element) return;
 
   const products = Array.isArray(D.products)
-    ? D.products
-    : [];
+    ? D.products : [];
 
-  if (!products.length) {
-    tbody.innerHTML =
-      `<tr><td colspan="7">No products found</td></tr>`;
+  const search = $("searchProducts")
+    ?.value.trim().toLowerCase() || "";
+
+  const filtered = products.filter(product => {
+    const name = String(product.name || "").toLowerCase();
+    const sku = String(product.sku || "").toLowerCase();
+
+    return name.includes(search) || sku.includes(search);
+  });
+
+  if (!filtered.length) {
+    element.innerHTML = `
+      <tr>
+        <td colspan="7" class="empty">
+          No products found.
+        </td>
+      </tr>
+    `;
     return;
   }
 
-  tbody.innerHTML = products.map(product => {
+  element.innerHTML = filtered.map(product => {
     const stock = n(product.stock_quantity);
+    const purchasePrice = n(product.purchase_price);
+    const salePrice = n(product.sale_price);
+
+    const stockValue = stock * purchasePrice;
+
     const status = typeof getStockStatus === "function"
       ? getStockStatus(product)
-      : (stock <= n(product.low_stock_limit)
+      : stock <= 0
+        ? "OUT OF STOCK"
+        : stock <= n(product.low_stock_limit)
           ? "LOW STOCK"
-          : "OK");
-
-    const isLow = status === "LOW STOCK";
+          : "IN STOCK";
 
     return `
       <tr>
         <td>${esc(product.name || "-")}</td>
+
         <td>${esc(product.sku || "-")}</td>
-        <td>${money(product.purchase_price)}</td>
-        <td>${money(product.sale_price)}</td>
-        <td>${stock}</td>
+
+        <td>${esc(money(purchasePrice))}</td>
+
+        <td>${esc(money(salePrice))}</td>
+
+        <td>${esc(stock)}</td>
+
+        <td>${esc(money(stockValue))}</td>
 
         <td>
-          <span class="${isLow ? "low-stock" : "stock-ok"}">
-            ${isLow ? "LOW STOCK" : "IN STOCK"}
-          </span>
-        </td>
-
-        <td>
-          <button
-            type="button"
-            onclick="editRecord('products','${esc(product.id)}')">
-            Edit
-          </button>
-
-          <button
-            type="button"
-            onclick="deleteRecord('products','${esc(product.id)}')">
-            Delete
-          </button>
+          ${action("products", product.id)}
         </td>
       </tr>
     `;
@@ -64,50 +107,11 @@ function renderProducts() {
 }
 
 // ===================================
-// PRODUCT SUMMARY
+// PRODUCT LOOKUP
 // ===================================
 
-function getProductSummary() {
-  const products = Array.isArray(D.products)
-    ? D.products
-    : [];
-
-  return {
-    totalProducts: products.length,
-
-    totalStockUnits: products.reduce(
-      (sum, product) =>
-        sum + n(product.stock_quantity),
-      0
-    ),
-
-    totalStockValue: products.reduce(
-      (sum, product) =>
-        sum +
-        n(product.stock_quantity) *
-        n(product.purchase_price),
-      0
-    ),
-
-    lowStockCount: products.filter(
-      product => typeof getStockStatus === "function"
-        ? getStockStatus(product) === "LOW STOCK"
-        : n(product.stock_quantity) <= n(product.low_stock_limit)
-    ).length
-  };
+function getProductById(id) {
+  return findProduct(id);
 }
 
-// ===================================
-// FIND PRODUCT
-// ===================================
-
-function findProduct(productId) {
-  const products = Array.isArray(D.products)
-    ? D.products
-    : [];
-
-  return products.find(
-    product =>
-      String(product.id) === String(productId)
-  ) || null;
-}
+console.log("KaamNama Products V6 loaded.");
