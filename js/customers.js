@@ -2,84 +2,132 @@
 "use strict";
 
 // ===================================
-// KAAMNAMA AI — CUSTOMERS MODULE
+// KAAMNAMA AI — CUSTOMERS V6
 // ===================================
 
-// RENDER CUSTOMERS
-function renderCustomers() {
-  const tbody = $("customersRows");
+function getCustomerSummary() {
+  const customers = Array.isArray(D.customers)
+    ? D.customers : [];
 
-  if (!tbody) return;
+  const sales = Array.isArray(D.sales)
+    ? D.sales : [];
+
+  const payments = Array.isArray(D.payments)
+    ? D.payments : [];
+
+  return {
+    totalCustomers: customers.length,
+
+    totalSales: sales.reduce(
+      (sum, sale) => sum + n(sale.total_amount),
+      0
+    ),
+
+    totalReceived: payments
+      .filter(p => p.payment_type === "received")
+      .reduce((sum, p) => sum + n(p.amount), 0)
+  };
+}
+
+// ===================================
+// CUSTOMER FINANCIAL CALCULATIONS
+// ===================================
+
+function getCustomerFinancials(customer) {
+  const sales = D.sales.filter(
+    sale => sale.customer_id === customer.id
+  );
+
+  const payments = D.payments.filter(
+    payment =>
+      payment.customer_id === customer.id &&
+      payment.payment_type === "received"
+  );
+
+  const totalSales = sales.reduce(
+    (sum, sale) => sum + n(sale.total_amount),
+    0
+  );
+
+  const salePaid = sales.reduce(
+    (sum, sale) => sum + n(sale.paid_amount),
+    0
+  );
+
+  const received = payments.reduce(
+    (sum, payment) => sum + n(payment.amount),
+    0
+  );
+
+  const opening = n(customer.opening_balance);
+
+  return {
+    totalSales,
+    paid: salePaid + received,
+    due: opening + totalSales - salePaid - received
+  };
+}
+
+// ===================================
+// RENDER CUSTOMERS
+// ===================================
+
+function renderCustomers() {
+  const element = $("customersRows");
+
+  if (!element) return;
+
+  const search = $("searchCustomers")
+    ?.value.trim().toLowerCase() || "";
 
   const customers = Array.isArray(D.customers)
-    ? D.customers
-    : [];
+    ? D.customers : [];
 
-  if (!customers.length) {
-    tbody.innerHTML =
-      `<tr><td colspan="6">No customers found</td></tr>`;
+  const filtered = customers.filter(customer => {
+    const name = String(customer.name || "").toLowerCase();
+    const phone = String(customer.phone || "").toLowerCase();
+
+    return name.includes(search) || phone.includes(search);
+  });
+
+  if (!filtered.length) {
+    element.innerHTML = `
+      <tr>
+        <td colspan="7" class="empty">
+          No customers found.
+        </td>
+      </tr>
+    `;
     return;
   }
 
-  tbody.innerHTML = customers.map(customer => {
-    const due = typeof customerDue === "function"
-      ? customerDue(customer)
-      : n(customer.opening_balance);
+  element.innerHTML = filtered.map(customer => {
+    const financial = getCustomerFinancials(customer);
 
     return `
       <tr>
         <td>${esc(customer.name || "-")}</td>
+
         <td>${esc(customer.phone || "-")}</td>
-        <td>${money(customer.opening_balance)}</td>
-        <td>${money(due)}</td>
+
+        <td>${esc(money(customer.opening_balance))}</td>
+
+        <td>${esc(money(financial.totalSales))}</td>
+
+        <td>${esc(money(financial.paid))}</td>
 
         <td>
-          <button
-            type="button"
-            onclick="editRecord('customers','${esc(customer.id)}')">
-            Edit
-          </button>
+          <strong>
+            ${esc(money(financial.due))}
+          </strong>
+        </td>
 
-          <button
-            type="button"
-            onclick="deleteRecord('customers','${esc(customer.id)}')">
-            Delete
-          </button>
+        <td>
+          ${action("customers", customer.id)}
         </td>
       </tr>
     `;
   }).join("");
 }
 
-// ===================================
-// CUSTOMER SUMMARY
-// ===================================
-
-function getCustomerSummary() {
-  const customers = Array.isArray(D.customers)
-    ? D.customers
-    : [];
-
-  const totalOpeningBalance = customers.reduce(
-    (sum, customer) =>
-      sum + n(customer.opening_balance),
-    0
-  );
-
-  const totalDue = customers.reduce(
-    (sum, customer) => {
-      const due = typeof customerDue === "function"
-        ? customerDue(customer)
-        : n(customer.opening_balance);
-
-      return sum + due;
-    },
-    0
-  );
-
-  return {
-    totalCustomers: customers.length,
-    totalOpeningBalance,
-    totalDue
-  };
-}
+console.log("KaamNama Customers V6 loaded.");
