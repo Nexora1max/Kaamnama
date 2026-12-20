@@ -2,7 +2,7 @@
 "use strict";
 
 // ===================================
-// KAAMNAMA AI — ANALYTICS MODULE
+// KAAMNAMA AI — ANALYTICS V6
 // ===================================
 
 function renderAnalytics() {
@@ -10,28 +10,23 @@ function renderAnalytics() {
   const expenses = Array.isArray(D.expenses) ? D.expenses : [];
   const payments = Array.isArray(D.payments) ? D.payments : [];
 
-  // TOTAL SALES
   const totalSales = sales.reduce(
     (sum, item) => sum + n(item.total_amount),
     0
   );
 
-  // TOTAL EXPENSES
   const totalExpenses = expenses.reduce(
     (sum, item) => sum + n(item.amount),
     0
   );
 
-  // TOTAL PAYMENTS
   const totalPayments = payments.reduce(
     (sum, item) => sum + n(item.amount),
     0
   );
 
-  // NET RESULT
   const netResult = totalSales - totalExpenses;
 
-  // UPDATE CARDS
   const values = {
     aSales: money(totalSales),
     aExpenses: money(totalExpenses),
@@ -41,43 +36,33 @@ function renderAnalytics() {
 
   Object.entries(values).forEach(([id, value]) => {
     const element = $(id);
-    if (element) {
-      element.textContent = value;
-    }
+    if (element) element.textContent = value;
   });
 
-  // RENDER CHART
   renderSalesChart();
 }
 
 // ===================================
-// MONTHLY SALES CHART
+// MONTHLY SALES CSS CHART
 // ===================================
 
 function renderSalesChart() {
-  const canvas = $("chart");
-
-  if (!canvas) return;
-
-  if (typeof Chart === "undefined") {
-    console.warn("Chart.js is not loaded.");
-    return;
-  }
-
-  const monthlyData = {};
+  const chart = $("chart");
+  if (!chart) return;
 
   const sales = Array.isArray(D.sales) ? D.sales : [];
+  const monthlyData = {};
 
   sales.forEach(sale => {
-    if (!sale.created_at) return;
+    const dateValue = sale.created_at || sale.sale_date;
+    if (!dateValue) return;
 
-    const dateValue = new Date(sale.created_at);
+    const parsed = new Date(dateValue);
+    if (Number.isNaN(parsed.getTime())) return;
 
-    if (Number.isNaN(dateValue.getTime())) return;
-
-    const year = dateValue.getFullYear();
+    const year = parsed.getFullYear();
     const month = String(
-      dateValue.getMonth() + 1
+      parsed.getMonth() + 1
     ).padStart(2, "0");
 
     const key = `${year}-${month}`;
@@ -87,76 +72,53 @@ function renderSalesChart() {
   });
 
   const labels = Object.keys(monthlyData).sort();
+  const recent = labels.slice(-6);
 
-  const values = labels.map(
-    key => monthlyData[key]
-  );
-
-  // DESTROY PREVIOUS CHART
-  if (window.kaamNamaSalesChart) {
-    window.kaamNamaSalesChart.destroy();
-    window.kaamNamaSalesChart = null;
+  if (!recent.length) {
+    chart.innerHTML = `
+      <div class="empty">
+        No sales data available yet.
+      </div>
+    `;
+    return;
   }
 
-  // CREATE NEW CHART
-  window.kaamNamaSalesChart = new Chart(canvas, {
-    type: "bar",
+  const values = recent.map(key => monthlyData[key]);
+  const maxValue = Math.max(...values, 1);
 
-    data: {
-      labels: labels.length ? labels : ["No sales"],
+  chart.innerHTML = recent.map((key, index) => {
+    const amount = values[index];
 
-      datasets: [{
-        label: "Monthly Sales",
-        data: labels.length ? values : [0],
-        backgroundColor: "#8b5cf6",
-        borderRadius: 8,
-        borderSkipped: false
-      }]
-    },
+    const height = Math.max(
+      5,
+      (amount / maxValue) * 100
+    );
 
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
+    const monthName = new Date(
+      Number(key.slice(0, 4)),
+      Number(key.slice(5, 7)) - 1
+    ).toLocaleDateString("en", {
+      month: "short"
+    });
 
-      plugins: {
-        legend: {
-          display: true,
-          labels: {
-            color: "#cbd5e1"
-          }
-        },
+    return `
+      <div class="chartbar">
+        <div class="chartvalue">
+          ${esc(money(amount))}
+        </div>
 
-        tooltip: {
-          callbacks: {
-            label: context =>
-              "Sales: " + money(context.raw)
-          }
-        }
-      },
+        <div
+          class="bar"
+          style="height:${height}%"
+          title="${esc(money(amount))}"
+        ></div>
 
-      scales: {
-        y: {
-          beginAtZero: true,
-
-          ticks: {
-            color: "#91a0bd"
-          },
-
-          grid: {
-            color: "rgba(145,160,189,0.12)"
-          }
-        },
-
-        x: {
-          ticks: {
-            color: "#91a0bd"
-          },
-
-          grid: {
-            display: false
-          }
-        }
-      }
-    }
-  });
+        <div class="chartlabel">
+          ${esc(monthName)}
+        </div>
+      </div>
+    `;
+  }).join("");
 }
+
+console.log("KaamNama Analytics V6 loaded.");
