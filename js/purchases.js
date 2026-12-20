@@ -1,58 +1,102 @@
+
 "use strict";
 
-// KAAMNAMA AI — PURCHASES MODULE
+// ===================================
+// KAAMNAMA AI — PURCHASES V6
+// ===================================
 
-function renderPurchases() {
-  const tbody = $("purchasesRows");
-  if (!tbody) return;
+// PURCHASE SUMMARY
+function getPurchaseSummary() {
+  const purchases = Array.isArray(D.purchases)
+    ? D.purchases : [];
 
-  const purchases = Array.isArray(D.purchases) ? [...D.purchases] : [];
-  const suppliers = Array.isArray(D.suppliers) ? D.suppliers : [];
-
-  purchases.sort((a, b) =>
-    new Date(b.created_at || 0) - new Date(a.created_at || 0)
+  const totalPurchases = purchases.reduce(
+    (sum, purchase) => sum + n(purchase.total_amount),
+    0
   );
 
-  if (!purchases.length) {
-    tbody.innerHTML = `<tr><td colspan="6">No purchases found</td></tr>`;
+  const totalPaid = purchases.reduce(
+    (sum, purchase) => sum + n(purchase.paid_amount),
+    0
+  );
+
+  return {
+    totalPurchases,
+    totalPaid,
+    totalDue: totalPurchases - totalPaid,
+    totalRecords: purchases.length
+  };
+}
+
+// FIND PURCHASE
+function findPurchase(id) {
+  return D.purchases.find(
+    purchase => String(purchase.id) === String(id)
+  ) || null;
+}
+
+// ===================================
+// RENDER PURCHASES
+// ===================================
+
+function renderPurchases() {
+  const element = $("purchasesRows");
+  if (!element) return;
+
+  const purchases = Array.isArray(D.purchases)
+    ? D.purchases : [];
+
+  const sorted = [...purchases].sort((a, b) =>
+    new Date(b.created_at || b.purchase_date || 0) -
+    new Date(a.created_at || a.purchase_date || 0)
+  );
+
+  if (!sorted.length) {
+    element.innerHTML = `
+      <tr>
+        <td colspan="6" class="empty">
+          No purchase records yet.
+        </td>
+      </tr>
+    `;
     return;
   }
 
-  tbody.innerHTML = purchases.map(p => {
-    const supplier = suppliers.find(
-      s => String(s.id) === String(p.supplier_id)
+  element.innerHTML = sorted.map(purchase => {
+    const supplier = D.suppliers.find(
+      item => String(item.id) ===
+      String(purchase.supplier_id)
     );
 
-    const total = n(p.total_amount);
-    const paid = n(p.paid_amount);
-    const due = Math.max(0, total - paid);
+    const total = n(purchase.total_amount);
+    const paid = n(purchase.paid_amount);
+    const due = total - paid;
 
     return `
       <tr>
         <td>${esc(supplier?.name || "Unknown Supplier")}</td>
-        <td>${money(total)}</td>
-        <td>${money(paid)}</td>
-        <td>${money(due)}</td>
-        <td>${date(p.created_at)}</td>
-        <td><button onclick="viewPurchase('${p.id}')">View</button></td>
+
+        <td>${esc(money(total))}</td>
+
+        <td>${esc(money(paid))}</td>
+
+        <td>${esc(money(due))}</td>
+
+        <td>
+          ${esc(date(
+            purchase.purchase_date || purchase.created_at
+          ))}
+        </td>
+
+        <td>
+          <button class="btn"
+            onclick="viewRecordDetails('purchases','${esc(purchase.id)}')">
+            View
+          </button>
+        </td>
       </tr>
     `;
   }).join("");
 }
 
-function getPurchaseSummary() {
-  const purchases = Array.isArray(D.purchases) ? D.purchases : [];
-
-  return {
-    totalPurchases: purchases.length,
-    totalAmount: purchases.reduce((s, p) => s + n(p.total_amount), 0),
-    totalPaid: purchases.reduce((s, p) => s + n(p.paid_amount), 0),
-    totalDue: purchases.reduce(
-      (s, p) => s + Math.max(0, n(p.total_amount) - n(p.paid_amount)), 0
-    )
-  };
-}
-
-function findPurchase(id) {
-  return (D.purchases || []).find(p => String(p.id) === String(id)) || null;
-}
+console.log("KaamNama Purchases V6 loaded.");
