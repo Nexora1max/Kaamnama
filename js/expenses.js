@@ -2,99 +2,80 @@
 "use strict";
 
 // ===================================
-// KAAMNAMA AI — EXPENSES MODULE
+// KAAMNAMA AI — EXPENSES V6
 // ===================================
 
-// RENDER EXPENSES
-function renderExpenses() {
-  const tbody = $("expensesRows");
-
-  if (!tbody) return;
-
-  const expenses = Array.isArray(D.expenses)
-    ? [...D.expenses]
-    : [];
-
-  expenses.sort((a, b) =>
-    new Date(b.created_at || 0) -
-    new Date(a.created_at || 0)
-  );
-
-  if (!expenses.length) {
-    tbody.innerHTML =
-      `<tr><td colspan="5">No expenses found</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = expenses.map(expense => `
-    <tr>
-      <td>${esc(expense.title || "Untitled")}</td>
-      <td>${esc(expense.category || "Other")}</td>
-      <td>${money(expense.amount)}</td>
-      <td>${date(expense.created_at)}</td>
-
-      <td>
-        <button
-          type="button"
-          onclick="editRecord('expenses','${esc(expense.id)}')">
-          Edit
-        </button>
-
-        <button
-          type="button"
-          onclick="deleteRecord('expenses','${esc(expense.id)}')">
-          Delete
-        </button>
-      </td>
-    </tr>
-  `).join("");
-}
-
-// ===================================
 // EXPENSE SUMMARY
-// ===================================
-
 function getExpenseSummary() {
   const expenses = Array.isArray(D.expenses)
-    ? D.expenses
-    : [];
+    ? D.expenses : [];
 
   const total = expenses.reduce(
-    (sum, expense) =>
-      sum + n(expense.amount),
+    (sum, expense) => sum + n(expense.amount),
     0
   );
 
-  const categories = {};
-
-  expenses.forEach(expense => {
-    const category = String(
-      expense.category || "Other"
-    );
-
-    categories[category] =
-      (categories[category] || 0) +
-      n(expense.amount);
-  });
-
   return {
     totalExpenses: total,
-    expenseCount: expenses.length,
-    categories
+    totalRecords: expenses.length
   };
 }
 
-// ===================================
 // FIND EXPENSE
-// ===================================
-
-function findExpense(expenseId) {
-  const expenses = Array.isArray(D.expenses)
-    ? D.expenses
-    : [];
-
-  return expenses.find(
-    expense =>
-      String(expense.id) === String(expenseId)
+function findExpense(id) {
+  return D.expenses.find(
+    expense => String(expense.id) === String(id)
   ) || null;
 }
+
+// ===================================
+// RENDER EXPENSES
+// ===================================
+
+function renderExpenses() {
+  const element = $("expensesRows");
+  if (!element) return;
+
+  const expenses = Array.isArray(D.expenses)
+    ? D.expenses : [];
+
+  const sorted = [...expenses].sort((a, b) =>
+    new Date(b.created_at || b.expense_date || 0) -
+    new Date(a.created_at || a.expense_date || 0)
+  );
+
+  if (!sorted.length) {
+    element.innerHTML = `
+      <tr>
+        <td colspan="5" class="empty">
+          No expenses recorded yet.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  element.innerHTML = sorted.map(expense => {
+    return `
+      <tr>
+        <td>${esc(expense.title || "-")}</td>
+
+        <td>${esc(expense.category || "-")}</td>
+
+        <td>${esc(money(expense.amount))}</td>
+
+        <td>
+          ${esc(date(
+            expense.expense_date || expense.created_at
+          ))}
+        </td>
+
+        <td>
+          ${action("expenses", expense.id)}
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+console.log("KaamNama Expenses V6 loaded.");
