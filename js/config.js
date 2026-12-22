@@ -9,7 +9,7 @@ const SUPABASE_URL =
   "https://duzmojhlraxwbxpmtbaz.supabase.co";
 
 const SUPABASE_KEY =
-  sb_publishable_ZUAuJlGOZS8WWsidTaLzqA_jPldhp1H";
+  "sb_publishable_ZUAuJlGOZS8WWsidTaLzqA_jPldhp1H";
 
 // ===================================
 // SUPABASE CLIENT
