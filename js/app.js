@@ -1,26 +1,259 @@
 
 "use strict";
 
-// KAAMNAMA AI — MAIN APP MODULE
+// ============================================
+// KAAMNAMA AI — MAIN APPLICATION V8
+// Dynamic Navigation + Module Integration
+// ============================================
 
-let appButtonsWired = false;
 let appLoading = false;
+let currentPage = "overview";
 
-// SAFE EVENT BINDING
-function bindAppEvent(id, event, callback) {
-  const element = $(id);
+const PAGE_NAMES = {
+  overview: "Overview",
+  analytics: "Analytics & Reports",
+  customers: "Customers & Udhaar",
+  products: "Products & Stock",
+  sales: "Sales & Invoices",
+  purchases: "Purchases",
+  suppliers: "Suppliers",
+  payments: "Payments",
+  expenses: "Expenses",
+  "business-brain": "Business Brain",
+  "voice-munshi": "Voice Munshi"
+};
 
-  if (!element) return;
+// ============================================
+// PAGE TEMPLATES
+// ============================================
 
-  const marker = "bound" + event;
+function pageTable(title, description, searchId, tableId, columns, addType) {
+  const addButton = addType && typeof formOpen === "function"
+    ? `<button class="btn primary" onclick="formOpen('${addType}')">+ Add New</button>`
+    : "";
 
-  if (element.dataset[marker]) return;
+  return `
+    <section class="module-page">
+      <div class="page-heading">
+        <div>
+          <h2>${title}</h2>
+          <p>${description}</p>
+        </div>
+        ${addButton}
+      </div>
 
-  element.addEventListener(event, callback);
-  element.dataset[marker] = "true";
+      ${searchId ? `
+        <div class="module-toolbar">
+          <input id="${searchId}" type="search"
+            placeholder="Search ${title}..." autocomplete="off">
+        </div>
+      ` : ""}
+
+      <div class="table-wrap">
+        <table>
+          <tbody id="${tableId}">
+            <tr><td colspan="${columns}" class="empty">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
 }
 
+function getPageTemplate(page) {
+  const templates = {
+    analytics: `
+      <section class="module-page">
+        <h2>Analytics & Reports</h2>
+        <p>Understand your business performance.</p>
+
+        <div class="stats-grid">
+          <div class="stat-card"><span>Total Sales</span><strong id="aSales">0</strong></div>
+          <div class="stat-card"><span>Expenses</span><strong id="aExpenses">0</strong></div>
+          <div class="stat-card"><span>Payments</span><strong id="aPayments">0</strong></div>
+          <div class="stat-card"><span>Net Result</span><strong id="aNet">0</strong></div>
+        </div>
+
+        <div class="panel">
+          <h3>Sales Performance</h3>
+          <canvas id="chart"></canvas>
+        </div>
+      </section>
+    `,
+
+    customers: pageTable(
+      "Customers & Udhaar",
+      "Manage customer accounts and outstanding balances.",
+      "searchCustomers", "customersRows", 7, "customers"
+    ),
+
+    products: pageTable(
+      "Products & Stock",
+      "Manage products, prices and inventory.",
+      "searchProducts", "productsRows", 7, "products"
+    ),
+
+    sales: pageTable(
+      "Sales & Invoices",
+      "Track sales and customer invoices.",
+      null, "salesRows", 7, "sales"
+    ),
+
+    purchases: pageTable(
+      "Purchases",
+      "Track purchases and purchase records.",
+      null, "purchasesRows", 7, "purchases"
+    ),
+
+    suppliers: pageTable(
+      "Suppliers",
+      "Manage suppliers and outstanding payables.",
+      null, "suppliersRows", 7, "suppliers"
+    ),
+
+    payments: pageTable(
+      "Payments",
+      "Track received and paid transactions.",
+      null, "paymentsRows", 6, "payments"
+    ),
+
+    expenses: pageTable(
+      "Expenses",
+      "Monitor business expenses.",
+      null, "expensesRows", 5, "expenses"
+    ),
+
+    "business-brain": `
+      <section class="module-page">
+        <div class="page-heading">
+          <div>
+            <h2>Business Brain</h2>
+            <p>Business insights and performance analysis.</p>
+          </div>
+          <button class="btn primary" id="refreshInsights">Refresh</button>
+        </div>
+
+        <div id="brainStats"></div>
+        <div id="insightCards"></div>
+
+        <div class="panel">
+          <h3>Top Customers</h3>
+          <table><tbody id="topCustomersRows"></tbody></table>
+        </div>
+
+        <div class="panel">
+          <h3>Stock Insights</h3>
+          <table><tbody id="stockBrainRows"></tbody></table>
+        </div>
+
+        <div class="panel">
+          <h3>Expense Insights</h3>
+          <table><tbody id="expenseBrainRows"></tbody></table>
+        </div>
+
+        <div class="panel">
+          <h3>Customer Outstanding</h3>
+          <table><tbody id="debtRows"></tbody></table>
+        </div>
+
+        <div class="panel">
+          <h3>Supplier Payables</h3>
+          <table><tbody id="payableRows"></tbody></table>
+        </div>
+      </section>
+    `,
+
+    "voice-munshi": `
+      <section class="module-page">
+        <div class="page-heading">
+          <div>
+            <h2>Voice Munshi</h2>
+            <p>Use voice commands to work with your business.</p>
+          </div>
+        </div>
+
+        <div class="panel voice-panel">
+          <label for="voiceLanguage">Recognition Language</label>
+          <select id="voiceLanguage">
+            <option value="ur-PK">Urdu</option>
+            <option value="en-US">English</option>
+          </select>
+
+          <div id="voiceStatus">Ready</div>
+
+          <textarea id="voiceText"
+            placeholder="Your voice transcription will appear here..."></textarea>
+
+          <div class="button-row">
+            <button class="btn primary" id="voiceBtn">Start Listening</button>
+            <button class="btn" id="voiceStopBtn">Stop</button>
+            <button class="btn" id="voiceSaveBtn">Save Note</button>
+          </div>
+        </div>
+      </section>
+    `
+  };
+
+  return templates[page] || `<section class="module-page"><h2>Page not found</h2></section>`;
+}
+
+// ============================================
+// SETUP SCREEN
+// ============================================
+
+function showSetup() {
+  const container = $("pageContainer");
+  if (!container) return;
+
+  $("auth")?.classList.add("hidden");
+  $("app")?.classList.remove("hidden");
+  $("sidebar")?.classList.add("setup-mode");
+
+  container.innerHTML = `
+    <section class="module-page setup-page">
+      <h2>Create Your Business Workspace</h2>
+      <p>Enter your business details to get started.</p>
+
+      <form id="businessSetupForm">
+        <label>Business Name</label>
+        <input id="bname" required placeholder="Your business name">
+
+        <label>Business Type</label>
+        <input id="btype" placeholder="Wholesale, Retail, General">
+
+        <label>Phone</label>
+        <input id="bphone" type="tel" placeholder="Phone number">
+
+        <label>Address</label>
+        <input id="baddress" placeholder="Business address">
+
+        <label>Currency</label>
+        <select id="bcurrency">
+          <option value="PKR">PKR — Pakistani Rupee</option>
+          <option value="USD">USD — US Dollar</option>
+          <option value="EUR">EUR — Euro</option>
+          <option value="GBP">GBP — British Pound</option>
+          <option value="SAR">SAR — Saudi Riyal</option>
+          <option value="AED">AED — UAE Dirham</option>
+        </select>
+
+        <button class="btn primary" id="createBusinessBtn" type="submit">
+          Create Workspace
+        </button>
+      </form>
+    </section>
+  `;
+
+  $("businessSetupForm")?.addEventListener("submit", event => {
+    event.preventDefault();
+    createBusiness();
+  });
+}
+
+// ============================================
 // INITIALIZATION
+// ============================================
+
 async function init() {
   if (!user) return;
 
@@ -28,8 +261,6 @@ async function init() {
     const client = await ensureSupabase();
 
     $("auth")?.classList.add("hidden");
-    $("app")?.classList.add("hidden");
-    $("setup")?.classList.add("hidden");
 
     const { data, error } = await client
       .from("business_profiles")
@@ -40,7 +271,7 @@ async function init() {
     if (error) throw error;
 
     if (!data || !data.length) {
-      $("setup")?.classList.remove("hidden");
+      showSetup();
       return;
     }
 
@@ -54,27 +285,31 @@ async function init() {
     console.error("App initialization:", error);
 
     $("auth")?.classList.remove("hidden");
-
-    msg("App initialization failed: " + error.message);
+    setAuthStatus(
+      "App initialization failed: " + error.message,
+      true
+    );
   }
 }
 
+// ============================================
 // CREATE BUSINESS
+// ============================================
+
 async function createBusiness() {
   if (!user) {
-    msg("Pehle login karo.");
+    msg("Please login first.");
     return;
   }
 
   const name = $("bname")?.value.trim();
 
   if (!name) {
-    msg("Business name required.");
+    msg("Business name is required.");
     return;
   }
 
   const button = $("createBusinessBtn");
-
   if (button) button.disabled = true;
 
   try {
@@ -101,8 +336,7 @@ async function createBusiness() {
     businessId = data.id;
     currency = data.currency || "PKR";
 
-    msg("Business created successfully.");
-
+    msg("Business workspace created.");
     await launch();
 
   } catch (error) {
@@ -114,94 +348,121 @@ async function createBusiness() {
   }
 }
 
-// LAUNCH APP
+// ============================================
+// LAUNCH
+// ============================================
+
 async function launch() {
   if (!business) return;
 
   $("auth")?.classList.add("hidden");
-  $("setup")?.classList.add("hidden");
   $("app")?.classList.remove("hidden");
 
-  if ($("businessLabel")) {
-    $("businessLabel").textContent =
-      business.business_name || "My Business";
-  }
+  $("businessLabel") &&
+    ($("businessLabel").textContent =
+      business.business_name || "My Business");
 
   await loadAll();
+  go("overview");
 }
 
-// LOAD DATABASE RECORDS
+// ============================================
+// LOAD DATABASE
+// ============================================
+
 async function loadAll() {
   if (!businessId) return;
 
-  try {
-    const client = await ensureSupabase();
+  const client = await ensureSupabase();
 
-    for (const table of Object.keys(D)) {
+  for (const table of Object.keys(D)) {
+    try {
       const { data, error } = await client
         .from(table)
         .select("*")
         .eq("business_id", businessId);
 
-      if (error) {
-        console.error("Database table:", table, error);
-        D[table] = [];
-        continue;
-      }
+      if (error) throw error;
 
       D[table] = data || [];
+
+    } catch (error) {
+      console.error("Loading table:", table, error);
+      D[table] = [];
     }
-
-    render();
-
-  } catch (error) {
-    console.error("Database loading:", error);
-    msg("Database loading failed: " + error.message);
   }
 }
 
-// RENDER ALL MODULES
-function render() {
-  const renderFunctions = [
-    "renderDashboard",
-    "renderAnalytics",
-    "renderCustomers",
-    "renderProducts",
-    "renderSales",
-    "renderPurchases",
-    "renderSuppliers",
-    "renderPayments",
-    "renderExpenses",
-    "renderInsights",
-    "renderBusinessBrain",
-    "renderStockForecast"
-  ];
+// ============================================
+// PAGE RENDERING
+// ============================================
 
-  renderFunctions.forEach(name => {
-    if (typeof window[name] === "function") {
-      try {
-        window[name]();
-      } catch (error) {
-        console.error(name + " failed:", error);
-      }
+function renderCurrentPage() {
+  const page = currentPage;
+
+  if (page === "overview") {
+    if (typeof renderDashboard === "function") {
+      renderDashboard();
     }
-  });
-}
-
-// NAVIGATION
-function go(page) {
-  const target = $("page-" + page);
-
-  if (!target) {
-    console.warn("Page not found:", page);
     return;
   }
 
-  document.querySelectorAll(".page").forEach(element => {
-    element.classList.remove("active");
-  });
+  const container = $("pageContainer");
+  if (!container) return;
 
-  target.classList.add("active");
+  container.innerHTML = getPageTemplate(page);
+
+  const renderers = {
+    analytics: "renderAnalytics",
+    customers: "renderCustomers",
+    products: "renderProducts",
+    sales: "renderSales",
+    purchases: "renderPurchases",
+    suppliers: "renderSuppliers",
+    payments: "renderPayments",
+    expenses: "renderExpenses",
+    "business-brain": "renderBusinessBrain",
+    "voice-munshi": "initVoiceMunshi"
+  };
+
+  const functionName = renderers[page];
+
+  if (functionName && typeof window[functionName] === "function") {
+    try {
+      window[functionName]();
+    } catch (error) {
+      console.error(functionName + " failed:", error);
+    }
+  }
+
+  if (page === "business-brain" &&
+      typeof renderInsights === "function") {
+    try {
+      renderInsights();
+    } catch (error) {
+      console.error("renderInsights failed:", error);
+    }
+  }
+}
+
+// ============================================
+// NAVIGATION
+// ============================================
+
+function go(page) {
+  if (page === "insights") page = "business-brain";
+  if (page === "voice") page = "voice-munshi";
+
+  if (!PAGE_NAMES[page]) {
+    console.warn("Unknown page:", page);
+    return;
+  }
+
+  currentPage = page;
+
+  if ($("pageTitle")) {
+    $("pageTitle").textContent = PAGE_NAMES[page];
+  }
 
   document.querySelectorAll(".nav[data-page]").forEach(element => {
     element.classList.toggle(
@@ -210,32 +471,17 @@ function go(page) {
     );
   });
 
-  const names = {
-    overview: "Overview",
-    analytics: "Analytics & Reports",
-    customers: "Customers & Udhaar",
-    products: "Products & Stock",
-    sales: "Sales & Invoices",
-    purchases: "Purchases",
-    suppliers: "Suppliers",
-    payments: "Payments",
-    expenses: "Expenses",
-    insights: "Business Brain",
-    voice: "Voice Munshi"
-  };
-
-  if ($("pageTitle")) {
-    $("pageTitle").textContent =
-      names[page] || "Overview";
-  }
-
   $("sidebar")?.classList.remove("open");
+
+  renderCurrentPage();
 }
 
+// ============================================
 // TABLE HELPER
+// ============================================
+
 function tableRows(id, rows, columns) {
   const element = $(id);
-
   if (!element) return;
 
   element.innerHTML = rows.length
@@ -243,73 +489,51 @@ function tableRows(id, rows, columns) {
     : `<tr><td class="empty" colspan="${columns}">No records yet</td></tr>`;
 }
 
-// EDIT / DELETE BUTTONS
+// ============================================
+// RECORD ACTIONS
+// ============================================
+
 function action(table, id) {
   const safeId = esc(id);
   const safeTable = esc(table);
 
   return `
     <button class="btn"
-      onclick="editRecord('${safeTable}','${safeId}')">
+      onclick="typeof editRecord==='function'
+      ? editRecord('${safeTable}','${safeId}')
+      : msg('Edit function is not connected yet.')">
       Edit
     </button>
 
     <button class="btn red"
-      onclick="deleteRecord('${safeTable}','${safeId}')">
+      onclick="typeof deleteRecord==='function'
+      ? deleteRecord('${safeTable}','${safeId}')
+      : msg('Delete function is not connected yet.')">
       Delete
     </button>
   `;
 }
 
-// BUTTON EVENTS
+// ============================================
+// EVENT BINDING
+// ============================================
+
 function wireButtons() {
-  if (appButtonsWired) return;
+  const menu = $("menuBtn");
 
-  appButtonsWired = true;
+  if (menu && !menu.dataset.appBound) {
+    menu.addEventListener("click", () => {
+      $("sidebar")?.classList.toggle("open");
+    });
+    menu.dataset.appBound = "true";
+  }
 
-  bindAppEvent("authBtn", "click", authenticate);
-  bindAppEvent("authToggle", "click", toggleAuth);
+  const logout = $("signOutBtn") || $("logoutBtn");
 
-  bindAppEvent("password", "keydown", event => {
-    if (event.key === "Enter") authenticate();
-  });
-
-  bindAppEvent("email", "keydown", event => {
-    if (event.key === "Enter") $("password")?.focus();
-  });
-
-  bindAppEvent(
-    "createBusinessBtn",
-    "click",
-    createBusiness
-  );
-
-  bindAppEvent("signOutBtn", "click", signOut);
-
-  bindAppEvent("menuBtn", "click", () => {
-    $("sidebar")?.classList.toggle("open");
-  });
-
-  bindAppEvent("cancelModal", "click", modalClose);
-
-  bindAppEvent("modalbg", "click", event => {
-    if (event.target === $("modalbg")) {
-      modalClose();
-    }
-  });
-
-  bindAppEvent("recordForm", "submit", event => {
-    event.preventDefault();
-    saveRecord(event);
-  });
-
-  bindAppEvent("searchCustomers", "input", render);
-  bindAppEvent("searchProducts", "input", render);
-
-  bindAppEvent("refreshInsights", "click", () => {
-    render();
-    msg("Business Brain refreshed.");
-  });
+  if (logout && !logout.dataset.appBound) {
+    logout.addEventListener("click", signOut);
+    logout.dataset.appBound = "true";
+  }
 
   document.querySelectorAll(".nav[data-page]").forEach(element => {
     if (element.dataset.appNavBound) return;
@@ -321,43 +545,20 @@ function wireButtons() {
     element.dataset.appNavBound = "true";
   });
 
-  document.querySelectorAll("[data-form]").forEach(element => {
-    if (element.dataset.appFormBound) return;
-
-    element.addEventListener("click", () => {
-      formOpen(element.dataset.form);
-    });
-
-    element.dataset.appFormBound = "true";
+  document.addEventListener("input", event => {
+    if (
+      event.target.id === "searchCustomers" ||
+      event.target.id === "searchProducts"
+    ) {
+      renderCurrentPage();
+    }
   });
-
-  document.querySelectorAll("[data-go]").forEach(element => {
-    if (element.dataset.appGoBound) return;
-
-    element.addEventListener("click", () => {
-      go(element.dataset.go);
-    });
-
-    element.dataset.appGoBound = "true";
-  });
-
-  document.querySelectorAll("[data-csv]").forEach(element => {
-    if (element.dataset.appCsvBound) return;
-
-    element.addEventListener("click", () => {
-      csv(element.dataset.csv);
-    });
-
-    element.dataset.appCsvBound = "true";
-  });
-
-  // VOICE MUNSHI
-  if (typeof initVoiceMunshi === "function") {
-    initVoiceMunshi();
-  }
 }
 
-// START APPLICATION
+// ============================================
+// APPLICATION START
+// ============================================
+
 async function startApp() {
   if (appLoading) return;
 
@@ -375,16 +576,17 @@ async function startApp() {
       await init();
     } else {
       $("app")?.classList.add("hidden");
-      $("setup")?.classList.add("hidden");
       $("auth")?.classList.remove("hidden");
     }
 
   } catch (error) {
     console.error("Application startup:", error);
 
-    if ($("authStatus")) {
-      $("authStatus").textContent =
-        "Login service failed: " + error.message;
+    if (typeof setAuthStatus === "function") {
+      setAuthStatus(
+        "Application startup failed: " + error.message,
+        true
+      );
     } else {
       msg("Application startup failed.");
     }
@@ -394,5 +596,4 @@ async function startApp() {
   }
 }
 
-// START ON PAGE LOAD
 startApp();
