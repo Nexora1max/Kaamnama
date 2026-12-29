@@ -2,12 +2,33 @@
 "use strict";
 
 // ============================================
-// KAAMNAMA AI — MAIN APPLICATION V9
-// INTERNATIONAL SETTINGS INTEGRATION
+// KAAMNAMA AI — MAIN APPLICATION V10
+// INTERNATIONAL LANGUAGE INTEGRATION
+// English | Urdu | Arabic
 // ============================================
 
 let appLoading = false;
 let currentPage = "overview";
+
+// ============================================
+// TRANSLATION HELPER
+// ============================================
+
+function tx(key, fallback) {
+  if (typeof t === "function") {
+    const translated = t(key);
+
+    if (translated && translated !== key) {
+      return translated;
+    }
+  }
+
+  return fallback || key;
+}
+
+// ============================================
+// PAGE NAMES
+// ============================================
 
 const PAGE_NAMES = {
   overview: "Overview",
@@ -41,8 +62,9 @@ const PAGE_TRANSLATION_KEYS = {
 
 function translatedPageName(page) {
   const key = PAGE_TRANSLATION_KEYS[page];
-  return key && typeof t === "function"
-    ? t(key)
+
+  return key
+    ? tx(key, PAGE_NAMES[page])
     : PAGE_NAMES[page] || "Overview";
 }
 
@@ -50,37 +72,62 @@ function translatedPageName(page) {
 // PAGE TABLE
 // ============================================
 
-function pageTable(title, description, searchId, tableId, columns, addType) {
-  const addButton = addType && typeof formOpen === "function"
-    ? `<button class="btn primary" onclick="formOpen('${addType}')">+ Add New</button>`
-    : "";
+function pageTable(
+  title,
+  description,
+  searchId,
+  tableId,
+  columns,
+  addType
+) {
+  const addButton =
+    addType && typeof formOpen === "function"
+      ? `
+        <button class="btn primary"
+          onclick="formOpen('${addType}')">
+          + ${tx("addNew", "Add New")}
+        </button>
+      `
+      : "";
 
   return `
     <section class="module-page">
+
       <div class="page-heading">
         <div>
           <h2>${title}</h2>
           <p>${description}</p>
         </div>
+
         ${addButton}
       </div>
 
-      ${searchId ? `
-        <div class="module-toolbar">
-          <input id="${searchId}" type="search"
-            placeholder="Search ${title}..." autocomplete="off">
-        </div>
-      ` : ""}
+      ${
+        searchId
+          ? `
+            <div class="module-toolbar">
+              <input
+                id="${searchId}"
+                type="search"
+                placeholder="${tx("search", "Search")} ${title}..."
+                autocomplete="off">
+            </div>
+          `
+          : ""
+      }
 
       <div class="table-wrap">
         <table>
           <tbody id="${tableId}">
             <tr>
-              <td colspan="${columns}" class="empty">Loading...</td>
+              <td colspan="${columns}" class="empty">
+                ${tx("loading", "Loading...")}
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
+
     </section>
   `;
 }
@@ -94,86 +141,148 @@ function getPageTemplate(page) {
 
     analytics: `
       <section class="module-page">
-        <h2>Analytics & Reports</h2>
-        <p>Understand your business performance.</p>
+
+        <h2>${tx("analytics", "Analytics & Reports")}</h2>
+
+        <p>
+          ${tx(
+            "analyticsDescription",
+            "Understand your business performance."
+          )}
+        </p>
 
         <div class="stats-grid">
+
           <div class="stat-card">
-            <span>Total Sales</span>
+            <span>${tx("totalSales", "Total Sales")}</span>
             <strong id="aSales">0</strong>
           </div>
+
           <div class="stat-card">
-            <span>Expenses</span>
+            <span>${tx("totalExpenses", "Expenses")}</span>
             <strong id="aExpenses">0</strong>
           </div>
+
           <div class="stat-card">
-            <span>Payments</span>
+            <span>${tx("totalPayments", "Payments")}</span>
             <strong id="aPayments">0</strong>
           </div>
+
           <div class="stat-card">
-            <span>Net Result</span>
+            <span>${tx("netResult", "Net Result")}</span>
             <strong id="aNet">0</strong>
           </div>
+
         </div>
 
         <div class="panel">
-          <h3>Sales Performance</h3>
+          <h3>${tx("salesPerformance", "Sales Performance")}</h3>
           <canvas id="chart"></canvas>
         </div>
+
       </section>
     `,
 
     customers: pageTable(
-      "Customers & Udhaar",
-      "Manage customer accounts and outstanding balances.",
-      "searchCustomers", "customersRows", 7, "customers"
+      tx("customers", "Customers & Udhaar"),
+      tx(
+        "customersDescription",
+        "Manage customer accounts and outstanding balances."
+      ),
+      "searchCustomers",
+      "customersRows",
+      7,
+      "customers"
     ),
 
     products: pageTable(
-      "Products & Stock",
-      "Manage products, prices and inventory.",
-      "searchProducts", "productsRows", 7, "products"
+      tx("products", "Products & Stock"),
+      tx(
+        "productsDescription",
+        "Manage products, prices and inventory."
+      ),
+      "searchProducts",
+      "productsRows",
+      7,
+      "products"
     ),
 
     sales: pageTable(
-      "Sales & Invoices",
-      "Track sales and customer invoices.",
-      null, "salesRows", 7, "sales"
+      tx("sales", "Sales & Invoices"),
+      tx(
+        "salesDescription",
+        "Track sales and customer invoices."
+      ),
+      null,
+      "salesRows",
+      7,
+      "sales"
     ),
 
     purchases: pageTable(
-      "Purchases",
-      "Track purchases and purchase records.",
-      null, "purchasesRows", 7, "purchases"
+      tx("purchases", "Purchases"),
+      tx(
+        "purchasesDescription",
+        "Track purchases and purchase records."
+      ),
+      null,
+      "purchasesRows",
+      7,
+      "purchases"
     ),
 
     suppliers: pageTable(
-      "Suppliers",
-      "Manage suppliers and outstanding payables.",
-      null, "suppliersRows", 7, "suppliers"
+      tx("suppliers", "Suppliers"),
+      tx(
+        "suppliersDescription",
+        "Manage suppliers and outstanding payables."
+      ),
+      null,
+      "suppliersRows",
+      7,
+      "suppliers"
     ),
 
     payments: pageTable(
-      "Payments",
-      "Track received and paid transactions.",
-      null, "paymentsRows", 6, "payments"
+      tx("payments", "Payments"),
+      tx(
+        "paymentsDescription",
+        "Track received and paid transactions."
+      ),
+      null,
+      "paymentsRows",
+      6,
+      "payments"
     ),
 
     expenses: pageTable(
-      "Expenses",
-      "Monitor business expenses.",
-      null, "expensesRows", 5, "expenses"
+      tx("expenses", "Expenses"),
+      tx(
+        "expensesDescription",
+        "Monitor business expenses."
+      ),
+      null,
+      "expensesRows",
+      5,
+      "expenses"
     ),
 
     "business-brain": `
       <section class="module-page">
+
         <div class="page-heading">
           <div>
-            <h2>Business Brain</h2>
-            <p>Business insights and performance analysis.</p>
+            <h2>${tx("brain", "Business Brain")}</h2>
+            <p>
+              ${tx(
+                "brainDescription",
+                "Business insights and performance analysis."
+              )}
+            </p>
           </div>
+
           <button class="btn primary" id="refreshInsights">
-            Refresh
+            ${tx("refresh", "Refresh")}
           </button>
         </div>
 
@@ -181,79 +290,130 @@ function getPageTemplate(page) {
         <div id="insightCards"></div>
 
         <div class="panel">
-          <h3>Top Customers</h3>
-          <table><tbody id="topCustomersRows"></tbody></table>
+          <h3>${tx("topCustomers", "Top Customers")}</h3>
+          <table>
+            <tbody id="topCustomersRows"></tbody>
+          </table>
         </div>
 
         <div class="panel">
-          <h3>Stock Insights</h3>
-          <table><tbody id="stockBrainRows"></tbody></table>
+          <h3>${tx("stockInsights", "Stock Insights")}</h3>
+          <table>
+            <tbody id="stockBrainRows"></tbody>
+          </table>
         </div>
 
         <div class="panel">
-          <h3>Expense Insights</h3>
-          <table><tbody id="expenseBrainRows"></tbody></table>
+          <h3>${tx("expenseInsights", "Expense Insights")}</h3>
+          <table>
+            <tbody id="expenseBrainRows"></tbody>
+          </table>
         </div>
 
         <div class="panel">
-          <h3>Customer Outstanding</h3>
-          <table><tbody id="debtRows"></tbody></table>
+          <h3>${tx("customerOutstanding", "Customer Outstanding")}</h3>
+          <table>
+            <tbody id="debtRows"></tbody>
+          </table>
         </div>
 
         <div class="panel">
-          <h3>Supplier Payables</h3>
-          <table><tbody id="payableRows"></tbody></table>
+          <h3>${tx("supplierPayables", "Supplier Payables")}</h3>
+          <table>
+            <tbody id="payableRows"></tbody>
+          </table>
         </div>
+
       </section>
     `,
 
     "voice-munshi": `
       <section class="module-page">
+
         <div class="page-heading">
           <div>
-            <h2>Voice Munshi</h2>
-            <p>Use voice commands to work with your business.</p>
+            <h2>${tx("voice", "Voice Munshi")}</h2>
+            <p>
+              ${tx(
+                "voiceDescription",
+                "Use voice commands to work with your business."
+              )}
+            </p>
           </div>
         </div>
 
         <div class="panel voice-panel">
-          <label for="voiceLanguage">Recognition Language</label>
+
+          <label for="voiceLanguage">
+            ${tx("recognitionLanguage", "Recognition Language")}
+          </label>
 
           <select id="voiceLanguage">
             <option value="ur-PK">Urdu</option>
             <option value="en-US">English</option>
           </select>
 
-          <div id="voiceStatus">Ready</div>
+          <div id="voiceStatus">
+            ${tx("ready", "Ready")}
+          </div>
 
-          <textarea id="voiceText"
-            placeholder="Your voice transcription will appear here..."></textarea>
+          <textarea
+            id="voiceText"
+            placeholder="${tx(
+              "voicePlaceholder",
+              "Your voice transcription will appear here..."
+            )}">
+          </textarea>
 
           <div class="button-row">
+
             <button class="btn primary" id="voiceBtn">
-              Start Listening
+              ${tx("startListening", "Start Listening")}
             </button>
-            <button class="btn" id="voiceStopBtn">Stop</button>
-            <button class="btn" id="voiceSaveBtn">Save Note</button>
+
+            <button class="btn" id="voiceStopBtn">
+              ${tx("stop", "Stop")}
+            </button>
+
+            <button class="btn" id="voiceSaveBtn">
+              ${tx("saveNote", "Save Note")}
+            </button>
+
           </div>
+
         </div>
       </section>
     `,
 
     settings: `
       <section class="module-page">
+
         <div class="page-heading">
           <div>
-            <h2 data-i18n="settings">Settings</h2>
-            <p>Manage your application preferences.</p>
+            <h2>${tx("settings", "Settings")}</h2>
+            <p>
+              ${tx(
+                "settingsDescription",
+                "Manage your application preferences."
+              )}
+            </p>
           </div>
         </div>
 
         <div class="panel">
-          <h3>🌍 Language & Region</h3>
-          <p>Choose the language of your workspace.</p>
 
-          <label for="appLanguage">Application Language</label>
+          <h3>🌍 ${tx("languageRegion", "Language & Region")}</h3>
+
+          <p>
+            ${tx(
+              "chooseLanguage",
+              "Choose the language of your workspace."
+            )}
+          </p>
+
+          <label for="appLanguage">
+            ${tx("applicationLanguage", "Application Language")}
+          </label>
 
           <select id="appLanguage">
             <option value="en">English</option>
@@ -261,24 +421,30 @@ function getPageTemplate(page) {
             <option value="ar">العربية — Arabic</option>
           </select>
 
-          <p id="languageStatus" aria-live="polite">
-            Current language: English
-          </p>
+          <p id="languageStatus" aria-live="polite"></p>
 
           <div class="divider"></div>
 
-          <h3>Language display</h3>
+          <h3>${tx("languageDisplay", "Language Display")}</h3>
+
           <p>
-            Urdu and Arabic use right-to-left layout.
-            English uses left-to-right layout.
+            ${tx(
+              "languageDirectionDescription",
+              "Urdu and Arabic use right-to-left layout. English uses left-to-right layout."
+            )}
           </p>
+
         </div>
       </section>
     `
   };
 
   return templates[page] ||
-    `<section class="module-page"><h2>Page not found</h2></section>`;
+    `
+      <section class="module-page">
+        <h2>${tx("pageNotFound", "Page not found")}</h2>
+      </section>
+    `;
 }
 
 // ============================================
@@ -291,24 +457,31 @@ function renderSettings() {
 
   if (!selector) return;
 
-  const activeLanguage =
+  selector.value =
     typeof currentLanguage === "string"
       ? currentLanguage
       : "en";
 
-  selector.value = activeLanguage;
-
   function updateStatus() {
-    const language = LANGUAGES[activeLanguage] ||
-      LANGUAGES.en;
+    const active =
+      typeof currentLanguage === "string"
+        ? currentLanguage
+        : "en";
 
-    if (status) {
+    const language =
+      LANGUAGES?.[active] || LANGUAGES?.en;
+
+    if (status && language) {
       status.textContent =
-        "Current language: " + language.name;
+        tx("currentLanguage", "Current language") +
+        ": " +
+        language.name;
     }
   }
 
   updateStatus();
+
+  if (selector.dataset.languageBound) return;
 
   selector.addEventListener("change", () => {
     const selected = selector.value;
@@ -320,15 +493,17 @@ function renderSettings() {
 
     applyLanguage(selected);
 
-    if (status) {
-      status.textContent =
-        "Current language: " +
-        (LANGUAGES[selected]?.name || "English");
-    }
+    updateStatus();
 
-    go("settings");
-    msg("Language preference updated.");
+    msg(
+      tx(
+        "languageUpdated",
+        "Language preference updated."
+      )
+    );
   });
+
+  selector.dataset.languageBound = "true";
 }
 
 // ============================================
@@ -345,23 +520,47 @@ function showSetup() {
 
   container.innerHTML = `
     <section class="module-page setup-page">
-      <h2>Create Your Business Workspace</h2>
-      <p>Enter your business details to get started.</p>
+
+      <h2>
+        ${tx(
+          "createWorkspace",
+          "Create Your Business Workspace"
+        )}
+      </h2>
+
+      <p>
+        ${tx(
+          "setupDescription",
+          "Enter your business details to get started."
+        )}
+      </p>
 
       <form id="businessSetupForm">
-        <label>Business Name</label>
-        <input id="bname" required placeholder="Your business name">
 
-        <label>Business Type</label>
-        <input id="btype" placeholder="Wholesale, Retail, General">
+        <label>${tx("businessName", "Business Name")}</label>
+        <input
+          id="bname"
+          required
+          placeholder="${tx("businessName", "Business Name")}">
 
-        <label>Phone</label>
-        <input id="bphone" type="tel" placeholder="Phone number">
+        <label>${tx("businessType", "Business Type")}</label>
+        <input
+          id="btype"
+          placeholder="Wholesale, Retail, General">
 
-        <label>Address</label>
-        <input id="baddress" placeholder="Business address">
+        <label>${tx("phone", "Phone")}</label>
+        <input
+          id="bphone"
+          type="tel"
+          placeholder="${tx("phone", "Phone number")}">
 
-        <label>Currency</label>
+        <label>${tx("address", "Address")}</label>
+        <input
+          id="baddress"
+          placeholder="${tx("address", "Business address")}">
+
+        <label>${tx("currency", "Currency")}</label>
+
         <select id="bcurrency">
           <option value="PKR">PKR — Pakistani Rupee</option>
           <option value="USD">USD — US Dollar</option>
@@ -371,17 +570,30 @@ function showSetup() {
           <option value="AED">AED — UAE Dirham</option>
         </select>
 
-        <button class="btn primary" id="createBusinessBtn" type="submit">
-          Create Workspace
+        <button
+          class="btn primary"
+          id="createBusinessBtn"
+          type="submit">
+
+          ${tx("createWorkspace", "Create Workspace")}
+
         </button>
+
       </form>
     </section>
   `;
 
-  $("businessSetupForm")?.addEventListener("submit", event => {
-    event.preventDefault();
-    createBusiness();
-  });
+  if (typeof translateDOM === "function") {
+    translateDOM(container);
+  }
+
+  $("businessSetupForm")?.addEventListener(
+    "submit",
+    event => {
+      event.preventDefault();
+      createBusiness();
+    }
+  );
 }
 
 // ============================================
@@ -445,6 +657,7 @@ async function createBusiness() {
   }
 
   const button = $("createBusinessBtn");
+
   if (button) button.disabled = true;
 
   try {
@@ -472,11 +685,15 @@ async function createBusiness() {
     currency = data.currency || "PKR";
 
     msg("Business workspace created.");
+
     await launch();
 
   } catch (error) {
     console.error("Business creation:", error);
-    msg("Business creation failed: " + error.message);
+
+    msg(
+      "Business creation failed: " + error.message
+    );
 
   } finally {
     if (button) button.disabled = false;
@@ -500,7 +717,8 @@ async function launch() {
   }
 
   if ($("userEmail")) {
-    $("userEmail").textContent = user?.email || "User";
+    $("userEmail").textContent =
+      user?.email || "User";
   }
 
   if ($("userAvatar")) {
@@ -534,7 +752,12 @@ async function loadAll() {
       D[table] = data || [];
 
     } catch (error) {
-      console.error("Loading table:", table, error);
+      console.error(
+        "Loading table:",
+        table,
+        error
+      );
+
       D[table] = [];
     }
   }
@@ -551,6 +774,16 @@ function renderCurrentPage() {
     if (typeof renderDashboard === "function") {
       renderDashboard();
     }
+
+    const dashboardContainer = $("pageContainer");
+
+    if (
+      dashboardContainer &&
+      typeof translateDOM === "function"
+    ) {
+      translateDOM(dashboardContainer);
+    }
+
     return;
   }
 
@@ -559,11 +792,9 @@ function renderCurrentPage() {
 
   container.innerHTML = getPageTemplate(page);
 
-  // Translate static data-i18n elements.
-  if (typeof applyLanguage === "function") {
-    document.querySelectorAll("[data-i18n]").forEach(element => {
-      element.textContent = t(element.dataset.i18n);
-    });
+  // Translate dynamically generated page elements.
+  if (typeof translateDOM === "function") {
+    translateDOM(container);
   }
 
   const renderers = {
@@ -582,11 +813,18 @@ function renderCurrentPage() {
 
   const functionName = renderers[page];
 
-  if (functionName && typeof window[functionName] === "function") {
+  if (
+    functionName &&
+    typeof window[functionName] === "function"
+  ) {
     try {
       window[functionName]();
+
     } catch (error) {
-      console.error(functionName + " failed:", error);
+      console.error(
+        functionName + " failed:",
+        error
+      );
     }
   }
 
@@ -596,9 +834,18 @@ function renderCurrentPage() {
   ) {
     try {
       renderInsights();
+
     } catch (error) {
-      console.error("renderInsights failed:", error);
+      console.error(
+        "renderInsights failed:",
+        error
+      );
     }
+  }
+
+  // Translate page again after module renderer.
+  if (typeof translateDOM === "function") {
+    translateDOM(container);
   }
 }
 
@@ -607,8 +854,13 @@ function renderCurrentPage() {
 // ============================================
 
 function go(page) {
-  if (page === "insights") page = "business-brain";
-  if (page === "voice") page = "voice-munshi";
+  if (page === "insights") {
+    page = "business-brain";
+  }
+
+  if (page === "voice") {
+    page = "voice-munshi";
+  }
 
   if (!PAGE_NAMES[page]) {
     console.warn("Unknown page:", page);
@@ -618,30 +870,35 @@ function go(page) {
   currentPage = page;
 
   if ($("pageTitle")) {
-    $("pageTitle").textContent = translatedPageName(page);
+    $("pageTitle").textContent =
+      translatedPageName(page);
   }
 
-  document.querySelectorAll(".nav[data-page]").forEach(element => {
-    const navPage = element.dataset.page;
+  document
+    .querySelectorAll(".nav[data-page]")
+    .forEach(element => {
 
-    element.classList.toggle(
-      "active",
-      navPage === page
-    );
+      const navPage = element.dataset.page;
 
-    if (PAGE_TRANSLATION_KEYS[navPage]) {
-      const original = PAGE_NAMES[navPage];
-      const key = PAGE_TRANSLATION_KEYS[navPage];
+      element.classList.toggle(
+        "active",
+        navPage === page
+      );
 
-      const iconText = element.textContent
-        .trim()
-        .match(/^[^\p{L}\p{N}]+/u)?.[0] || "";
+      if (PAGE_TRANSLATION_KEYS[navPage]) {
+        const original = PAGE_NAMES[navPage];
+        const key = PAGE_TRANSLATION_KEYS[navPage];
 
-      element.textContent =
-        iconText + " " +
-        (typeof t === "function" ? t(key) : original);
-    }
-  });
+        const iconText = element.textContent
+          .trim()
+          .match(/^[^\p{L}\p{N}]+/u)?.[0] || "";
+
+        element.textContent =
+          iconText +
+          " " +
+          tx(key, original);
+      }
+    });
 
   $("sidebar")?.classList.remove("open");
 
@@ -658,7 +915,13 @@ function tableRows(id, rows, columns) {
 
   element.innerHTML = rows.length
     ? rows.join("")
-    : `<tr><td class="empty" colspan="${columns}">No records yet</td></tr>`;
+    : `
+      <tr>
+        <td class="empty" colspan="${columns}">
+          ${tx("noRecords", "No records yet")}
+        </td>
+      </tr>
+    `;
 }
 
 // ============================================
@@ -671,17 +934,21 @@ function action(table, id) {
 
   return `
     <button class="btn"
-      onclick="typeof editRecord==='function'
-      ? editRecord('${safeTable}','${safeId}')
-      : msg('Edit function is not connected yet.')">
-      Edit
+      onclick="
+        typeof editRecord === 'function'
+        ? editRecord('${safeTable}','${safeId}')
+        : msg('Edit function is not connected yet.')
+      ">
+      ${tx("edit", "Edit")}
     </button>
 
     <button class="btn red"
-      onclick="typeof deleteRecord==='function'
-      ? deleteRecord('${safeTable}','${safeId}')
-      : msg('Delete function is not connected yet.')">
-      Delete
+      onclick="
+        typeof deleteRecord === 'function'
+        ? deleteRecord('${safeTable}','${safeId}')
+        : msg('Delete function is not connected yet.')
+      ">
+      ${tx("delete", "Delete")}
     </button>
   `;
 }
@@ -701,37 +968,47 @@ function wireButtons() {
     menu.dataset.appBound = "true";
   }
 
-  const logout = $("signOutBtn") || $("logoutBtn");
+  const logout =
+    $("signOutBtn") || $("logoutBtn");
 
   if (logout && !logout.dataset.appBound) {
     logout.addEventListener("click", signOut);
     logout.dataset.appBound = "true";
   }
 
-  document.querySelectorAll(".nav[data-page]").forEach(element => {
-    if (element.dataset.appNavBound) return;
+  document
+    .querySelectorAll(".nav[data-page]")
+    .forEach(element => {
 
-    element.addEventListener("click", () => {
-      go(element.dataset.page);
+      if (element.dataset.appNavBound) return;
+
+      element.addEventListener("click", () => {
+        go(element.dataset.page);
+      });
+
+      element.dataset.appNavBound = "true";
     });
 
-    element.dataset.appNavBound = "true";
-  });
+  if (!document.body.dataset.searchBound) {
+    document.addEventListener("input", event => {
 
-  document.addEventListener("input", event => {
-    if (
-      event.target.id === "searchCustomers" ||
-      event.target.id === "searchProducts"
-    ) {
-      const renderer = event.target.id === "searchCustomers"
-        ? renderCustomers
-        : renderProducts;
+      if (
+        event.target.id === "searchCustomers" ||
+        event.target.id === "searchProducts"
+      ) {
+        const renderer =
+          event.target.id === "searchCustomers"
+            ? renderCustomers
+            : renderProducts;
 
-      if (typeof renderer === "function") {
-        renderer();
+        if (typeof renderer === "function") {
+          renderer();
+        }
       }
-    }
-  });
+    });
+
+    document.body.dataset.searchBound = "true";
+  }
 }
 
 // ============================================
@@ -741,16 +1018,46 @@ function wireButtons() {
 document.addEventListener(
   "kaamnama:languageChanged",
   event => {
-    document.documentElement.lang = event.detail.language;
-    document.documentElement.dir = event.detail.direction;
+
+    const language =
+      event.detail?.language || "en";
+
+    const direction =
+      event.detail?.direction ||
+      (language === "en" ? "ltr" : "rtl");
+
+    document.documentElement.lang = language;
+    document.documentElement.dir = direction;
+
+    document.body.dir = direction;
 
     if ($("pageTitle")) {
       $("pageTitle").textContent =
         translatedPageName(currentPage);
     }
 
-    // Refresh visible page after language change.
-    if ($("app") && !$("app").classList.contains("hidden")) {
+    document
+      .querySelectorAll(".nav[data-page]")
+      .forEach(element => {
+
+        const navPage = element.dataset.page;
+        const key = PAGE_TRANSLATION_KEYS[navPage];
+
+        if (!key) return;
+
+        const iconText = element.textContent
+          .trim()
+          .match(/^[^\p{L}\p{N}]+/u)?.[0] || "";
+
+        element.textContent =
+          iconText + " " +
+          tx(key, PAGE_NAMES[navPage]);
+      });
+
+    if (
+      $("app") &&
+      !$("app").classList.contains("hidden")
+    ) {
       renderCurrentPage();
     }
   }
@@ -779,19 +1086,25 @@ async function startApp() {
     if (sessionUser) {
       user = sessionUser;
       await init();
+
     } else {
       $("app")?.classList.add("hidden");
       $("auth")?.classList.remove("hidden");
     }
 
   } catch (error) {
-    console.error("Application startup:", error);
+    console.error(
+      "Application startup:",
+      error
+    );
 
     if (typeof setAuthStatus === "function") {
       setAuthStatus(
-        "Application startup failed: " + error.message,
+        "Application startup failed: " +
+        error.message,
         true
       );
+
     } else {
       msg("Application startup failed.");
     }
