@@ -2,8 +2,8 @@
 "use strict";
 
 // ==================================================
-// KAAMNAMA AI — INTERNATIONAL LANGUAGE ENGINE V2
-// English | Urdu | Arabic
+// KAAMNAMA AI — INTERNATIONAL LANGUAGE ENGINE V3
+// English | Urdu | Arabic | RTL READY
 // ==================================================
 
 const LANGUAGES = {
@@ -17,7 +17,6 @@ const LANGUAGES = {
 // ==================================================
 
 const TRANSLATIONS = {
-
   en: {
     overview: "Overview",
     analytics: "Analytics & Reports",
@@ -377,7 +376,7 @@ function getSavedLanguage() {
   try {
     const saved = localStorage.getItem("kaamnama_language");
     return LANGUAGES[saved] ? saved : "en";
-  } catch {
+  } catch (error) {
     return "en";
   }
 }
@@ -430,6 +429,8 @@ function translateElement(element) {
 // ==================================================
 
 function translateDOM(root = document) {
+  if (!root || !root.querySelectorAll) return;
+
   const selectors = [
     "[data-i18n]",
     "[data-i18n-placeholder]",
@@ -441,44 +442,71 @@ function translateDOM(root = document) {
   selectors.forEach(selector => {
     root.querySelectorAll(selector).forEach(translateElement);
   });
+
+  // Also translate root itself when it is a marked element.
+  if (root.nodeType === 1) {
+    translateElement(root);
+  }
 }
 
 // ==================================================
-// APPLY LANGUAGE
+// APPLY LANGUAGE — GLOBAL RTL / LTR
 // ==================================================
 
 function applyLanguage(language) {
-  if (!LANGUAGES[language]) {
-    language = "en";
+  const selectedLanguage = LANGUAGES[language]
+    ? language
+    : "en";
+
+  currentLanguage = selectedLanguage;
+
+  const settings = LANGUAGES[selectedLanguage];
+  const direction = settings.direction;
+
+  // Set actual HTML language and direction.
+  document.documentElement.setAttribute(
+    "lang",
+    selectedLanguage
+  );
+
+  document.documentElement.setAttribute(
+    "dir",
+    direction
+  );
+
+  // Set body direction too.
+  if (document.body) {
+    document.body.setAttribute("dir", direction);
+    document.body.style.direction = direction;
   }
 
-  currentLanguage = language;
+  // Update text alignment direction globally.
+  document.documentElement.style.direction = direction;
 
-  const settings = LANGUAGES[language];
+  // Translate current visible interface.
+  translateDOM(document);
 
-  document.documentElement.lang = language;
-  document.documentElement.dir = settings.direction;
-
-  document.body.dir = settings.direction;
-
-  translateDOM();
-
+  // Save language preference.
   try {
-    localStorage.setItem("kaamnama_language", language);
+    localStorage.setItem(
+      "kaamnama_language",
+      selectedLanguage
+    );
   } catch (error) {
     console.warn("Language preference could not be saved.");
   }
 
+  // Notify app.js and other modules.
   document.dispatchEvent(
     new CustomEvent("kaamnama:languageChanged", {
       detail: {
-        language,
-        direction: settings.direction
+        language: selectedLanguage,
+        direction: direction
       }
     })
   );
 
-  return language;
+  return selectedLanguage;
 }
 
 // ==================================================
@@ -486,11 +514,13 @@ function applyLanguage(language) {
 // ==================================================
 
 function getLanguageOptions() {
-  return Object.entries(LANGUAGES).map(([code, details]) => ({
-    code,
-    name: details.name,
-    direction: details.direction
-  }));
+  return Object.entries(LANGUAGES).map(
+    ([code, details]) => ({
+      code,
+      name: details.name,
+      direction: details.direction
+    })
+  );
 }
 
 // ==================================================
@@ -501,5 +531,34 @@ function initLanguage() {
   return applyLanguage(getSavedLanguage());
 }
 
-// Initialize when file loads
+// ==================================================
+// OBSERVE DYNAMICALLY CREATED ELEMENTS
+// ==================================================
+
+function observeLanguageChanges() {
+  if (!document.body || typeof MutationObserver === "undefined") {
+    return;
+  }
+
+  const observer = new MutationObserver(records => {
+    records.forEach(record => {
+      record.addedNodes.forEach(node => {
+        if (node.nodeType === 1) {
+          translateDOM(node);
+        }
+      });
+    });
+  });
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+}
+
+// ==================================================
+// START ENGINE
+// ==================================================
+
 initLanguage();
+observeLanguageChanges();
