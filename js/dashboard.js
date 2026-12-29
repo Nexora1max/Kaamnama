@@ -1,14 +1,16 @@
+
 "use strict";
 
 /* =====================================================
-   KAAMNAMA AI V8 — DIAMOND DASHBOARD
+   KAAMNAMA AI V8 — DIAMOND DASHBOARD DATA FIX
 ===================================================== */
 
 function renderDashboard() {
   const container = document.getElementById("pageContainer");
   if (!container) return;
 
-  const data = window.D || {};
+  // ACCESS GLOBAL LEXICAL VARIABLES FROM CONFIG.JS
+  const data = typeof D !== "undefined" ? D : {};
 
   const customers = data.customers || [];
   const products = data.products || [];
@@ -21,12 +23,14 @@ function renderDashboard() {
   const number = value => Number(value) || 0;
 
   const totalSales = sales.reduce(
-    (sum, item) => sum + number(item.total_amount ?? item.total),
+    (sum, item) =>
+      sum + number(item.total_amount ?? item.total),
     0
   );
 
   const totalPurchases = purchases.reduce(
-    (sum, item) => sum + number(item.total_amount ?? item.total),
+    (sum, item) =>
+      sum + number(item.total_amount ?? item.total),
     0
   );
 
@@ -69,7 +73,14 @@ function renderDashboard() {
     return stock <= minimum;
   });
 
-  const currencyCode = window.currency || "PKR";
+  // USE CONFIG.JS GLOBAL VARIABLES
+  const currencyCode =
+    typeof currency !== "undefined" ? currency : "PKR";
+
+  const businessName =
+    typeof business !== "undefined"
+      ? business?.business_name || "My Business"
+      : "My Business";
 
   function formatMoney(value) {
     try {
@@ -93,15 +104,24 @@ function renderDashboard() {
     })[char]);
   }
 
+  function formatDate(value) {
+    if (!value) return "-";
+
+    const parsed = new Date(value);
+
+    if (Number.isNaN(parsed.getTime())) {
+      return safe(value);
+    }
+
+    return parsed.toLocaleDateString();
+  }
+
   const recentSales = [...sales]
     .sort((a, b) =>
       new Date(b.created_at || b.date || 0) -
       new Date(a.created_at || a.date || 0)
     )
     .slice(0, 5);
-
-  const businessName =
-    window.business?.business_name || "My Business";
 
   container.innerHTML = `
 
@@ -119,7 +139,7 @@ function renderDashboard() {
       <div class="card">
         <div class="statlabel">Total Sales</div>
         <div class="stat">${formatMoney(totalSales)}</div>
-        <div class="note">Recorded sales</div>
+        <div class="note">${sales.length} recorded sales</div>
       </div>
 
       <div class="card">
@@ -211,7 +231,6 @@ function renderDashboard() {
             <th>Due</th>
           </tr>
         </thead>
-
         <tbody>
           ${
             recentSales.length
@@ -225,7 +244,7 @@ function renderDashboard() {
                   return `
                     <tr>
                       <td>${safe(item.invoice_number || item.id || "Sale")}</td>
-                      <td>${safe(item.created_at || item.date || "-")}</td>
+                      <td>${formatDate(item.created_at || item.date)}</td>
                       <td>${formatMoney(total)}</td>
                       <td>${formatMoney(paid)}</td>
                       <td>${formatMoney(due)}</td>
@@ -253,7 +272,6 @@ function renderDashboard() {
             <th>Minimum Stock</th>
           </tr>
         </thead>
-
         <tbody>
           ${
             lowStock.length
@@ -278,9 +296,8 @@ function renderDashboard() {
     <div class="card insight">
       <h3>Business Brain</h3>
       <p class="recommendation-text">
-        Your dashboard is displaying records currently loaded from your
-        business database. Review outstanding customer balances,
-        supplier payables and low-stock alerts regularly.
+        Your business records are loaded from your database.
+        Review customer balances, supplier payables and stock alerts.
       </p>
       <button class="btn primary" data-go="business-brain">
         Open Business Brain
