@@ -1,7 +1,7 @@
 
 "use strict";
 
-// KAAMNAMA AI AUTHENTICATION
+// KAAMNAMA AI — AUTHENTICATION FIX
 
 let authMode = "login";
 let authLoading = false;
@@ -19,10 +19,7 @@ async function ensureSupabase() {
     }
   }
 
-  if (
-    !window.supabase ||
-    !window.supabase.createClient
-  ) {
+  if (!window.supabase?.createClient) {
     throw new Error("Supabase library load nahi hui.");
   }
 
@@ -34,12 +31,12 @@ async function ensureSupabase() {
   return db;
 }
 
-// AUTH STATUS
+// AUTH MESSAGE
 function setAuthStatus(message, isError = false) {
   const element =
-    document.getElementById("authStatus") ||
-    document.getElementById("authMessage") ||
-    document.getElementById("authError");
+    $("authMessage") ||
+    $("authStatus") ||
+    $("authError");
 
   if (!element) {
     console.log(message);
@@ -47,50 +44,24 @@ function setAuthStatus(message, isError = false) {
   }
 
   element.textContent = message;
-
-  element.style.color = isError
-    ? "#ff6b81"
-    : "";
+  element.style.color = isError ? "#ff6b81" : "";
 }
 
-// SWITCH LOGIN / SIGNUP
-function toggleAuth() {
-  if (authLoading) return;
+// LOADING STATE
+function setAuthLoading(loading) {
+  authLoading = loading;
 
-  authMode =
-    authMode === "login"
-      ? "signup"
-      : "login";
+  const button = $("loginBtn") || $("authBtn");
 
-  const title = $("authTitle");
-  const button = $("authBtn");
-  const switchText = $("authSwitch");
+  if (!button) return;
 
-  if (title) {
-    title.textContent =
-      authMode === "login"
-        ? "Welcome Back"
-        : "Create Account";
-  }
-
-  if (button) {
-    button.textContent =
-      authMode === "login"
-        ? "Login"
-        : "Create Account";
-  }
-
-  if (switchText) {
-    switchText.textContent =
-      authMode === "login"
-        ? "Don't have an account? Sign Up"
-        : "Already have an account? Login";
-  }
-
-  setAuthStatus("");
+  button.disabled = loading;
+  button.textContent = loading
+    ? "Please wait..."
+    : "Sign In";
 }
 
-// GET AUTH INPUTS
+// AUTH INPUTS
 function getAuthInput(ids) {
   for (const id of ids) {
     const element = $(id);
@@ -103,25 +74,10 @@ function getAuthInput(ids) {
   return "";
 }
 
-// SET LOADING STATE
-function setAuthLoading(loading) {
-  authLoading = loading;
-
-  const button = $("authBtn");
-
-  if (!button) return;
-
-  button.disabled = loading;
-
-  button.textContent = loading
-    ? "Please wait..."
-    : authMode === "login"
-      ? "Login"
-      : "Create Account";
-}
-
 // LOGIN / SIGNUP
-async function authenticate() {
+async function authenticate(event) {
+  if (event) event.preventDefault();
+
   if (authLoading) return;
 
   setAuthLoading(true);
@@ -132,21 +88,19 @@ async function authenticate() {
     const client = await ensureSupabase();
 
     const email = getAuthInput([
+      "loginEmail",
       "authEmail",
-      "email",
-      "loginEmail"
+      "email"
     ]);
 
     const password = getAuthInput([
+      "loginPassword",
       "authPassword",
-      "password",
-      "loginPassword"
+      "password"
     ]);
 
     if (!email || !password) {
-      throw new Error(
-        "Email aur password enter karo."
-      );
+      throw new Error("Email aur password enter karo.");
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -154,9 +108,7 @@ async function authenticate() {
     }
 
     if (password.length < 6) {
-      throw new Error(
-        "Password kam az kam 6 characters ka hona chahiye."
-      );
+      throw new Error("Password kam az kam 6 characters ka hona chahiye.");
     }
 
     let result;
@@ -173,15 +125,13 @@ async function authenticate() {
       });
     }
 
-    if (result.error) {
-      throw result.error;
-    }
+    if (result.error) throw result.error;
 
     user = result.data.user || null;
 
     if (authMode === "signup" && !result.data.session) {
       setAuthStatus(
-        "Account created! Email confirmation check karo."
+        "Account created. Email confirmation check karo."
       );
       return;
     }
@@ -190,26 +140,37 @@ async function authenticate() {
       throw new Error("User account nahi mila.");
     }
 
-    setAuthStatus("Login successful!");
+    setAuthStatus("Login successful. Workspace loading...");
 
-    if (typeof startApp === "function") {
-      await startApp();
-    } else if (typeof init === "function") {
-      await init();
-    } else {
-      throw new Error("App initialization function nahi mili.");
-    }
+    await init();
 
   } catch (error) {
     console.error("Authentication error:", error);
-
-    setAuthStatus(
-      error.message || "Authentication failed.",
-      true
-    );
+    setAuthStatus(error.message || "Login failed.", true);
 
   } finally {
     setAuthLoading(false);
+  }
+}
+
+// SESSION RESTORE
+async function restoreSession() {
+  try {
+    const client = await ensureSupabase();
+
+    const { data, error } =
+      await client.auth.getSession();
+
+    if (error) throw error;
+
+    user = data.session?.user || null;
+
+    return user;
+
+  } catch (error) {
+    console.error("Session restore error:", error);
+    user = null;
+    return null;
   }
 }
 
@@ -230,30 +191,22 @@ async function signOut() {
 
   } catch (error) {
     console.error("Logout error:", error);
-
     msg("Logout failed: " + error.message);
   }
 }
 
-// RESTORE EXISTING SESSION
-async function restoreSession() {
-  try {
-    const client = await ensureSupabase();
+// CONNECT LOGIN FORM
+const loginForm = $("loginForm");
 
-    const { data, error } =
-      await client.auth.getSession();
+if (loginForm && !loginForm.dataset.authBound) {
+  loginForm.addEventListener("submit", authenticate);
+  loginForm.dataset.authBound = "true";
+}
 
-    if (error) throw error;
+// CONNECT LOGOUT BUTTON
+const logoutButton = $("logoutBtn") || $("signOutBtn");
 
-    user = data.session?.user || null;
-
-    return user;
-
-  } catch (error) {
-    console.error("Session restore error:", error);
-
-    user = null;
-
-    return null;
-  }
+if (logoutButton && !logoutButton.dataset.authBound) {
+  logoutButton.addEventListener("click", signOut);
+  logoutButton.dataset.authBound = "true";
 }
