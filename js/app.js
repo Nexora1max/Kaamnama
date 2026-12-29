@@ -2,8 +2,8 @@
 "use strict";
 
 // ============================================
-// KAAMNAMA AI — MAIN APPLICATION V8
-// Dynamic Navigation + Module Integration
+// KAAMNAMA AI — MAIN APPLICATION V9
+// INTERNATIONAL SETTINGS INTEGRATION
 // ============================================
 
 let appLoading = false;
@@ -20,11 +20,34 @@ const PAGE_NAMES = {
   payments: "Payments",
   expenses: "Expenses",
   "business-brain": "Business Brain",
-  "voice-munshi": "Voice Munshi"
+  "voice-munshi": "Voice Munshi",
+  settings: "Settings"
 };
 
+const PAGE_TRANSLATION_KEYS = {
+  overview: "overview",
+  analytics: "analytics",
+  customers: "customers",
+  products: "products",
+  sales: "sales",
+  purchases: "purchases",
+  suppliers: "suppliers",
+  payments: "payments",
+  expenses: "expenses",
+  "business-brain": "brain",
+  "voice-munshi": "voice",
+  settings: "settings"
+};
+
+function translatedPageName(page) {
+  const key = PAGE_TRANSLATION_KEYS[page];
+  return key && typeof t === "function"
+    ? t(key)
+    : PAGE_NAMES[page] || "Overview";
+}
+
 // ============================================
-// PAGE TEMPLATES
+// PAGE TABLE
 // ============================================
 
 function pageTable(title, description, searchId, tableId, columns, addType) {
@@ -52,7 +75,9 @@ function pageTable(title, description, searchId, tableId, columns, addType) {
       <div class="table-wrap">
         <table>
           <tbody id="${tableId}">
-            <tr><td colspan="${columns}" class="empty">Loading...</td></tr>
+            <tr>
+              <td colspan="${columns}" class="empty">Loading...</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -60,18 +85,35 @@ function pageTable(title, description, searchId, tableId, columns, addType) {
   `;
 }
 
+// ============================================
+// PAGE TEMPLATES
+// ============================================
+
 function getPageTemplate(page) {
   const templates = {
+
     analytics: `
       <section class="module-page">
         <h2>Analytics & Reports</h2>
         <p>Understand your business performance.</p>
 
         <div class="stats-grid">
-          <div class="stat-card"><span>Total Sales</span><strong id="aSales">0</strong></div>
-          <div class="stat-card"><span>Expenses</span><strong id="aExpenses">0</strong></div>
-          <div class="stat-card"><span>Payments</span><strong id="aPayments">0</strong></div>
-          <div class="stat-card"><span>Net Result</span><strong id="aNet">0</strong></div>
+          <div class="stat-card">
+            <span>Total Sales</span>
+            <strong id="aSales">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Expenses</span>
+            <strong id="aExpenses">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Payments</span>
+            <strong id="aPayments">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Net Result</span>
+            <strong id="aNet">0</strong>
+          </div>
         </div>
 
         <div class="panel">
@@ -130,7 +172,9 @@ function getPageTemplate(page) {
             <h2>Business Brain</h2>
             <p>Business insights and performance analysis.</p>
           </div>
-          <button class="btn primary" id="refreshInsights">Refresh</button>
+          <button class="btn primary" id="refreshInsights">
+            Refresh
+          </button>
         </div>
 
         <div id="brainStats"></div>
@@ -174,6 +218,7 @@ function getPageTemplate(page) {
 
         <div class="panel voice-panel">
           <label for="voiceLanguage">Recognition Language</label>
+
           <select id="voiceLanguage">
             <option value="ur-PK">Urdu</option>
             <option value="en-US">English</option>
@@ -185,16 +230,105 @@ function getPageTemplate(page) {
             placeholder="Your voice transcription will appear here..."></textarea>
 
           <div class="button-row">
-            <button class="btn primary" id="voiceBtn">Start Listening</button>
+            <button class="btn primary" id="voiceBtn">
+              Start Listening
+            </button>
             <button class="btn" id="voiceStopBtn">Stop</button>
             <button class="btn" id="voiceSaveBtn">Save Note</button>
           </div>
         </div>
       </section>
+    `,
+
+    settings: `
+      <section class="module-page">
+        <div class="page-heading">
+          <div>
+            <h2 data-i18n="settings">Settings</h2>
+            <p>Manage your application preferences.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>🌍 Language & Region</h3>
+          <p>Choose the language of your workspace.</p>
+
+          <label for="appLanguage">Application Language</label>
+
+          <select id="appLanguage">
+            <option value="en">English</option>
+            <option value="ur">اردو — Urdu</option>
+            <option value="ar">العربية — Arabic</option>
+          </select>
+
+          <p id="languageStatus" aria-live="polite">
+            Current language: English
+          </p>
+
+          <div class="divider"></div>
+
+          <h3>Language display</h3>
+          <p>
+            Urdu and Arabic use right-to-left layout.
+            English uses left-to-right layout.
+          </p>
+        </div>
+      </section>
     `
   };
 
-  return templates[page] || `<section class="module-page"><h2>Page not found</h2></section>`;
+  return templates[page] ||
+    `<section class="module-page"><h2>Page not found</h2></section>`;
+}
+
+// ============================================
+// SETTINGS RENDERER
+// ============================================
+
+function renderSettings() {
+  const selector = $("appLanguage");
+  const status = $("languageStatus");
+
+  if (!selector) return;
+
+  const activeLanguage =
+    typeof currentLanguage === "string"
+      ? currentLanguage
+      : "en";
+
+  selector.value = activeLanguage;
+
+  function updateStatus() {
+    const language = LANGUAGES[activeLanguage] ||
+      LANGUAGES.en;
+
+    if (status) {
+      status.textContent =
+        "Current language: " + language.name;
+    }
+  }
+
+  updateStatus();
+
+  selector.addEventListener("change", () => {
+    const selected = selector.value;
+
+    if (typeof applyLanguage !== "function") {
+      msg("Language engine is not loaded.");
+      return;
+    }
+
+    applyLanguage(selected);
+
+    if (status) {
+      status.textContent =
+        "Current language: " +
+        (LANGUAGES[selected]?.name || "English");
+    }
+
+    go("settings");
+    msg("Language preference updated.");
+  });
 }
 
 // ============================================
@@ -285,6 +419,7 @@ async function init() {
     console.error("App initialization:", error);
 
     $("auth")?.classList.remove("hidden");
+
     setAuthStatus(
       "App initialization failed: " + error.message,
       true
@@ -357,12 +492,24 @@ async function launch() {
 
   $("auth")?.classList.add("hidden");
   $("app")?.classList.remove("hidden");
+  $("sidebar")?.classList.remove("setup-mode");
 
-  $("businessLabel") &&
-    ($("businessLabel").textContent =
-      business.business_name || "My Business");
+  if ($("businessLabel")) {
+    $("businessLabel").textContent =
+      business.business_name || "My Business";
+  }
+
+  if ($("userEmail")) {
+    $("userEmail").textContent = user?.email || "User";
+  }
+
+  if ($("userAvatar")) {
+    $("userAvatar").textContent =
+      (user?.email || "U").charAt(0).toUpperCase();
+  }
 
   await loadAll();
+
   go("overview");
 }
 
@@ -412,6 +559,13 @@ function renderCurrentPage() {
 
   container.innerHTML = getPageTemplate(page);
 
+  // Translate static data-i18n elements.
+  if (typeof applyLanguage === "function") {
+    document.querySelectorAll("[data-i18n]").forEach(element => {
+      element.textContent = t(element.dataset.i18n);
+    });
+  }
+
   const renderers = {
     analytics: "renderAnalytics",
     customers: "renderCustomers",
@@ -422,7 +576,8 @@ function renderCurrentPage() {
     payments: "renderPayments",
     expenses: "renderExpenses",
     "business-brain": "renderBusinessBrain",
-    "voice-munshi": "initVoiceMunshi"
+    "voice-munshi": "initVoiceMunshi",
+    settings: "renderSettings"
   };
 
   const functionName = renderers[page];
@@ -435,8 +590,10 @@ function renderCurrentPage() {
     }
   }
 
-  if (page === "business-brain" &&
-      typeof renderInsights === "function") {
+  if (
+    page === "business-brain" &&
+    typeof renderInsights === "function"
+  ) {
     try {
       renderInsights();
     } catch (error) {
@@ -461,14 +618,29 @@ function go(page) {
   currentPage = page;
 
   if ($("pageTitle")) {
-    $("pageTitle").textContent = PAGE_NAMES[page];
+    $("pageTitle").textContent = translatedPageName(page);
   }
 
   document.querySelectorAll(".nav[data-page]").forEach(element => {
+    const navPage = element.dataset.page;
+
     element.classList.toggle(
       "active",
-      element.dataset.page === page
+      navPage === page
     );
+
+    if (PAGE_TRANSLATION_KEYS[navPage]) {
+      const original = PAGE_NAMES[navPage];
+      const key = PAGE_TRANSLATION_KEYS[navPage];
+
+      const iconText = element.textContent
+        .trim()
+        .match(/^[^\p{L}\p{N}]+/u)?.[0] || "";
+
+      element.textContent =
+        iconText + " " +
+        (typeof t === "function" ? t(key) : original);
+    }
   });
 
   $("sidebar")?.classList.remove("open");
@@ -525,6 +697,7 @@ function wireButtons() {
     menu.addEventListener("click", () => {
       $("sidebar")?.classList.toggle("open");
     });
+
     menu.dataset.appBound = "true";
   }
 
@@ -550,10 +723,38 @@ function wireButtons() {
       event.target.id === "searchCustomers" ||
       event.target.id === "searchProducts"
     ) {
-      renderCurrentPage();
+      const renderer = event.target.id === "searchCustomers"
+        ? renderCustomers
+        : renderProducts;
+
+      if (typeof renderer === "function") {
+        renderer();
+      }
     }
   });
 }
+
+// ============================================
+// LANGUAGE CHANGE LISTENER
+// ============================================
+
+document.addEventListener(
+  "kaamnama:languageChanged",
+  event => {
+    document.documentElement.lang = event.detail.language;
+    document.documentElement.dir = event.detail.direction;
+
+    if ($("pageTitle")) {
+      $("pageTitle").textContent =
+        translatedPageName(currentPage);
+    }
+
+    // Refresh visible page after language change.
+    if ($("app") && !$("app").classList.contains("hidden")) {
+      renderCurrentPage();
+    }
+  }
+);
 
 // ============================================
 // APPLICATION START
@@ -566,6 +767,10 @@ async function startApp() {
 
   try {
     wireButtons();
+
+    if (typeof initLanguage === "function") {
+      initLanguage();
+    }
 
     await ensureSupabase();
 
