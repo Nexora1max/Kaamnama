@@ -1,10 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#09090B">
-
   <title>KaamNama AI — Business OS</title>
 
   <link rel="stylesheet" href="./style.css">
@@ -15,8 +15,8 @@
 
 <body>
 
-  <!-- AUTHENTICATION -->
-  <section id="authScreen" class="auth">
+  <!-- AUTH -->
+  <section id="auth" class="auth">
     <div class="auth-card">
       <div class="brand">
         <div class="brand-logo">K</div>
@@ -33,22 +33,14 @@
 
       <form id="loginForm">
         <label for="loginEmail">Email address</label>
-        <input
-          id="loginEmail"
-          type="email"
+        <input id="loginEmail" type="email"
           placeholder="Enter your email"
-          autocomplete="email"
-          required
-        >
+          autocomplete="email" required>
 
         <label for="loginPassword">Password</label>
-        <input
-          id="loginPassword"
-          type="password"
+        <input id="loginPassword" type="password"
           placeholder="Enter your password"
-          autocomplete="current-password"
-          required
-        >
+          autocomplete="current-password" required>
 
         <button type="submit" id="loginBtn" class="primary-btn">
           Sign In
@@ -59,8 +51,8 @@
     </div>
   </section>
 
-  <!-- MAIN APPLICATION -->
-  <div id="appScreen" class="app hidden">
+  <!-- APPLICATION -->
+  <div id="app" class="app hidden">
 
     <aside class="sidebar" id="sidebar">
 
@@ -74,62 +66,35 @@
 
       <div class="workspace">
         <span class="workspace-label">WORKSPACE</span>
-        <div class="workspace-name" id="businessName">My Business</div>
+        <div class="workspace-name" id="businessName">
+          <span id="businessLabel">My Business</span>
+        </div>
       </div>
 
       <nav class="navigation" id="mainNavigation">
 
         <div class="nav-section">WORKSPACE</div>
 
-        <button class="nav-item active" data-page="overview">
-          <span>⌂</span> Overview
-        </button>
-
-        <button class="nav-item" data-page="analytics">
-          <span>▥</span> Analytics & Reports
-        </button>
+        <button class="nav-item nav active" data-page="overview">⌂ Overview</button>
+        <button class="nav-item nav" data-page="analytics">▥ Analytics & Reports</button>
 
         <div class="nav-section">MANAGEMENT</div>
 
-        <button class="nav-item" data-page="customers">
-          <span>♙</span> Customers & Udhaar
-        </button>
-
-        <button class="nav-item" data-page="products">
-          <span>▦</span> Products & Stock
-        </button>
-
-        <button class="nav-item" data-page="sales">
-          <span>▤</span> Sales & Invoices
-        </button>
-
-        <button class="nav-item" data-page="purchases">
-          <span>🛒</span> Purchases
-        </button>
-
-        <button class="nav-item" data-page="suppliers">
-          <span>♧</span> Suppliers
-        </button>
+        <button class="nav-item nav" data-page="customers">♙ Customers & Udhaar</button>
+        <button class="nav-item nav" data-page="products">▦ Products & Stock</button>
+        <button class="nav-item nav" data-page="sales">▤ Sales & Invoices</button>
+        <button class="nav-item nav" data-page="purchases">🛒 Purchases</button>
+        <button class="nav-item nav" data-page="suppliers">♧ Suppliers</button>
 
         <div class="nav-section">FINANCE</div>
 
-        <button class="nav-item" data-page="payments">
-          <span>⇄</span> Payments
-        </button>
-
-        <button class="nav-item" data-page="expenses">
-          <span>↗</span> Expenses
-        </button>
+        <button class="nav-item nav" data-page="payments">⇄ Payments</button>
+        <button class="nav-item nav" data-page="expenses">↗ Expenses</button>
 
         <div class="nav-section">INTELLIGENCE</div>
 
-        <button class="nav-item" data-page="business-brain">
-          <span>✦</span> Business Brain
-        </button>
-
-        <button class="nav-item" data-page="voice-munshi">
-          <span>🎙</span> Voice Munshi
-        </button>
+        <button class="nav-item nav" data-page="business-brain">✦ Business Brain</button>
+        <button class="nav-item nav" data-page="voice-munshi">🎙 Voice Munshi</button>
 
       </nav>
 
@@ -142,20 +107,17 @@
           </div>
         </div>
 
-        <button id="logoutBtn" class="logout-btn">
+        <button id="signOutBtn" class="logout-btn">
           ⇥ Sign Out
         </button>
       </div>
 
     </aside>
 
-    <!-- MAIN CONTENT -->
     <main class="main">
 
       <header class="topbar">
-        <button id="menuToggle" class="menu-toggle" aria-label="Toggle menu">
-          ☰
-        </button>
+        <button id="menuBtn" class="menu-toggle" aria-label="Toggle menu">☰</button>
 
         <div class="topbar-title">
           <span>KAAMNAMA AI</span>
@@ -168,12 +130,7 @@
             System Ready
           </span>
 
-          <button
-            id="themeToggle"
-            class="theme-toggle"
-            type="button"
-            aria-label="Toggle theme"
-          >
+          <button id="themeToggle" class="theme-toggle" type="button">
             ◐
           </button>
         </div>
@@ -187,27 +144,47 @@
             <h1>Overview</h1>
             <p>Your business at a glance.</p>
           </div>
-
           <div class="date-display" id="currentDate"></div>
         </div>
 
         <div id="pageContainer">
-          <div class="loading-state">
-            Loading your business workspace...
-          </div>
+          <div class="loading-state">Loading your business workspace...</div>
         </div>
 
       </section>
-
     </main>
-
   </div>
 
-  <!-- NOTIFICATIONS -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <!-- APPLICATION ENTRY -->
-  <script type="module" src="./js/app.js"></script>
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    window.supabaseReady = Promise.resolve(window.supabase);
+  </script>
+
+  <!-- GLOBAL CONFIGURATION -->
+  <script src="./js/config.js"></script>
+
+  <!-- AUTHENTICATION -->
+  <script src="./js/auth.js"></script>
+
+  <!-- DASHBOARD AND MODULES -->
+  <script src="./js/dashboard.js"></script>
+  <script src="./js/analytics.js"></script>
+  <script src="./js/customers.js"></script>
+  <script src="./js/product.js"></script>
+  <script src="./js/sales.js"></script>
+  <script src="./js/purchases.js"></script>
+  <script src="./js/suppliers.js"></script>
+  <script src="./js/payments.js"></script>
+  <script src="./js/expenses.js"></script>
+  <script src="./js/business-brain.js"></script>
+  <script src="./js/stock-forecast.js"></script>
+  <script src="./js/voice-munshi.js"></script>
+
+  <!-- APP ENTRY — LOAD LAST -->
+  <script src="./js/app.js"></script>
 
 </body>
 </html>
